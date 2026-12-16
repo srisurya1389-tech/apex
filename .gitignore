@@ -1,0 +1,15 @@
+node_modules/
+.venv/
+__pycache__/
+.pytest_cache/
+.fastf1-cache/
+dist/
+.env
+**/.env
+*.env.*
+!**/.env.example
+*.db
+*.sqlite
+*.sqlite3
+*.log
+*.zip
