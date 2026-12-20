@@ -180,17 +180,17 @@ export function ReplayPanel({
   };
 
   const panelInner = (
-    <div className="flex h-full flex-col bg-[#0b0d13] text-gray-100 p-3 gap-2">
+    <div className="flex h-full flex-col bg-[#0c0e14] text-slate-100 p-3 gap-2.5">
       {/* Header & Fullscreen Toggle */}
-      <div className="flex items-center justify-between gap-2 border-b border-white/[0.06] pb-2">
+      <div className="flex items-center justify-between gap-2 border-b border-white/[0.08] pb-2">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#e10600] shrink-0" />
-            <span className="text-[11px] font-bold tracking-wider text-white uppercase truncate">
+            <span className="h-2 w-2 rounded-full bg-[#ff1e2d] shadow-[0_0_8px_rgba(255,30,45,0.7)] shrink-0" />
+            <span className="font-display text-[11px] font-bold tracking-wider text-white uppercase truncate">
               Race Replay Monitor
             </span>
           </div>
-          <div className="mt-0.5 text-[10px] font-mono text-[#8b909c] truncate">
+          <div className="mt-0.5 text-[10px] font-mono text-slate-400 truncate">
             {season} {event} · {session} · {driver}
           </div>
         </div>
@@ -200,7 +200,7 @@ export function ReplayPanel({
             type="button"
             onClick={() => setIsFullscreen((f) => !f)}
             aria-label={isFullscreen ? 'Exit expanded monitor' : 'Expand monitor'}
-            className="rounded border border-[#242938] bg-[#131722] p-1.5 text-gray-300 hover:text-white hover:border-[#e10600]/60"
+            className="rounded-md border border-white/[0.1] bg-[#171b26] p-1.5 text-slate-300 hover:text-white hover:border-[#ff1e2d]/60 transition-colors"
           >
             {isFullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
           </button>
@@ -208,7 +208,7 @@ export function ReplayPanel({
             type="button"
             onClick={onCloseMobile}
             aria-label="Close replay drawer"
-            className="lg:hidden rounded border border-[#242938] bg-[#131722] p-1.5 text-gray-300 hover:text-white"
+            className="lg:hidden rounded-md border border-white/[0.1] bg-[#171b26] p-1.5 text-slate-300 hover:text-white"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -216,14 +216,14 @@ export function ReplayPanel({
       </div>
 
       {/* Mode Switcher: MODE A Recorded Footage (Primary) vs MODE B 3D Telemetry Replay */}
-      <div className="grid grid-cols-2 gap-1 rounded-lg border border-[#1f2433] bg-[#0e1119] p-0.5 text-[10.5px]">
+      <div className="grid grid-cols-2 gap-1 rounded-lg border border-white/[0.08] bg-[#12151e] p-0.5 text-[10.5px]">
         <button
           type="button"
           onClick={() => setReplayMode('footage')}
-          className={`inline-flex items-center justify-center gap-1.5 rounded-md py-1 font-semibold transition-colors ${
+          className={`inline-flex items-center justify-center gap-1.5 rounded-md py-1 font-semibold transition-all ${
             replayMode === 'footage'
-              ? 'bg-[#2a0d10] text-white border border-[#e10600]/55'
-              : 'text-[#8b909c] hover:text-white'
+              ? 'bg-[#ff1e2d]/18 text-white border border-[#ff1e2d]/50'
+              : 'text-slate-400 border border-transparent hover:text-white'
           }`}
         >
           <Film className="h-3 w-3" />
@@ -232,10 +232,10 @@ export function ReplayPanel({
         <button
           type="button"
           onClick={() => setReplayMode('telemetry')}
-          className={`inline-flex items-center justify-center gap-1.5 rounded-md py-1 font-semibold transition-colors ${
+          className={`inline-flex items-center justify-center gap-1.5 rounded-md py-1 font-semibold transition-all ${
             replayMode === 'telemetry'
-              ? 'bg-[#2a0d10] text-white border border-[#e10600]/55'
-              : 'text-[#8b909c] hover:text-white'
+              ? 'bg-[#ff1e2d]/18 text-white border border-[#ff1e2d]/50'
+              : 'text-slate-400 border border-transparent hover:text-white'
           }`}
         >
           <Tv className="h-3 w-3" />
@@ -244,7 +244,7 @@ export function ReplayPanel({
       </div>
 
       {/* Honest Distinct Mode & Data Provenance Line */}
-      <div className="flex items-center justify-between gap-2 rounded-md border border-white/[0.06] bg-[#10131c] px-2.5 py-1 text-[9.5px] font-mono">
+      <div className="flex items-center justify-between gap-2 rounded-md border border-white/[0.06] bg-[#12151e] px-2.5 py-1 text-[9.5px] font-mono">
         <span
           className={
             replayMode === 'footage'
@@ -328,8 +328,8 @@ export function ReplayPanel({
                   onClick={() => setCameraMode(cam.id)}
                   className={`inline-flex items-center justify-center gap-1 rounded-md border py-1 text-[10px] font-medium transition-colors ${
                     active
-                      ? 'border-[#e10600] bg-[#2a0d10] text-white'
-                      : 'border-[#202534] bg-[#11141d] text-[#94a3b8] hover:text-white'
+                      ? 'border-[#ff1e2d] bg-[#ff1e2d]/16 text-white'
+                      : 'border-white/[0.08] bg-[#12151e] text-slate-400 hover:text-white'
                   }`}
                 >
                   <Icon className="h-3 w-3" />
@@ -339,32 +339,32 @@ export function ReplayPanel({
             })}
           </div>
 
-          <div className="grid grid-cols-4 gap-1 rounded-lg border border-[#1d2230] bg-[#0e1118] px-2 py-1.5 text-center font-mono">
+          <div className="grid grid-cols-4 gap-1 rounded-lg border border-white/[0.08] bg-[#12151e] px-2 py-1.5 text-center font-mono">
             <div>
-              <div className="text-[8.5px] text-[#7c8496]">LAP</div>
+              <div className="text-[8.5px] text-slate-400">LAP</div>
               <div className="text-[11px] font-bold text-white tabular-nums">
                 {activeFrame?.lap ?? selectedLap}/{sessionData?.total_laps ?? 52}
               </div>
             </div>
             <div>
-              <div className="text-[8.5px] text-[#7c8496]">SPEED</div>
-              <div className="text-[11px] font-bold text-sky-300 tabular-nums">
+              <div className="text-[8.5px] text-slate-400">SPEED</div>
+              <div className="text-[11px] font-bold text-cyan-300 tabular-nums">
                 {activeFrame?.speed_kmh != null ? `${Math.round(activeFrame.speed_kmh)}` : '—'}
               </div>
             </div>
             <div>
-              <div className="text-[8.5px] text-[#7c8496]">SECTOR</div>
+              <div className="text-[8.5px] text-slate-400">SECTOR</div>
               <div className="text-[11px] font-bold text-white">S{activeFrame?.sector ?? 1}</div>
             </div>
             <div>
-              <div className="text-[8.5px] text-[#7c8496]">THROT</div>
+              <div className="text-[8.5px] text-slate-400">THROT</div>
               <div className="text-[11px] font-bold text-emerald-400 tabular-nums">
                 {activeFrame?.throttle_pct != null ? `${Math.round(activeFrame.throttle_pct)}%` : '—'}
               </div>
             </div>
           </div>
 
-          <div className="rounded-lg border border-[#1d2230] bg-[#0e1118] px-2.5 py-2 space-y-1.5">
+          <div className="rounded-lg border border-white/[0.08] bg-[#12151e] px-2.5 py-2 space-y-1.5">
             <input
               type="range"
               min={0}
@@ -373,7 +373,7 @@ export function ReplayPanel({
               value={uiTimeS}
               onChange={(e) => handleSeek(Number(e.target.value))}
               aria-label="Seek 3D replay timeline"
-              className="w-full accent-[#e10600] h-1 cursor-pointer block"
+              className="w-full accent-[#ff1e2d] h-1 cursor-pointer block"
             />
             <div className="flex items-center justify-between gap-1 text-[10px] font-mono">
               <div className="flex items-center gap-1">
@@ -381,7 +381,7 @@ export function ReplayPanel({
                   type="button"
                   onClick={() => setIsPlaying((p) => !p)}
                   aria-label={isPlaying ? 'Pause telemetry replay' : 'Play telemetry replay'}
-                  className="rounded border border-[#242938] bg-[#141824] p-1 text-white hover:border-[#e10600]/60"
+                  className="rounded border border-white/[0.1] bg-[#171b26] p-1 text-white hover:border-[#ff1e2d]/60"
                 >
                   {isPlaying ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
                 </button>
@@ -389,11 +389,11 @@ export function ReplayPanel({
                   type="button"
                   onClick={handleReset}
                   aria-label="Restart lap replay"
-                  className="rounded border border-[#242938] bg-[#141824] p-1 text-gray-300 hover:text-white"
+                  className="rounded border border-white/[0.1] bg-[#171b26] p-1 text-slate-300 hover:text-white"
                 >
                   <RotateCcw className="h-3 w-3" />
                 </button>
-                <span className="text-gray-300 tabular-nums ml-0.5">
+                <span className="text-slate-300 tabular-nums ml-0.5">
                   {fmtClock(uiTimeS)} / {fmtClock(durationS)}
                 </span>
               </div>
@@ -403,7 +403,7 @@ export function ReplayPanel({
                   aria-label="Replay lap number"
                   value={selectedLap}
                   onChange={(e) => setSelectedLap(Number(e.target.value))}
-                  className="rounded border border-[#242938] bg-[#141824] px-1 py-0.5 text-[10px] text-gray-200 focus:outline-none"
+                  className="rounded border border-white/[0.1] bg-[#171b26] px-1 py-0.5 text-[10px] text-slate-200 focus:outline-none"
                 >
                   {[1, 2, 5, 10, 15, 20].map((l) => (
                     <option key={l} value={l}>
@@ -417,7 +417,7 @@ export function ReplayPanel({
                     const idx = SPEED_OPTIONS.indexOf(playbackSpeed);
                     setPlaybackSpeed(SPEED_OPTIONS[(idx + 1) % SPEED_OPTIONS.length]);
                   }}
-                  className="rounded border border-[#242938] bg-[#141824] px-1.5 py-0.5 text-white hover:border-[#e10600]/60"
+                  className="rounded border border-white/[0.1] bg-[#171b26] px-1.5 py-0.5 text-white hover:border-[#ff1e2d]/60"
                 >
                   {playbackSpeed}x
                 </button>
@@ -462,7 +462,7 @@ export function ReplayPanel({
 
       <aside
         aria-label="Race Replay Monitor"
-        className={`no-print fixed inset-y-0 right-0 z-50 w-[290px] xl:w-[308px] border-l border-[#1f2433] bg-[#0b0d13] transition-transform duration-200 lg:translate-x-0 ${
+        className={`no-print fixed inset-y-0 right-0 z-50 w-[292px] xl:w-[312px] border-l border-white/[0.08] bg-[#0c0e14] transition-transform duration-200 lg:translate-x-0 ${
           isOpenMobile ? 'translate-x-0' : 'translate-x-full'
         }`}
       >

@@ -14,7 +14,17 @@ import {
   YAxis,
   ZAxis,
 } from 'recharts';
-import { ChartCard, KpiCard, LoadingSkeleton } from '../components/ui';
+import {
+  CHART_AXIS_TICK,
+  CHART_COLORS,
+  CHART_GRID_PROPS,
+  CHART_TOOLTIP_STYLE,
+  COMPOUND_COLORS,
+  ChartCard,
+  KpiCard,
+  LoadingSkeleton,
+  SectionHeader,
+} from '../components/ui';
 import { ErrorState } from '../components/StateCards';
 import type { DataSourceMode, PcaResponse } from '../types';
 
@@ -37,13 +47,13 @@ const FEATURE_OPTIONS = [
   { id: 'avg_track_temp', label: 'Avg Track Temp' },
 ];
 
-const BAR_COLORS = ['#e10600', '#38bdf8', '#22c55e', '#f59e0b'];
+const BAR_COLORS = [CHART_COLORS.crimson, CHART_COLORS.cyan, CHART_COLORS.emerald, CHART_COLORS.amber];
 
 function corrCellColor(val: number): string {
   const clamped = Math.max(-1, Math.min(1, val));
-  const alpha = (0.14 + Math.abs(clamped) * 0.55).toFixed(2);
-  if (clamped >= 0) return `rgba(225, 6, 0, ${alpha})`;
-  return `rgba(56, 189, 248, ${alpha})`;
+  const alpha = (0.14 + Math.abs(clamped) * 0.52).toFixed(2);
+  if (clamped >= 0) return `rgba(255, 30, 45, ${alpha})`;
+  return `rgba(34, 211, 238, ${alpha})`;
 }
 
 export function PerformanceIntelligence() {
@@ -137,40 +147,33 @@ export function PerformanceIntelligence() {
       )}
 
       {/* Variable Selection Bar */}
-      <div className="telemetry-panel relative overflow-hidden rounded-xl p-4 sm:p-5">
-        <div className="absolute inset-y-0 left-0 w-[3px] bg-[#e10600]" aria-hidden="true" />
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div>
-            <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#e10600] font-semibold">
-              PIT WALL · SPECTRAL EIGEN &amp; SVD PCA
-            </div>
-            <h1 className="mt-0.5 text-base sm:text-lg font-bold tracking-tight text-white">Performance Intelligence &amp; PCA</h1>
-            <p className="text-xs text-[#8b909c]">
-              Select 2 or more variables to recompute correlation, covariance, eigenvalues/eigenvectors, and SVD PCA
-            </p>
-          </div>
-          <span className="rounded border border-[#282d3d] bg-[#0d0f15] px-2.5 py-1 text-[11px] text-gray-300">
+      <SectionHeader
+        eyebrow="PIT WALL · SPECTRAL EIGEN & SVD PCA"
+        title="Performance Intelligence & PCA"
+        subtitle="Select 2 or more variables to recompute correlation, covariance, eigenvalues/eigenvectors, and SVD PCA"
+        actions={
+          <span className="pitwall-subcard rounded-md px-2.5 py-1 text-[11px] font-mono text-slate-200">
             {selectedVars.length} variables selected
           </span>
-        </div>
-
-        <div className="flex flex-wrap gap-2">
+        }
+      >
+        <div className="flex flex-wrap gap-2 pt-1 border-t border-white/[0.06]">
           {FEATURE_OPTIONS.map((opt) => {
             const active = selectedVars.includes(opt.id);
             return (
               <label
                 key={opt.id}
-                className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs cursor-pointer select-none ${
+                className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs cursor-pointer select-none transition-all ${
                   active
-                    ? 'border-[#e10600] bg-[#2a0d10] text-white'
-                    : 'border-[#242938] bg-[#0d0f15] text-[#8b909c] hover:text-white'
+                    ? 'border-[#ff1e2d]/70 bg-[#ff1e2d]/16 text-white'
+                    : 'border-white/[0.08] bg-[#171b26] text-slate-400 hover:border-white/[0.16] hover:text-white'
                 }`}
               >
                 <input
                   type="checkbox"
                   checked={active}
                   onChange={() => toggleVar(opt.id)}
-                  className="accent-[#e10600]"
+                  className="accent-[#ff1e2d]"
                 />
                 <CheckSquare className="h-3.5 w-3.5" />
                 <span>{opt.label}</span>
@@ -178,7 +181,7 @@ export function PerformanceIntelligence() {
             );
           })}
         </div>
-      </div>
+      </SectionHeader>
 
       {/* KPIs */}
       {loading || !pca ? (
@@ -190,21 +193,21 @@ export function PerformanceIntelligence() {
             value={`${((pca.explained_variance_ratio[0] || 0) * 100).toFixed(1)}%`}
             subtext={`λ₁ = ${pca.eigenvalues?.[0]?.toFixed(2) ?? '—'}`}
             icon={BarChart3}
-            accentColor="#e10600"
+            accentColor={CHART_COLORS.crimson}
           />
           <KpiCard
             label="PC2 Variance (λ₂ / SVD)"
             value={`${((pca.explained_variance_ratio[1] || 0) * 100).toFixed(1)}%`}
             subtext={`λ₂ = ${pca.eigenvalues?.[1]?.toFixed(2) ?? '—'}`}
             icon={BarChart3}
-            accentColor="#38bdf8"
+            accentColor={CHART_COLORS.cyan}
           />
           <KpiCard
             label="2D Cumulative Variance"
             value={`${((pca.cumulative_variance?.[1] ?? pca.cumulative_variance?.[0] ?? 0) * 100).toFixed(1)}%`}
             subtext={`${pca.points.length} drivers`}
             icon={BarChart3}
-            accentColor="#22c55e"
+            accentColor={CHART_COLORS.emerald}
           />
           <KpiCard
             label="Data Source"
@@ -217,38 +220,38 @@ export function PerformanceIntelligence() {
             }
             subtext={pca.source === 'mixed' ? 'Mixed sources' : undefined}
             icon={BarChart3}
-            accentColor="#f59e0b"
+            accentColor={CHART_COLORS.amber}
           />
         </div>
       )}
 
       {/* Plain-English Explanations Panel */}
       {pca?.explanations && (
-        <section className="rounded-xl border border-[#1f2330] bg-[#11131a] p-4 sm:p-5">
+        <section className="telemetry-panel rounded-xl p-4 sm:p-5">
           <div className="flex items-center gap-2 mb-3">
-            <BookOpen className="h-4 w-4 text-sky-400" />
-            <h2 className="text-sm font-semibold text-white">Plain-English Interpretation</h2>
+            <BookOpen className="h-4 w-4 text-cyan-400" />
+            <h2 className="font-display text-sm font-semibold text-white">Plain-English Interpretation</h2>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs text-gray-300">
-            <div className="rounded-lg border border-[#1c202c] bg-[#0d0f15] p-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs text-slate-300">
+            <div className="pitwall-subcard rounded-lg p-3">
               <div className="font-semibold text-white mb-1">Principal Component 1</div>
-              <p>{pca.explanations.pc1}</p>
+              <p className="leading-relaxed">{pca.explanations.pc1}</p>
             </div>
-            <div className="rounded-lg border border-[#1c202c] bg-[#0d0f15] p-3">
+            <div className="pitwall-subcard rounded-lg p-3">
               <div className="font-semibold text-white mb-1">Principal Component 2</div>
-              <p>{pca.explanations.pc2}</p>
+              <p className="leading-relaxed">{pca.explanations.pc2}</p>
             </div>
-            <div className="rounded-lg border border-[#1c202c] bg-[#0d0f15] p-3">
+            <div className="pitwall-subcard rounded-lg p-3">
               <div className="font-semibold text-white mb-1">Strongest Correlation</div>
-              <p>{pca.explanations.correlation}</p>
+              <p className="leading-relaxed">{pca.explanations.correlation}</p>
             </div>
-            <div className="rounded-lg border border-[#1c202c] bg-[#0d0f15] p-3">
-              <div className="font-semibold text-white mb-1">Driver Pace & Consistency</div>
-              <p>{pca.explanations.drivers}</p>
+            <div className="pitwall-subcard rounded-lg p-3">
+              <div className="font-semibold text-white mb-1">Driver Pace &amp; Consistency</div>
+              <p className="leading-relaxed">{pca.explanations.drivers}</p>
             </div>
-            <div className="rounded-lg border border-[#1c202c] bg-[#0d0f15] p-3 md:col-span-2">
+            <div className="pitwall-subcard rounded-lg p-3 md:col-span-2">
               <div className="font-semibold text-white mb-1">Compound Pace Comparison</div>
-              <p>{pca.explanations.compounds}</p>
+              <p className="leading-relaxed">{pca.explanations.compounds}</p>
             </div>
           </div>
         </section>
@@ -264,27 +267,27 @@ export function PerformanceIntelligence() {
         >
           <ResponsiveContainer width="100%" height={260}>
             <BarChart data={pca?.driver_summary || []} margin={{ top: 8, right: 16, left: 6, bottom: 12 }}>
-              <CartesianGrid stroke="#1e222f" strokeDasharray="3 3" />
-              <XAxis dataKey="driver" stroke="#4b5162" tick={{ fill: '#8b909c', fontSize: 11.5 }} />
-              <YAxis domain={['auto', 'auto']} stroke="#4b5162" tick={{ fill: '#8b909c', fontSize: 11.5 }} tickFormatter={(v: number) => `${v.toFixed(1)}s`} />
+              <CartesianGrid {...CHART_GRID_PROPS} />
+              <XAxis dataKey="driver" stroke={CHART_COLORS.axis} tick={CHART_AXIS_TICK} />
+              <YAxis domain={['auto', 'auto']} stroke={CHART_COLORS.axis} tick={CHART_AXIS_TICK} tickFormatter={(v: number) => `${v.toFixed(1)}s`} />
               <Tooltip
                 isAnimationActive={false}
                 wrapperStyle={{ outline: 'none', zIndex: 30, pointerEvents: 'none' }}
-                contentStyle={{ background: '#0f1116', border: '1px solid #2b303c', borderRadius: 8, lineHeight: 1.45 }}
+                contentStyle={CHART_TOOLTIP_STYLE}
               />
-              <Bar dataKey="avg_lap_time" fill="#e10600" name="Avg Lap Time (s)" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="avg_lap_time" fill={CHART_COLORS.crimson} name="Avg Lap Time (s)" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </ChartCard>
 
-        <div className="rounded-xl border border-[#1f2330] bg-[#11131a] p-4 sm:p-5">
-          <h2 className="text-sm font-semibold text-white mb-3">Compound Comparison (All Drivers)</h2>
+        <div className="telemetry-panel rounded-xl p-4 sm:p-5">
+          <h2 className="font-display text-sm font-semibold text-white mb-3">Compound Comparison (All Drivers)</h2>
           {loading || !pca?.compound_summary ? (
             <LoadingSkeleton variant="table" rows={4} />
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-[#1f2330] text-[#8b909c]">
+                <thead className="border-b border-white/[0.08] text-slate-400">
                   <tr>
                     <th className="py-2 pr-3">Compound</th>
                     <th className="py-2 pr-3">Laps</th>
@@ -295,18 +298,20 @@ export function PerformanceIntelligence() {
                     <th className="py-2">Std</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#191c26]">
+                <tbody className="divide-y divide-white/[0.05]">
                   {pca.compound_summary.map((c) => (
-                    <tr key={c.compound}>
-                      <td className="py-2.5 pr-3 font-semibold text-white">{c.compound}</td>
-                      <td className="py-2.5 pr-3 tabular-nums">{c.laps}</td>
-                      <td className="py-2.5 pr-3 tabular-nums">{c.mean_lap_time.toFixed(3)}s</td>
-                      <td className="py-2.5 pr-3 tabular-nums">{c.median_lap_time.toFixed(3)}s</td>
-                      <td className="py-2.5 pr-3 tabular-nums text-emerald-400">{c.best_lap_time.toFixed(3)}s</td>
-                      <td className="py-2.5 pr-3 tabular-nums">
+                    <tr key={c.compound} className="hover:bg-white/[0.02]">
+                      <td className="py-2.5 pr-3 font-mono font-semibold" style={{ color: COMPOUND_COLORS[c.compound] || '#f8fafc' }}>
+                        {c.compound}
+                      </td>
+                      <td className="py-2.5 pr-3 font-mono tabular-nums text-slate-300">{c.laps}</td>
+                      <td className="py-2.5 pr-3 font-mono tabular-nums text-white">{c.mean_lap_time.toFixed(3)}s</td>
+                      <td className="py-2.5 pr-3 font-mono tabular-nums text-slate-300">{c.median_lap_time.toFixed(3)}s</td>
+                      <td className="py-2.5 pr-3 font-mono tabular-nums text-emerald-400">{c.best_lap_time.toFixed(3)}s</td>
+                      <td className="py-2.5 pr-3 font-mono tabular-nums text-slate-300">
                         {c.q25.toFixed(2)}–{c.q75.toFixed(2)}s
                       </td>
-                      <td className="py-2.5 tabular-nums">{c.std_lap_time.toFixed(3)}s</td>
+                      <td className="py-2.5 font-mono tabular-nums text-slate-300">{c.std_lap_time.toFixed(3)}s</td>
                     </tr>
                   ))}
                 </tbody>
@@ -325,12 +330,12 @@ export function PerformanceIntelligence() {
             loading={loading}
             empty={!loading && !pca?.distributions?.histogram?.length}
             action={
-              <div className="inline-flex rounded-lg border border-[#242938] bg-[#0d0f15] p-0.5 text-[11px]">
+              <div className="inline-flex rounded-lg border border-white/[0.08] bg-[#12151e] p-0.5 text-[11px]">
                 <button
                   type="button"
                   onClick={() => setDistMode('drivers')}
-                  className={`rounded-md px-2.5 py-1 font-medium ${
-                    distMode === 'drivers' ? 'bg-[#2a0d10] text-white' : 'text-[#8b909c]'
+                  className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
+                    distMode === 'drivers' ? 'bg-[#ff1e2d]/18 text-white border border-[#ff1e2d]/45' : 'text-slate-400 border border-transparent hover:text-white'
                   }`}
                 >
                   By Driver
@@ -338,8 +343,8 @@ export function PerformanceIntelligence() {
                 <button
                   type="button"
                   onClick={() => setDistMode('compounds')}
-                  className={`rounded-md px-2.5 py-1 font-medium ${
-                    distMode === 'compounds' ? 'bg-[#2a0d10] text-white' : 'text-[#8b909c]'
+                  className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
+                    distMode === 'compounds' ? 'bg-[#ff1e2d]/18 text-white border border-[#ff1e2d]/45' : 'text-slate-400 border border-transparent hover:text-white'
                   }`}
                 >
                   By Compound
@@ -349,13 +354,13 @@ export function PerformanceIntelligence() {
           >
             <ResponsiveContainer width="100%" height={270}>
               <BarChart data={pca?.distributions?.histogram || []} margin={{ top: 8, right: 16, left: 4, bottom: 16 }}>
-                <CartesianGrid stroke="#1e222f" strokeDasharray="3 3" />
-                <XAxis dataKey="bin" stroke="#4b5162" tick={{ fill: '#8b909c', fontSize: 10.5 }} />
-                <YAxis stroke="#4b5162" tick={{ fill: '#8b909c', fontSize: 11 }} />
+                <CartesianGrid {...CHART_GRID_PROPS} />
+                <XAxis dataKey="bin" stroke={CHART_COLORS.axis} tick={CHART_AXIS_TICK} />
+                <YAxis stroke={CHART_COLORS.axis} tick={CHART_AXIS_TICK} />
                 <Tooltip
                   isAnimationActive={false}
                   wrapperStyle={{ outline: 'none', zIndex: 30, pointerEvents: 'none' }}
-                  contentStyle={{ background: '#0f1116', border: '1px solid #2b303c', borderRadius: 8, lineHeight: 1.45 }}
+                  contentStyle={CHART_TOOLTIP_STYLE}
                 />
                 <Legend />
                 {distKeys.map((key, idx) => (
@@ -366,14 +371,14 @@ export function PerformanceIntelligence() {
           </ChartCard>
         </div>
 
-        <div className="lg:col-span-5 rounded-xl border border-[#1f2330] bg-[#11131a] p-4 sm:p-5">
-          <h2 className="text-sm font-semibold text-white mb-3">Driver Distribution Quartiles</h2>
+        <div className="lg:col-span-5 telemetry-panel rounded-xl p-4 sm:p-5">
+          <h2 className="font-display text-sm font-semibold text-white mb-3">Driver Distribution Quartiles</h2>
           {loading || !pca?.distributions?.driver_box_stats ? (
             <LoadingSkeleton variant="table" rows={6} />
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-[#1f2330] text-[#8b909c]">
+                <thead className="border-b border-white/[0.08] text-slate-400">
                   <tr>
                     <th className="py-1.5 pr-3">Driver</th>
                     <th className="py-1.5 pr-3">Min</th>
@@ -382,16 +387,16 @@ export function PerformanceIntelligence() {
                     <th className="py-1.5">Std</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#191c26]">
+                <tbody className="divide-y divide-white/[0.05]">
                   {pca.distributions.driver_box_stats.map((d) => (
-                    <tr key={d.driver}>
-                      <td className={`py-1.5 pr-3 font-semibold ${d.driver === activeDriver ? 'text-[#e10600]' : 'text-white'}`}>
+                    <tr key={d.driver} className="hover:bg-white/[0.02]">
+                      <td className={`py-1.5 pr-3 font-mono font-semibold ${d.driver === activeDriver ? 'text-[#ff1e2d]' : 'text-white'}`}>
                         {d.driver}
                       </td>
-                      <td className="py-1.5 pr-3 tabular-nums">{d.min.toFixed(2)}s</td>
-                      <td className="py-1.5 pr-3 tabular-nums">{d.median.toFixed(2)}s</td>
-                      <td className="py-1.5 pr-3 tabular-nums">{d.max.toFixed(2)}s</td>
-                      <td className="py-1.5 tabular-nums">{d.std.toFixed(3)}s</td>
+                      <td className="py-1.5 pr-3 font-mono tabular-nums text-slate-300">{d.min.toFixed(2)}s</td>
+                      <td className="py-1.5 pr-3 font-mono tabular-nums text-white">{d.median.toFixed(2)}s</td>
+                      <td className="py-1.5 pr-3 font-mono tabular-nums text-slate-300">{d.max.toFixed(2)}s</td>
+                      <td className="py-1.5 font-mono tabular-nums text-slate-300">{d.std.toFixed(3)}s</td>
                     </tr>
                   ))}
                 </tbody>
@@ -403,10 +408,10 @@ export function PerformanceIntelligence() {
 
       {/* Correlation Heatmap & Covariance Matrix */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="rounded-xl border border-[#1f2330] bg-[#11131a] p-4 sm:p-5">
+        <div className="telemetry-panel rounded-xl p-4 sm:p-5">
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-sm font-semibold text-white">Correlation Heatmap (Pearson r)</h2>
-            <span className="text-[11px] text-[#8b909c]">Red = +1.0 · Blue = −1.0</span>
+            <h2 className="font-display text-sm font-semibold text-white">Correlation Heatmap (Pearson r)</h2>
+            <span className="text-[11px] font-mono text-slate-400">Crimson = +1.0 · Cyan = −1.0</span>
           </div>
           {loading || !pca?.correlation_matrix ? (
             <LoadingSkeleton variant="table" rows={5} />
@@ -415,9 +420,9 @@ export function PerformanceIntelligence() {
               <table className="w-full text-center text-[11px] border-separate border-spacing-1">
                 <thead>
                   <tr>
-                    <th className="text-left text-[#8b909c] pr-2" />
+                    <th className="text-left text-slate-400 pr-2" />
                     {pca.correlation_matrix.variables.map((v) => (
-                      <th key={v} className="text-[#8b909c] font-medium px-1 py-1 truncate max-w-[85px]" title={v}>
+                      <th key={v} className="text-slate-400 font-medium px-1 py-1 truncate max-w-[85px]" title={v}>
                         {v.replace('_', ' ')}
                       </th>
                     ))}
@@ -426,7 +431,7 @@ export function PerformanceIntelligence() {
                 <tbody>
                   {pca.correlation_matrix.variables.map((rowName, rIdx) => (
                     <tr key={rowName}>
-                      <td className="text-left font-medium text-gray-300 pr-2 whitespace-nowrap">{rowName}</td>
+                      <td className="text-left font-medium text-slate-300 pr-2 whitespace-nowrap">{rowName}</td>
                       {pca.correlation_matrix!.matrix[rIdx].map((val, cIdx) => (
                         <td
                           key={cIdx}
@@ -444,14 +449,14 @@ export function PerformanceIntelligence() {
           )}
         </div>
 
-        <div className="rounded-xl border border-[#1f2330] bg-[#11131a] p-4 sm:p-5">
-          <h2 className="text-sm font-semibold text-white mb-3">Covariance Matrix (Sample Cov(X))</h2>
+        <div className="telemetry-panel rounded-xl p-4 sm:p-5">
+          <h2 className="font-display text-sm font-semibold text-white mb-3">Covariance Matrix (Sample Cov(X))</h2>
           {loading || !pca?.covariance_matrix ? (
             <LoadingSkeleton variant="table" rows={5} />
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-right text-[11px]">
-                <thead className="border-b border-[#1f2330] text-[#8b909c]">
+                <thead className="border-b border-white/[0.08] text-slate-400">
                   <tr>
                     <th className="text-left py-1.5 pr-2">Variable</th>
                     {pca.covariance_matrix.variables.map((v) => (
@@ -461,12 +466,12 @@ export function PerformanceIntelligence() {
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#191c26]">
+                <tbody className="divide-y divide-white/[0.05]">
                   {pca.covariance_matrix.variables.map((rowName, rIdx) => (
-                    <tr key={rowName}>
-                      <td className="text-left py-2 pr-2 font-medium text-gray-300 whitespace-nowrap">{rowName}</td>
+                    <tr key={rowName} className="hover:bg-white/[0.02]">
+                      <td className="text-left py-2 pr-2 font-medium text-slate-300 whitespace-nowrap">{rowName}</td>
                       {pca.covariance_matrix!.matrix[rIdx].map((val, cIdx) => (
-                        <td key={cIdx} className="py-2 px-2 font-mono tabular-nums text-gray-200">
+                        <td key={cIdx} className="py-2 px-2 font-mono tabular-nums text-slate-200">
                           {val.toFixed(4)}
                         </td>
                       ))}
@@ -489,9 +494,9 @@ export function PerformanceIntelligence() {
         >
           <ResponsiveContainer width="100%" height={290}>
             <ScatterChart margin={{ top: 12, right: 20, left: 6, bottom: 16 }}>
-              <CartesianGrid stroke="#1e222f" strokeDasharray="3 3" />
-              <XAxis type="number" dataKey="pc1" name="PC1" stroke="#4b5162" tick={{ fill: '#8b909c', fontSize: 11.5 }} />
-              <YAxis type="number" dataKey="pc2" name="PC2" stroke="#4b5162" tick={{ fill: '#8b909c', fontSize: 11.5 }} />
+              <CartesianGrid {...CHART_GRID_PROPS} />
+              <XAxis type="number" dataKey="pc1" name="PC1" stroke={CHART_COLORS.axis} tick={CHART_AXIS_TICK} />
+              <YAxis type="number" dataKey="pc2" name="PC2" stroke={CHART_COLORS.axis} tick={CHART_AXIS_TICK} />
               <ZAxis range={[90, 90]} />
               <Tooltip
                 isAnimationActive={false}
@@ -501,35 +506,35 @@ export function PerformanceIntelligence() {
                   if (!active || !payload?.length) return null;
                   const p = payload[0].payload;
                   return (
-                    <div className="rounded-lg border border-[#2b303c] bg-[#0f1116] p-2.5 text-xs">
+                    <div className="rounded-xl border border-white/[0.12] bg-[#12151e]/95 p-2.5 text-xs shadow-2xl">
                       <div className="font-semibold text-white">
                         {p.driver} — {p.name}
                       </div>
-                      <div className="text-[#8b909c]">{p.team}</div>
-                      <div className="mt-1 text-gray-200">
+                      <div className="text-slate-400">{p.team}</div>
+                      <div className="mt-1 font-mono text-cyan-300">
                         PC1: {p.pc1.toFixed(2)} · PC2: {p.pc2.toFixed(2)}
                       </div>
-                      <div className="text-gray-300">
+                      <div className="font-mono text-slate-300">
                         Avg Lap: {p.metrics.avg_lap_time}s · k: {p.metrics.deg_slope_k}
                       </div>
                     </div>
                   );
                 }}
               />
-              <Scatter data={pca?.points || []} fill="#e10600" />
+              <Scatter data={pca?.points || []} fill={CHART_COLORS.crimson} />
             </ScatterChart>
           </ResponsiveContainer>
         </ChartCard>
 
-        <div className="rounded-xl border border-[#1f2330] bg-[#11131a] p-4 sm:p-5 space-y-4">
-          <h2 className="text-sm font-semibold text-white">Eigenvalues (λ = σ²/N), SVD Singular Values &amp; Eigenvectors</h2>
+        <div className="telemetry-panel rounded-xl p-4 sm:p-5 space-y-4">
+          <h2 className="font-display text-sm font-semibold text-white">Eigenvalues (λ = σ²/N), SVD Singular Values &amp; Eigenvectors</h2>
           {loading || !pca ? (
             <LoadingSkeleton variant="table" rows={6} />
           ) : (
             <>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-[#1f2330] text-[#8b909c]">
+                  <thead className="border-b border-white/[0.08] text-slate-400">
                     <tr>
                       <th className="py-1.5 pr-3">Component</th>
                       <th className="py-1.5 pr-3">Eigenvalue λ</th>
@@ -538,14 +543,14 @@ export function PerformanceIntelligence() {
                       <th className="py-1.5">Cumulative %</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#191c26]">
+                  <tbody className="divide-y divide-white/[0.05]">
                     {pca.explained_variance_ratio.map((ev, idx) => (
                       <tr key={idx}>
-                        <td className="py-1.5 pr-3 font-semibold text-white">PC{idx + 1}</td>
-                        <td className="py-1.5 pr-3 font-mono tabular-nums">{pca.eigenvalues?.[idx]?.toFixed(4) ?? '—'}</td>
-                        <td className="py-1.5 pr-3 font-mono tabular-nums">{pca.svd_singular_values?.[idx]?.toFixed(4) ?? '—'}</td>
-                        <td className="py-1.5 pr-3 tabular-nums">{(ev * 100).toFixed(1)}%</td>
-                        <td className="py-1.5 tabular-nums">{((pca.cumulative_variance?.[idx] ?? ev) * 100).toFixed(1)}%</td>
+                        <td className="py-1.5 pr-3 font-mono font-semibold text-white">PC{idx + 1}</td>
+                        <td className="py-1.5 pr-3 font-mono tabular-nums text-slate-200">{pca.eigenvalues?.[idx]?.toFixed(4) ?? '—'}</td>
+                        <td className="py-1.5 pr-3 font-mono tabular-nums text-cyan-300">{pca.svd_singular_values?.[idx]?.toFixed(4) ?? '—'}</td>
+                        <td className="py-1.5 pr-3 font-mono tabular-nums text-white">{(ev * 100).toFixed(1)}%</td>
+                        <td className="py-1.5 font-mono tabular-nums text-slate-300">{((pca.cumulative_variance?.[idx] ?? ev) * 100).toFixed(1)}%</td>
                       </tr>
                     ))}
                   </tbody>
@@ -554,7 +559,7 @@ export function PerformanceIntelligence() {
 
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-[#1f2330] text-[#8b909c]">
+                  <thead className="border-b border-white/[0.08] text-slate-400">
                     <tr>
                       <th className="py-1.5 pr-3">Variable</th>
                       <th className="py-1.5 pr-3">SVD Vᵀ (PC1)</th>
@@ -563,14 +568,14 @@ export function PerformanceIntelligence() {
                       <th className="py-1.5">Eigvec 2</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#191c26]">
+                  <tbody className="divide-y divide-white/[0.05]">
                     {pca.loadings.map((l) => (
                       <tr key={l.feature}>
-                        <td className="py-1.5 pr-3 text-gray-300">{l.feature}</td>
-                        <td className="py-1.5 pr-3 font-mono tabular-nums">{l.pc1.toFixed(3)}</td>
-                        <td className="py-1.5 pr-3 font-mono tabular-nums">{l.pc2.toFixed(3)}</td>
-                        <td className="py-1.5 pr-3 font-mono tabular-nums">{(l.eigvec_1 ?? l.pc1).toFixed(3)}</td>
-                        <td className="py-1.5 font-mono tabular-nums">{(l.eigvec_2 ?? l.pc2).toFixed(3)}</td>
+                        <td className="py-1.5 pr-3 text-slate-300">{l.feature}</td>
+                        <td className="py-1.5 pr-3 font-mono tabular-nums text-white">{l.pc1.toFixed(3)}</td>
+                        <td className="py-1.5 pr-3 font-mono tabular-nums text-white">{l.pc2.toFixed(3)}</td>
+                        <td className="py-1.5 pr-3 font-mono tabular-nums text-slate-300">{(l.eigvec_1 ?? l.pc1).toFixed(3)}</td>
+                        <td className="py-1.5 font-mono tabular-nums text-slate-300">{(l.eigvec_2 ?? l.pc2).toFixed(3)}</td>
                       </tr>
                     ))}
                   </tbody>

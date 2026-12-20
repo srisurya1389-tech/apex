@@ -9,7 +9,17 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { ChartCard, EmptyState, LoadingSkeleton } from '../components/ui';
+import {
+  CHART_AXIS_TICK,
+  CHART_COLORS,
+  CHART_GRID_PROPS,
+  CHART_TOOLTIP_STYLE,
+  COMPOUND_COLORS,
+  ChartCard,
+  EmptyState,
+  LoadingSkeleton,
+  SectionHeader,
+} from '../components/ui';
 import { ErrorState } from '../components/StateCards';
 import type {
   DataSourceMode,
@@ -34,11 +44,11 @@ interface TelemetryOutletContext {
 type Channel = 'speed_kmh' | 'throttle_pct' | 'brake_pct' | 'rpm' | 'gear';
 
 const CHANNEL_CONFIG: Record<Channel, { label: string; unit: string; color: string; domain?: [number, number] }> = {
-  speed_kmh: { label: 'Speed', unit: 'km/h', color: '#38bdf8', domain: [0, 380] },
-  throttle_pct: { label: 'Throttle', unit: '%', color: '#22c55e', domain: [0, 105] },
-  brake_pct: { label: 'Brake', unit: '%', color: '#ef4444', domain: [0, 105] },
-  rpm: { label: 'RPM', unit: '', color: '#f59e0b', domain: [0, 13000] },
-  gear: { label: 'Gear', unit: '', color: '#a855f7', domain: [0.5, 8.5] },
+  speed_kmh: { label: 'Speed', unit: 'km/h', color: CHART_COLORS.cyan, domain: [0, 380] },
+  throttle_pct: { label: 'Throttle', unit: '%', color: CHART_COLORS.emerald, domain: [0, 105] },
+  brake_pct: { label: 'Brake', unit: '%', color: CHART_COLORS.crimson, domain: [0, 105] },
+  rpm: { label: 'RPM', unit: '', color: CHART_COLORS.amber, domain: [0, 13000] },
+  gear: { label: 'Gear', unit: '', color: CHART_COLORS.violet, domain: [0.5, 8.5] },
 };
 
 export function TelemetryLab() {
@@ -258,152 +268,167 @@ export function TelemetryLab() {
 
   return (
     <div className="space-y-4">
-      {/* Header with controls */}
-      <div className="telemetry-panel relative overflow-hidden rounded-xl p-4 sm:p-5">
-        <div className="absolute inset-y-0 left-0 w-[3px] bg-[#e10600]" aria-hidden="true" />
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <div>
-            <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#e10600] font-semibold">
-              PIT WALL · DISTANCE-NORMALIZED CHANNELS &amp; OPENF1
-            </div>
-            <div className="mt-0.5 flex flex-wrap items-center gap-2">
-              <h1 className="text-base sm:text-lg font-bold tracking-tight text-white">Telemetry Lab</h1>
-              {primary && (
-                <span
-                  className={`rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold border ${
-                    primary.fallback
-                      ? 'border-amber-400/45 bg-amber-500/15 text-amber-200'
-                      : primary.source === 'fastf1'
-                        ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-300'
-                        : 'border-amber-400/35 bg-amber-500/10 text-amber-200'
-                  }`}
-                >
-                  {primary.fallback
-                    ? 'SIMULATED FALLBACK'
-                    : primary.source === 'fastf1'
-                      ? 'FASTF1 TELEMETRY'
-                      : 'SIMULATED TELEMETRY'}
-                </span>
-              )}
-            </div>
-            <p className="text-xs text-[#8b909c] mt-0.5">
-              {stintsLoading
-                ? 'Loading session stints...'
-                : stintsData && stintsData.laps.length === 0
-                  ? `No laps match ${compound} / Stint ${stint}`
-                  : primary?.label || 'Loading telemetry...'}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <select
-              value={channel}
-              onChange={(e) => setChannel(e.target.value as Channel)}
-              className="rounded-lg border border-[#242938] bg-[#0d0f15] px-3 py-1.5 text-xs text-white"
+      <SectionHeader
+        eyebrow="PIT WALL · DISTANCE-NORMALIZED CHANNELS & OPENF1"
+        title="Telemetry Lab"
+        badge={
+          primary && (
+            <span
+              className={`rounded-full px-2.5 py-0.5 text-[10.5px] font-mono font-semibold border ${
+                primary.fallback
+                  ? 'border-amber-400/45 bg-amber-500/12 text-amber-200'
+                  : primary.source === 'fastf1'
+                    ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-300'
+                    : 'border-amber-400/35 bg-amber-500/10 text-amber-200'
+              }`}
             >
-              {Object.entries(CHANNEL_CONFIG).map(([key, cfg]) => (
-                <option key={key} value={key}>{cfg.label} ({cfg.unit || 'idx'})</option>
-              ))}
-            </select>
+              {primary.fallback
+                ? 'SIMULATED FALLBACK'
+                : primary.source === 'fastf1'
+                  ? 'FASTF1 TELEMETRY'
+                  : 'SIMULATED TELEMETRY'}
+            </span>
+          )
+        }
+        subtitle={
+          stintsLoading
+            ? 'Loading session stints...'
+            : stintsData && stintsData.laps.length === 0
+              ? `No laps match ${compound} / Stint ${stint}`
+              : primary?.label || 'Loading telemetry...'
+        }
+        actions={
+          <div className="flex flex-wrap items-center gap-1 rounded-lg border border-white/[0.08] bg-[#12151e] p-1">
+            {(Object.entries(CHANNEL_CONFIG) as Array<[Channel, { label: string; unit: string; color: string }]>).map(
+              ([key, cfg]) => {
+                const active = channel === key;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setChannel(key)}
+                    className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-all ${
+                      active
+                        ? 'bg-[#1e2331] text-white border border-white/[0.16] shadow-sm'
+                        : 'text-slate-400 border border-transparent hover:text-white'
+                    }`}
+                  >
+                    <span
+                      className="inline-block h-1.5 w-1.5 rounded-full mr-1.5"
+                      style={{ backgroundColor: cfg.color }}
+                    />
+                    {cfg.label}
+                  </button>
+                );
+              }
+            )}
           </div>
-        </div>
-
-        {/* Lap selector */}
-        <div className="flex flex-wrap items-center gap-3 mb-4 text-xs">
+        }
+      >
+        <div className="flex flex-wrap items-center gap-3 pt-1 border-t border-white/[0.06] text-xs">
           <div className="flex items-center gap-2">
-            <span className="text-[#8b909c]">Primary Lap:</span>
+            <span className="font-mono text-[11px] text-slate-400">Primary Lap:</span>
             <select
               value={selectedLap}
               onChange={(e) => setSelectedLap(Number(e.target.value))}
               disabled={loading || stintsLoading || !stintsData?.laps.length}
-              className="rounded-lg border border-[#242938] bg-[#0d0f15] px-2 py-1 text-xs text-white"
+              className="pitwall-input px-2.5 py-1 text-xs font-mono"
             >
               {stintsData?.laps.map((l) => (
-                <option key={l.lap} value={l.lap}>
+                <option key={l.lap} value={l.lap} className="bg-[#12151e]">
                   Lap {l.lap} ({l.compound}, age {l.tyre_age}, {l.lap_time.toFixed(3)}s)
                 </option>
               ))}
             </select>
           </div>
 
-          <div className="flex items-center gap-2">
-            <label className="flex items-center gap-2 text-[#8b909c] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={showCompare}
-                onChange={(e) => setShowCompare(e.target.checked)}
-                className="rounded border-[#242938] bg-[#0d0f15] text-[#e10600] focus:ring-[#e10600]"
-              />
-              <span>Compare</span>
-            </label>
-          </div>
+          <label className="pitwall-subcard inline-flex items-center gap-2 rounded-lg px-2.5 py-1 text-slate-200 cursor-pointer hover:border-white/[0.16] transition-colors">
+            <input
+              type="checkbox"
+              checked={showCompare}
+              onChange={(e) => setShowCompare(e.target.checked)}
+              className="accent-[#ff1e2d] h-3.5 w-3.5"
+            />
+            <span>Compare Driver</span>
+          </label>
+
+          {showCompare && (
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="flex items-center gap-1.5">
+                <span className="font-mono text-[11px] text-slate-400">Driver:</span>
+                <select
+                  aria-label="Compare Driver"
+                  value={compareDriver}
+                  onChange={(e) => setCompareDriver(e.target.value)}
+                  className="pitwall-input px-2 py-1 text-xs font-mono"
+                >
+                  <option value="" className="bg-[#12151e]">Select driver</option>
+                  {availableCompareDrivers.map((code) => (
+                    <option key={code} value={code} className="bg-[#12151e]">
+                      {code}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="font-mono text-[11px] text-slate-400">Lap:</span>
+                <input
+                  type="number"
+                  value={compareLap}
+                  onChange={(e) => setCompareLap(Math.max(1, Number(e.target.value) || 1))}
+                  min={1}
+                  className="pitwall-input px-2 py-1 text-xs font-mono w-16"
+                />
+              </div>
+              {compareLoading && <span className="text-xs font-mono text-cyan-400">Loading comparison...</span>}
+            </div>
+          )}
         </div>
+      </SectionHeader>
 
-        {showCompare && (
-          <div className="flex flex-wrap items-center gap-3 mb-4 text-xs">
-            <div className="flex items-center gap-2">
-              <span className="text-[#8b909c]">Compare Driver:</span>
-              <select
-                aria-label="Compare Driver"
-                value={compareDriver}
-                onChange={(e) => setCompareDriver(e.target.value)}
-                className="rounded-lg border border-[#242938] bg-[#0d0f15] px-2 py-1 text-xs text-white"
-              >
-                <option value="">Select driver</option>
-                {availableCompareDrivers.map((code) => (
-                  <option key={code} value={code}>
-                    {code}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="text-[#8b909c]">Lap:</span>
-              <input
-                type="number"
-                value={compareLap}
-                onChange={(e) => setCompareLap(Math.max(1, Number(e.target.value) || 1))}
-                min={1}
-                className="rounded-lg border border-[#242938] bg-[#0d0f15] px-2 py-1 text-xs text-white w-16"
-              />
-            </div>
-            {compareLoading && <span className="text-xs text-sky-400">Loading comparison...</span>}
+      {/* Stint summary table */}
+      {stintsData && stintsData.stints.length > 0 && (
+        <div className="telemetry-panel rounded-xl p-4 sm:p-5">
+          <div className="mb-2.5 flex items-center justify-between">
+            <h2 className="font-display text-sm font-semibold text-white">Stint Pace Summary</h2>
+            <span className="text-[11px] font-mono text-slate-400">{stintsData.stints.length} stints</span>
           </div>
-        )}
-
-        {/* Stint summary table */}
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="border-b border-[#1f2330] text-[#8b909c]">
-              <tr>
-                <th className="py-2 pr-4 font-semibold">Stint</th>
-                <th className="py-2 pr-4 font-semibold">Compound</th>
-                <th className="py-2 pr-4 font-semibold">Laps</th>
-                <th className="py-2 pr-4 font-semibold">Avg Lap</th>
-                <th className="py-2 pr-4 font-semibold">Best Lap</th>
-                <th className="py-2 pr-4 font-semibold">Max Speed</th>
-                <th className="py-2 font-semibold">Avg Track Temp</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#191c26]">
-              {stintsData?.stints.map((s) => (
-                <tr key={s.stint}>
-                  <td className="py-2.5 pr-4">Stint {s.stint}</td>
-                  <td className="py-2.5 pr-4 font-semibold text-white">{s.compound}</td>
-                  <td className="py-2.5 pr-4 tabular-nums">{s.laps}</td>
-                  <td className="py-2.5 pr-4 tabular-nums">{s.avg_lap_time.toFixed(3)}s</td>
-                  <td className="py-2.5 pr-4 tabular-nums">{s.best_lap_time.toFixed(3)}s</td>
-                  <td className="py-2.5 pr-4 tabular-nums">
-                    {s.max_speed_kmh != null ? `${s.max_speed_kmh} km/h` : '—'}
-                  </td>
-                  <td className="py-2.5 tabular-nums">
-                    {s.avg_track_temp != null ? `${s.avg_track_temp}°C` : '—'}
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-white/[0.08] text-slate-400">
+                <tr>
+                  <th className="py-2 pr-4 font-semibold">Stint</th>
+                  <th className="py-2 pr-4 font-semibold">Compound</th>
+                  <th className="py-2 pr-4 font-semibold">Laps</th>
+                  <th className="py-2 pr-4 font-semibold">Avg Lap</th>
+                  <th className="py-2 pr-4 font-semibold">Best Lap</th>
+                  <th className="py-2 pr-4 font-semibold">Max Speed</th>
+                  <th className="py-2 font-semibold">Avg Track Temp</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-white/[0.05]">
+                {stintsData.stints.map((s) => (
+                  <tr key={s.stint} className="hover:bg-white/[0.02] transition-colors">
+                    <td className="py-2.5 pr-4 font-mono text-slate-300">Stint {s.stint}</td>
+                    <td className="py-2.5 pr-4 font-mono font-semibold" style={{ color: COMPOUND_COLORS[s.compound] || '#f8fafc' }}>
+                      {s.compound}
+                    </td>
+                    <td className="py-2.5 pr-4 font-mono tabular-nums text-slate-300">{s.laps}</td>
+                    <td className="py-2.5 pr-4 font-mono tabular-nums text-white">{s.avg_lap_time.toFixed(3)}s</td>
+                    <td className="py-2.5 pr-4 font-mono tabular-nums text-emerald-300">{s.best_lap_time.toFixed(3)}s</td>
+                    <td className="py-2.5 pr-4 font-mono tabular-nums text-slate-200">
+                      {s.max_speed_kmh != null ? `${s.max_speed_kmh} km/h` : '—'}
+                    </td>
+                    <td className="py-2.5 font-mono tabular-nums text-slate-300">
+                      {s.avg_track_temp != null ? `${s.avg_track_temp}°C` : '—'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Main telemetry chart */}
       {!stintsLoading && stintsData && stintsData.laps.length === 0 ? (
@@ -427,25 +452,25 @@ export function TelemetryLab() {
       >
         <ResponsiveContainer width="100%" height={320}>
           <LineChart data={chartData} margin={{ top: 8, right: 18, left: 6, bottom: 14 }}>
-            <CartesianGrid stroke="#1e222f" strokeDasharray="3 3" />
+            <CartesianGrid {...CHART_GRID_PROPS} />
             <XAxis
               dataKey="distance"
-              stroke="#4b5162"
-              tick={{ fill: '#8b909c', fontSize: 11.5 }}
-              label={{ value: 'Distance (normalized)', position: 'insideBottom', offset: -6, fill: '#8b909c', fontSize: 11 }}
+              stroke={CHART_COLORS.axis}
+              tick={CHART_AXIS_TICK}
+              label={{ value: 'Distance (normalized)', position: 'insideBottom', offset: -6, fill: CHART_COLORS.tick, fontSize: 11 }}
               tickFormatter={(v) => (v * 100).toFixed(0) + '%'}
             />
             <YAxis
               domain={yDomain}
-              stroke="#4b5162"
-              tick={{ fill: '#8b909c', fontSize: 11.5 }}
-              label={{ value: `${config.label} (${config.unit})`, angle: -90, position: 'insideLeft', offset: 10, fill: '#8b909c', fontSize: 11 }}
+              stroke={CHART_COLORS.axis}
+              tick={CHART_AXIS_TICK}
+              label={{ value: `${config.label} (${config.unit})`, angle: -90, position: 'insideLeft', offset: 10, fill: CHART_COLORS.tick, fontSize: 11 }}
             />
             <Tooltip
               isAnimationActive={false}
               cursor={{ stroke: 'rgba(255,255,255,0.16)', strokeWidth: 1, strokeDasharray: '3 3' }}
               wrapperStyle={{ outline: 'none', zIndex: 30, pointerEvents: 'none' }}
-              contentStyle={{ background: '#0f1116', border: '1px solid #2b303c', borderRadius: 8, lineHeight: 1.45 }}
+              contentStyle={CHART_TOOLTIP_STYLE}
               formatter={(value: number, name: string) => {
                 if (name === 'primary') return [`${value.toFixed(1)} ${config.unit}`, `Primary (${driver} Lap ${selectedLap})`];
                 if (name === 'secondary') return [`${value.toFixed(1)} ${config.unit}`, `Compare (${secondary?.driver} Lap ${compareLap})`];
@@ -458,7 +483,7 @@ export function TelemetryLab() {
               <Line
                 type="monotone"
                 dataKey="delta"
-                stroke="#e10600"
+                stroke={CHART_COLORS.crimson}
                 strokeWidth={1.5}
                 strokeDasharray="4 4"
                 dot={false}
@@ -480,11 +505,11 @@ export function TelemetryLab() {
               <Line
                 type="monotone"
                 dataKey="secondary"
-                stroke="#8b909c"
+                stroke="#94a3b8"
                 strokeWidth={1.5}
                 strokeDasharray="6 4"
                 dot={{ r: 0 }}
-                activeDot={{ r: 4, fill: '#8b909c', stroke: '#ffffff', strokeWidth: 1.5 }}
+                activeDot={{ r: 4, fill: '#94a3b8', stroke: '#ffffff', strokeWidth: 1.5 }}
                 isAnimationActive={false}
               />
             )}
@@ -492,20 +517,20 @@ export function TelemetryLab() {
         </ResponsiveContainer>
 
         {/* Legend */}
-        <div className="flex flex-wrap items-center gap-4 mt-3 text-xs text-[#9ba1ae]">
+        <div className="flex flex-wrap items-center gap-4 mt-3 text-xs text-slate-400">
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full" style={{ backgroundColor: config.color }} />
             Primary ({driver} Lap {selectedLap})
           </span>
           {secondary && (
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-gray-500" />
+              <span className="h-2 w-2 rounded-full bg-slate-400" />
               Compare ({secondary.driver} Lap {compareLap})
             </span>
           )}
           {delta && channel !== 'rpm' && channel !== 'gear' && (
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-0.5 w-5 bg-red-500" />
+              <span className="h-0.5 w-5 bg-[#ff1e2d]" />
               Delta (Compare − Primary)
             </span>
           )}
@@ -531,16 +556,16 @@ export function TelemetryLab() {
 
       {/* OpenF1 Stint, Pit Stop & Weather Insights */}
       {openF1Data && (
-        <div className="rounded-xl border border-[#1f2330] bg-[#11131a] p-4 sm:p-5 space-y-3">
+        <div className="telemetry-panel rounded-xl p-4 sm:p-5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-sm font-semibold text-white">
+              <h2 className="font-display text-sm font-semibold text-white">
                 OpenF1 Pit Stops, Stints &amp; Weather — {openF1Data.driver.full_name} ({openF1Data.driver.team})
               </h2>
-              <p className="text-xs text-[#8b909c]">{openF1Data.message}</p>
+              <p className="text-xs text-slate-400">{openF1Data.message}</p>
             </div>
             <span
-              className={`rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold border ${
+              className={`rounded-full px-2.5 py-0.5 text-[10.5px] font-mono font-semibold border ${
                 openF1Data.source === 'openf1'
                   ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-300'
                   : 'border-amber-500/35 bg-amber-500/10 text-amber-300'
@@ -551,28 +576,28 @@ export function TelemetryLab() {
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-            <div className="rounded-lg border border-[#1f2330] bg-[#0d0f15] p-2.5">
-              <div className="text-[10px] text-[#8b909c]">Track / Air Temp</div>
+            <div className="pitwall-subcard rounded-lg p-2.5">
+              <div className="text-[10px] font-mono text-slate-400">Track / Air Temp</div>
               <div className="mt-0.5 font-mono text-white font-semibold">
                 {openF1Data.weather.track_temp ?? '—'}°C / {openF1Data.weather.air_temp ?? '—'}°C
               </div>
             </div>
-            <div className="rounded-lg border border-[#1f2330] bg-[#0d0f15] p-2.5">
-              <div className="text-[10px] text-[#8b909c]">Humidity / Wind</div>
+            <div className="pitwall-subcard rounded-lg p-2.5">
+              <div className="text-[10px] font-mono text-slate-400">Humidity / Wind</div>
               <div className="mt-0.5 font-mono text-white font-semibold">
                 {openF1Data.weather.humidity ?? '—'}% / {openF1Data.weather.wind_speed ?? '—'} m/s
               </div>
             </div>
-            <div className="rounded-lg border border-[#1f2330] bg-[#0d0f15] p-2.5">
-              <div className="text-[10px] text-[#8b909c]">Pit Stops Recorded</div>
+            <div className="pitwall-subcard rounded-lg p-2.5">
+              <div className="text-[10px] font-mono text-slate-400">Pit Stops Recorded</div>
               <div className="mt-0.5 font-mono text-white font-semibold">
                 {openF1Data.pit_stops.length > 0
                   ? openF1Data.pit_stops.map((p) => `L${p.lap} (${p.pit_duration ?? p.lane_duration ?? '—'}s)`).join(', ')
                   : '0 stops'}
               </div>
             </div>
-            <div className="rounded-lg border border-[#1f2330] bg-[#0d0f15] p-2.5">
-              <div className="text-[10px] text-[#8b909c]">Stint Sequence</div>
+            <div className="pitwall-subcard rounded-lg p-2.5">
+              <div className="text-[10px] font-mono text-slate-400">Stint Sequence</div>
               <div className="mt-0.5 font-mono text-white font-semibold">
                 {openF1Data.stints.map((s) => `${s.compound[0]}(L${s.lap_start}-${s.lap_end})`).join(' → ') || '—'}
               </div>
@@ -584,7 +609,7 @@ export function TelemetryLab() {
               {openF1Data.stint_summary.map((ss) => (
                 <span
                   key={ss.stint}
-                  className="rounded border border-[#242938] bg-[#0d0f15] px-2.5 py-1 text-[11px] font-mono text-gray-200"
+                  className="pitwall-subcard rounded-md px-2.5 py-1 text-[11px] font-mono text-slate-200"
                 >
                   S{ss.stint} {ss.compound} (L{ss.lap_start}–{ss.lap_end}):{' '}
                   {ss.avg_lap_time !== null ? `avg ${ss.avg_lap_time.toFixed(3)}s / best ${ss.best_lap_time?.toFixed(3)}s` : 'no clean laps'}
@@ -620,15 +645,15 @@ function MiniChannelChart({
       <button
         type="button"
         onClick={onClick}
-        className={`rounded-lg border p-2 h-24 flex flex-col justify-between transition-colors ${
-          active ? 'border-[#e10600] bg-[#1a0a0e]' : 'border-[#1f2330] bg-[#11131a]'
+        className={`rounded-xl border p-2.5 h-24 flex flex-col justify-between transition-all ${
+          active ? 'border-[#ff1e2d]/75 bg-[#ff1e2d]/10' : 'border-white/[0.08] bg-[#12151e]'
         }`}
       >
         <div className="flex items-center justify-between w-full">
           <span className="text-[10px] font-medium text-white">{config.label}</span>
-          <span className="text-[10px] text-[#8b909c]">{config.unit}</span>
+          <span className="text-[10px] font-mono text-slate-400">{config.unit}</span>
         </div>
-        <div className="text-[10px] text-[#8b909c]">Channel unavailable</div>
+        <div className="text-[10px] text-slate-400">Channel unavailable</div>
       </button>
     );
   }
@@ -648,16 +673,16 @@ function MiniChannelChart({
   return (
     <button
       onClick={onClick}
-      className={`rounded-lg border p-2 h-24 flex flex-col justify-between transition-colors ${
+      className={`rounded-xl border p-2.5 h-24 flex flex-col justify-between transition-all ${
         active
-          ? 'border-[#e10600] bg-[#1a0a0e]'
-          : 'border-[#1f2330] bg-[#11131a] hover:border-[#242938]'
+          ? 'border-[#ff1e2d]/75 bg-[#ff1e2d]/10 shadow-[0_0_0_1px_rgba(255,30,45,0.2)]'
+          : 'border-white/[0.08] bg-[#12151e] hover:border-white/[0.16]'
       }`}
       style={{ cursor: 'pointer' }}
     >
       <div className="flex items-center justify-between w-full">
-        <span className="text-[10px] font-medium text-white">{config.label}</span>
-        <span className="text-[10px] text-[#8b909c]">{config.unit}</span>
+        <span className="text-[10.5px] font-semibold text-white">{config.label}</span>
+        <span className="text-[10px] font-mono text-slate-400">{config.unit}</span>
       </div>
       {validNums.length === 0 ? (
         <div className="text-[10px] text-[#8b909c] my-auto">Channel unavailable</div>
@@ -688,7 +713,7 @@ function MiniChannelChart({
               )}
             </LineChart>
           </ResponsiveContainer>
-          <div className="text-[9px] text-[#8b909c] flex items-center justify-between w-full">
+          <div className="text-[9.5px] font-mono text-slate-400 flex items-center justify-between w-full">
             <span>Avg: {(validNums.reduce((a, b) => a + b, 0) / validNums.length).toFixed(config.unit === '' ? 0 : 1)} {config.unit}</span>
             <span>Max: {Math.max(...validNums).toFixed(config.unit === '' ? 0 : 1)} {config.unit}</span>
           </div>

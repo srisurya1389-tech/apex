@@ -17,3 +17,11 @@ export type { EmptyStateProps } from './EmptyState';
 
 export { ErrorState } from './ErrorState';
 export type { ErrorStateProps } from './ErrorState';
+
+export {
+  CHART_AXIS_TICK,
+  CHART_COLORS,
+  CHART_GRID_PROPS,
+  CHART_TOOLTIP_STYLE,
+  COMPOUND_COLORS,
+} from './chartTheme';

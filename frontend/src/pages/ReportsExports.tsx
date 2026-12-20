@@ -1,7 +1,7 @@
 import { Download, FileSpreadsheet, FileText, Printer, Save, Trash2 } from 'lucide-react';
 import { ReactNode, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
-import { EmptyState, LoadingSkeleton } from '../components/ui';
+import { EmptyState, LoadingSkeleton, SectionHeader } from '../components/ui';
 import { useToast } from '../components/Toast';
 import type { DataSourceMode, DegradationAnalysis, SavedReport } from '../types';
 
@@ -209,28 +209,18 @@ export function ReportsExports() {
 
   return (
     <div className="space-y-4">
-      {/* Engineering Report Generator */}
-      <div className="telemetry-panel relative overflow-hidden rounded-xl p-4 sm:p-5 space-y-4">
-        <div className="absolute inset-y-0 left-0 w-[3px] bg-[#e10600]" aria-hidden="true" />
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#e10600] font-semibold">
-              PIT WALL · REPRODUCIBLE ARCHIVES &amp; PDF EXPORTS
-            </div>
-            <h1 className="mt-0.5 text-base sm:text-lg font-bold tracking-tight text-white flex items-center gap-2">
-              <FileText className="h-4 w-4 text-[#e10600]" />
-              <span>Reports &amp; Exports</span>
-            </h1>
-            <p className="text-xs text-[#8b909c]">
-              Generate styled ReportLab engineering PDFs, combined laps &amp; degradation CSVs, or manage SQLite snapshots
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
+      <SectionHeader
+        eyebrow="PIT WALL · REPRODUCIBLE ARCHIVES & PDF EXPORTS"
+        title="Reports & Exports"
+        badge={<FileText className="h-4 w-4 text-[#ff1e2d]" />}
+        subtitle="Generate styled ReportLab engineering PDFs, combined laps & degradation CSVs, or manage persistent snapshots"
+        actions={
+          <>
             <button
               type="button"
               onClick={handleSaveSnapshot}
               disabled={!degradation}
-              className="no-print inline-flex items-center gap-1.5 rounded-lg border border-[#242938] bg-[#161923] px-3 py-1.5 text-xs font-medium text-gray-200 hover:text-white disabled:opacity-50"
+              className="no-print pitwall-btn-ghost inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium disabled:opacity-50"
             >
               <Save className="h-3.5 w-3.5" />
               <span>Save Snapshot</span>
@@ -239,7 +229,7 @@ export function ReportsExports() {
               type="button"
               onClick={() => void handleGenerateReport('csv')}
               disabled={generatingFmt !== null}
-              className="no-print inline-flex items-center gap-1.5 rounded-lg border border-sky-500/40 bg-sky-500/10 px-3 py-1.5 text-xs font-semibold text-sky-300 hover:bg-sky-500/20 disabled:opacity-50"
+              className="no-print inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-3 py-1.5 text-xs font-semibold text-cyan-300 hover:bg-cyan-500/20 disabled:opacity-50 transition-colors"
             >
               <FileSpreadsheet className="h-3.5 w-3.5" />
               <span>{generatingFmt === 'csv' ? 'Generating CSV...' : 'Generate CSV'}</span>
@@ -248,58 +238,58 @@ export function ReportsExports() {
               type="button"
               onClick={() => void handleGenerateReport('pdf')}
               disabled={generatingFmt !== null}
-              className="no-print inline-flex items-center gap-1.5 rounded-lg bg-[#e10600] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#c50500] disabled:opacity-50"
+              className="no-print pitwall-btn-primary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
             >
               <Download className="h-3.5 w-3.5" />
               <span>{generatingFmt === 'pdf' ? 'Building PDF...' : 'Generate PDF Report'}</span>
             </button>
-          </div>
-        </div>
-
+          </>
+        }
+      >
         {/* Active Context Summary & PDF Section Selector */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-          <div className="rounded-lg border border-[#1f2330] bg-[#0d0f15] p-3.5 space-y-2">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#8b909c]">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 pt-1 border-t border-white/[0.06]">
+          <div className="pitwall-subcard rounded-lg p-3.5 space-y-2">
+            <div className="text-[10.5px] font-mono font-semibold uppercase tracking-wider text-slate-400">
               Active Report Scope
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
               <div>
-                <span className="text-[#8b909c]">Session: </span>
+                <span className="text-slate-400">Session: </span>
                 <span className="text-white font-medium">{season} {event} ({session})</span>
               </div>
               <div>
-                <span className="text-[#8b909c]">Driver: </span>
+                <span className="text-slate-400">Driver: </span>
                 <span className="text-white font-mono">{driver}</span>
               </div>
               <div>
-                <span className="text-[#8b909c]">Filters: </span>
+                <span className="text-slate-400">Filters: </span>
                 <span className="text-white">{compound} / {stint === 'ALL' ? 'All Stints' : `Stint ${stint}`}</span>
               </div>
               <div>
-                <span className="text-[#8b909c]">Outliers: </span>
+                <span className="text-slate-400">Outliers: </span>
                 <span className="text-white">{excludeOutliers ? 'Excluded' : 'Included'}</span>
               </div>
               <div>
-                <span className="text-[#8b909c]">Source: </span>
-                <span className={degradation?.source === 'fastf1' ? 'text-emerald-400 font-semibold' : 'text-amber-300 font-semibold'}>
+                <span className="text-slate-400">Source: </span>
+                <span className={degradation?.source === 'fastf1' ? 'text-emerald-400 font-mono font-semibold' : 'text-amber-300 font-mono font-semibold'}>
                   {(degradation?.source || sourceMode).toUpperCase()}
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="rounded-lg border border-[#1f2330] bg-[#0d0f15] p-3.5 space-y-2">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#8b909c]">
+          <div className="pitwall-subcard rounded-lg p-3.5 space-y-2">
+            <div className="text-[10.5px] font-mono font-semibold uppercase tracking-wider text-slate-400">
               PDF Report Sections (ReportLab)
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
               {PDF_SECTION_OPTIONS.map((opt) => (
-                <label key={opt.id} className="flex items-center gap-2 text-xs text-gray-300 cursor-pointer">
+                <label key={opt.id} className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={selectedSections.includes(opt.id)}
                     onChange={() => toggleSection(opt.id)}
-                    className="accent-[#e10600]"
+                    className="accent-[#ff1e2d]"
                   />
                   <span>{opt.label}</span>
                 </label>
@@ -307,13 +297,13 @@ export function ReportsExports() {
             </div>
           </div>
         </div>
-      </div>
+      </SectionHeader>
 
       {/* Saved Reports List */}
-      <div className="rounded-xl border border-[#1f2330] bg-[#11131a] p-4 sm:p-5">
+      <div className="telemetry-panel rounded-xl p-4 sm:p-5">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-sm font-semibold text-white">Saved Analysis History (SQLite)</h2>
-          <span className="text-xs text-[#8b909c]">{reports.length} saved item(s)</span>
+          <h2 className="font-display text-sm font-semibold text-white">Saved Analysis History</h2>
+          <span className="text-xs font-mono text-slate-400">{reports.length} saved item(s)</span>
         </div>
 
         {reports.length === 0 ? (
@@ -340,8 +330,8 @@ export function ReportsExports() {
       </div>
 
       {/* Quick Export Cards */}
-      <div className="no-print rounded-xl border border-[#1f2330] bg-[#11131a] p-4 sm:p-5">
-        <h2 className="text-sm font-semibold text-white mb-3">Direct Export Shortcuts</h2>
+      <div className="no-print telemetry-panel rounded-xl p-4 sm:p-5">
+        <h2 className="font-display text-sm font-semibold text-white mb-3">Direct Export Shortcuts</h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <ExportCard
             icon={<Download className="h-5 w-5 text-emerald-400" />}
@@ -351,21 +341,21 @@ export function ReportsExports() {
               <button
                 type="button"
                 onClick={handleExportAllJson}
-                className="rounded-lg bg-[#e10600] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#c50500]"
+                className="pitwall-btn-primary px-3 py-1.5 text-xs"
               >
                 Export All JSON
               </button>
             }
           />
           <ExportCard
-            icon={<FileSpreadsheet className="h-5 w-5 text-sky-400" />}
+            icon={<FileSpreadsheet className="h-5 w-5 text-cyan-400" />}
             title="Direct CSV (GET)"
             description="Filtered laps, outlier flags, and per-compound / multivariate degradation fits"
             action={
               <a
                 href={`/api/reports/export.csv?${csvQuery.toString()}`}
                 download
-                className="inline-block rounded-lg border border-[#242938] bg-[#161923] px-3 py-1.5 text-xs font-medium text-gray-200 hover:text-white"
+                className="pitwall-btn-ghost inline-block px-3 py-1.5 text-xs font-medium"
               >
                 Download CSV
               </a>
@@ -379,7 +369,7 @@ export function ReportsExports() {
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="rounded-lg border border-[#242938] bg-[#161923] px-3 py-1.5 text-xs font-medium text-gray-200 hover:text-white"
+                className="pitwall-btn-ghost px-3 py-1.5 text-xs font-medium"
               >
                 Print View
               </button>
@@ -407,14 +397,14 @@ function ReportRow({
   formatDate: (iso: string) => string;
 }) {
   const kindColors: Record<string, string> = {
-    degradation: '#e10600',
-    strategy: '#8b5cf6',
-    pca: '#06b6d4',
+    degradation: '#ff1e2d',
+    strategy: '#22d3ee',
+    pca: '#10b981',
     telemetry: '#f59e0b',
   };
 
   return (
-    <div className="rounded-lg border border-[#1f2330] bg-[#11131a] overflow-hidden">
+    <div className="pitwall-subcard rounded-lg overflow-hidden">
       <div
         role="button"
         tabIndex={0}
@@ -425,33 +415,33 @@ function ReportRow({
             onToggle();
           }
         }}
-        className="w-full p-4 flex items-center justify-between gap-3 text-left hover:bg-[#151822] transition-colors cursor-pointer"
+        className="w-full p-4 flex items-center justify-between gap-3 text-left hover:bg-white/[0.03] transition-colors cursor-pointer"
       >
         <div className="flex items-center gap-3 min-w-0 flex-1">
           <span
             className="h-2.5 w-2.5 rounded-full shrink-0"
-            style={{ backgroundColor: kindColors[report.kind] || '#8b909c' }}
+            style={{ backgroundColor: kindColors[report.kind] || '#94a3b8' }}
           />
           <div className="min-w-0">
             <div className="flex items-center gap-2 text-sm font-medium text-white truncate">
               <span className="truncate">{report.title}</span>
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-[#8b909c]">{report.kind}</span>
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-[#8b909c]">{report.source}</span>
+              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/10 text-slate-300">{report.kind}</span>
+              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/10 text-slate-300">{report.source}</span>
             </div>
-            <div className="text-xs text-[#8b909c] truncate">
+            <div className="text-xs text-slate-400 truncate">
               {report.driver} · {report.event} · {report.season}
             </div>
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <span className="text-xs text-[#8b909c]">{formatDate(report.created_at)}</span>
+          <span className="text-xs font-mono text-slate-400">{formatDate(report.created_at)}</span>
           <button
             type="button"
             onClick={(e) => {
               e.stopPropagation();
               onDownload(report);
             }}
-            className="p-1.5 rounded hover:bg-white/5 text-[#8b909c] hover:text-white"
+            className="p-1.5 rounded hover:bg-white/5 text-slate-400 hover:text-white transition-colors"
             aria-label="Download report"
           >
             <Download className="h-3.5 w-3.5" />
@@ -462,7 +452,7 @@ function ReportRow({
               e.stopPropagation();
               onDelete(report.id);
             }}
-            className="p-1.5 rounded hover:bg-white/5 text-[#8b909c] hover:text-red-400"
+            className="p-1.5 rounded hover:bg-white/5 text-slate-400 hover:text-rose-400 transition-colors"
             aria-label="Delete report"
           >
             <Trash2 className="h-3.5 w-3.5" />
@@ -471,8 +461,8 @@ function ReportRow({
       </div>
 
       {isExpanded && (
-        <div className="border-t border-[#1f2330] bg-[#0d0f15] p-4">
-          <pre className="font-mono text-[11px] text-gray-300 overflow-auto max-h-64">
+        <div className="border-t border-white/[0.06] bg-[#0c0e14] p-4">
+          <pre className="font-mono text-[11px] text-slate-300 overflow-auto max-h-64">
             {JSON.stringify(report.payload, null, 2)}
           </pre>
         </div>
@@ -493,10 +483,10 @@ function ExportCard({
   action: ReactNode;
 }) {
   return (
-    <div className="rounded-lg border border-[#1f2330] bg-[#11131a] p-4">
+    <div className="pitwall-subcard rounded-lg p-4">
       <div className="mb-2">{icon}</div>
-      <h3 className="text-sm font-semibold text-white">{title}</h3>
-      <p className="mt-1 text-xs text-[#8b909c] mb-3">{description}</p>
+      <h3 className="font-display text-sm font-semibold text-white">{title}</h3>
+      <p className="mt-1 text-xs text-slate-400 mb-3">{description}</p>
       <div>{action}</div>
     </div>
   );

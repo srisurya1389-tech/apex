@@ -27,7 +27,14 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { ChartCard, KpiCard, LoadingSkeleton } from '../components/ui';
+import {
+  CHART_AXIS_TICK,
+  CHART_COLORS,
+  CHART_GRID_PROPS,
+  ChartCard,
+  KpiCard,
+  LoadingSkeleton,
+} from '../components/ui';
 import { CircuitMapSvg } from '../components/CircuitMapSvg';
 import { F1HeroStage } from '../components/three/F1HeroStage';
 import { ErrorState } from '../components/StateCards';
@@ -68,19 +75,19 @@ function DegradationTooltip({
   if (!active || !payload || !payload.length || !payload[0]?.payload) return null;
   const row = payload[0].payload;
   return (
-    <div className="rounded-lg border border-[#2b303c] bg-[#0f1116] px-3 py-2 text-xs shadow-xl flex flex-col gap-1">
+    <div className="rounded-xl border border-white/[0.12] bg-[#12151e]/95 backdrop-blur px-3 py-2 text-xs shadow-2xl flex flex-col gap-1">
       <div className="font-semibold text-white">
         Lap {row.lap} · Tyre Age {row.tyre_age}
       </div>
-      <div className="font-semibold text-[#e10600] tabular-nums">{row.lap_time.toFixed(3)}s</div>
-      <div className="text-[#8b909c]">
+      <div className="font-mono font-semibold text-[#ff1e2d] tabular-nums">{row.lap_time.toFixed(3)}s</div>
+      <div className="text-slate-400">
         {row.compound} · Stint {row.stint}
       </div>
       {row.trend !== undefined && (
-        <div className="text-sky-400 tabular-nums">Model Trend: {row.trend.toFixed(3)}s</div>
+        <div className="font-mono text-cyan-400 tabular-nums">Model Trend: {row.trend.toFixed(3)}s</div>
       )}
       {row.bandLow !== undefined && row.bandHigh !== undefined && (
-        <div className="text-[#8b909c] tabular-nums">
+        <div className="font-mono text-slate-400 tabular-nums">
           95% Band: [{row.bandLow.toFixed(2)}s, {row.bandHigh.toFixed(2)}s]
         </div>
       )}
@@ -289,10 +296,10 @@ export function CommandCenter() {
         </div>
 
         <div className="xl:col-span-4 telemetry-panel rounded-xl p-4 sm:p-5 flex flex-col justify-between relative overflow-hidden">
-          <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#e10600] via-[#e10600]/40 to-transparent" aria-hidden="true" />
+          <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#ff1e2d] via-[#ff1e2d]/40 to-transparent" aria-hidden="true" />
           <div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#e10600] font-semibold">
+              <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#ff1e2d] font-semibold">
                 PIT WALL · {season} GRAND PRIX
               </span>
               <span
@@ -308,35 +315,35 @@ export function CommandCenter() {
               </span>
             </div>
 
-            <h1 className="mt-1.5 text-lg sm:text-xl font-bold tracking-tight text-white">
+            <h1 className="mt-1.5 font-display text-lg sm:text-xl font-bold tracking-tight text-slate-50">
               {event}
             </h1>
-            <p className="mt-0.5 text-xs text-[#94a3b8]">
+            <p className="mt-0.5 text-xs text-slate-400">
               {circuit ? `${circuit.circuit} · ${circuit.country}` : 'Circuit Telemetry & Degradation Console'}
             </p>
 
             <div className="mt-4 grid grid-cols-2 gap-2.5 text-xs">
-              <div className="rounded-lg border border-white/[0.06] bg-[#0a0c12] px-3 py-2">
-                <div className="text-[10px] font-mono uppercase text-[#7c8496]">Track Length</div>
+              <div className="pitwall-subcard rounded-lg px-3 py-2">
+                <div className="text-[10px] font-mono uppercase text-slate-400">Track Length</div>
                 <div className="mt-0.5 font-mono font-semibold text-white tabular-nums">
                   {circuit ? `${circuit.length_km} km` : '—'}
                 </div>
               </div>
-              <div className="rounded-lg border border-white/[0.06] bg-[#0a0c12] px-3 py-2">
-                <div className="text-[10px] font-mono uppercase text-[#7c8496]">Race Distance</div>
+              <div className="pitwall-subcard rounded-lg px-3 py-2">
+                <div className="text-[10px] font-mono uppercase text-slate-400">Race Distance</div>
                 <div className="mt-0.5 font-mono font-semibold text-white tabular-nums">
                   {circuit ? `${circuit.race_laps} Laps` : '—'}
                 </div>
               </div>
-              <div className="rounded-lg border border-white/[0.06] bg-[#0a0c12] px-3 py-2">
-                <div className="text-[10px] font-mono uppercase text-[#7c8496]">Pit Lane Delta</div>
+              <div className="pitwall-subcard rounded-lg px-3 py-2">
+                <div className="text-[10px] font-mono uppercase text-slate-400">Pit Lane Delta</div>
                 <div className="mt-0.5 font-mono font-semibold text-white tabular-nums">
                   {circuit ? `~${circuit.pit_loss_s}s` : '—'}
                 </div>
               </div>
-              <div className="rounded-lg border border-white/[0.06] bg-[#0a0c12] px-3 py-2">
-                <div className="text-[10px] font-mono uppercase text-[#7c8496]">Active Filter</div>
-                <div className="mt-0.5 font-mono font-semibold text-sky-300 truncate">
+              <div className="pitwall-subcard rounded-lg px-3 py-2">
+                <div className="text-[10px] font-mono uppercase text-slate-400">Active Filter</div>
+                <div className="mt-0.5 font-mono font-semibold text-cyan-300 truncate">
                   {driver} · {compound}
                 </div>
               </div>
@@ -346,14 +353,14 @@ export function CommandCenter() {
           <div className="mt-4 pt-3 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-2 text-[11px]">
             <Link
               to="/circuits"
-              className="inline-flex items-center gap-1.5 text-gray-300 hover:text-white font-medium"
+              className="inline-flex items-center gap-1.5 text-slate-300 hover:text-white font-medium transition-colors"
             >
-              <MapPin className="h-3.5 w-3.5 text-[#e10600]" />
+              <MapPin className="h-3.5 w-3.5 text-[#ff1e2d]" />
               <span>Affine Circuit Lab</span>
             </Link>
             <Link
               to="/degradation"
-              className="inline-flex items-center gap-1 rounded-md bg-[#e10600] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#c50500]"
+              className="pitwall-btn-primary inline-flex items-center gap-1 px-2.5 py-1 text-[11px]"
             >
               <span>Degradation Lab</span>
               <ArrowRight className="h-3 w-3" />
@@ -373,7 +380,7 @@ export function CommandCenter() {
             subtext={filteredLaps.length ? `${filteredLaps.length} filtered laps` : undefined}
             subtextTone="neutral"
             icon={Timer}
-            accentColor="#38bdf8"
+            accentColor={CHART_COLORS.cyan}
             sparkline={lapSpark}
           />
           <KpiCard
@@ -382,7 +389,7 @@ export function CommandCenter() {
             subtext={filteredLaps.length ? `${driver} · ${session}` : undefined}
             subtextTone="up"
             icon={Award}
-            accentColor="#22c55e"
+            accentColor={CHART_COLORS.emerald}
           />
           <KpiCard
             label="Degradation Rate"
@@ -394,7 +401,7 @@ export function CommandCenter() {
             subtext={activeFit ? `${activeFit.compound} (R² ${activeFit.r2.toFixed(2)})` : undefined}
             subtextTone="down"
             icon={Disc}
-            accentColor="#e10600"
+            accentColor={CHART_COLORS.crimson}
             sparkline={degSpark}
           />
           <KpiCard
@@ -403,7 +410,7 @@ export function CommandCenter() {
             subtext={`${cleanLapPct}% non-outlier`}
             subtextTone="neutral"
             icon={Layers}
-            accentColor="#a855f7"
+            accentColor="#94a3b8"
           />
           <KpiCard
             label="Stints Analysed"
@@ -411,7 +418,7 @@ export function CommandCenter() {
             subtext={`Stint filter: ${stint}`}
             subtextTone="neutral"
             icon={Flag}
-            accentColor="#60a5fa"
+            accentColor={CHART_COLORS.cyan}
             sparkline={stintLengths}
           />
           <KpiCard
@@ -420,7 +427,7 @@ export function CommandCenter() {
             subtext={fallback ? 'Simulated Fallback' : sourceMode === 'simulated' ? 'Simulated' : 'FastF1'}
             subtextTone="neutral"
             icon={CloudSun}
-            accentColor="#f59e0b"
+            accentColor={CHART_COLORS.amber}
             sparkline={tempSpark}
           />
         </section>
@@ -435,7 +442,7 @@ export function CommandCenter() {
                 ? `${fallback ? 'Simulated fallback laps' : sourceMode === 'simulated' ? 'Simulated laps' : 'FastF1 historical laps'} · Filter: ${compound} / Stint ${stint}`
                 : undefined
             }
-            icon={<Activity className="h-4 w-4 text-[#e10600]" />}
+            icon={<Activity className="h-4 w-4 text-[#ff1e2d]" />}
             loading={loading}
             empty={!loading && chartSeries.length === 0}
             emptyTitle="No laps match the selected filters"
@@ -443,26 +450,26 @@ export function CommandCenter() {
             action={
               <Link
                 to="/degradation"
-                className="inline-flex items-center gap-1 rounded-lg border border-[#242938] bg-[#161923] px-2.5 py-1 text-xs font-medium text-gray-200 hover:border-[#e10600]/60 hover:text-white"
+                className="pitwall-btn-ghost inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium"
               >
                 <span>View Details</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             }
           >
-            <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#9ba1ae]">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
               <div className="flex items-center gap-4">
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-[#e10600]" />
+                  <span className="h-2 w-2 rounded-full bg-[#ff1e2d]" />
                   Actual Lap Times
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-0.5 w-3 bg-sky-400" />
+                  <span className="h-0.5 w-3 bg-cyan-400" />
                   Trend Line
                 </span>
               </div>
               {activeFit && (
-                <span className="rounded-md border border-[#e10600]/40 bg-[#e10600]/10 px-2 py-0.5 text-[11px] font-semibold text-red-300">
+                <span className="rounded-md border border-[#ff1e2d]/40 bg-[#ff1e2d]/10 px-2 py-0.5 text-[11px] font-mono font-semibold text-rose-300">
                   {activeFit.k >= 0 ? '+' : ''}
                   {activeFit.k.toFixed(3)}s/lap ({activeFit.compound})
                 </span>
@@ -471,17 +478,17 @@ export function CommandCenter() {
 
             <ResponsiveContainer width="100%" height={250}>
               <ComposedChart data={chartSeries} margin={{ top: 8, right: 12, left: 0, bottom: 12 }}>
-                <CartesianGrid stroke="#1e222f" strokeDasharray="3 3" />
+                <CartesianGrid {...CHART_GRID_PROPS} />
                 <XAxis
                   dataKey="lap"
-                  stroke="#4b5162"
-                  tick={{ fill: '#8b909c', fontSize: 11 }}
-                  label={{ value: 'Lap', position: 'insideBottom', offset: -6, fill: '#8b909c', fontSize: 11 }}
+                  stroke={CHART_COLORS.axis}
+                  tick={CHART_AXIS_TICK}
+                  label={{ value: 'Lap', position: 'insideBottom', offset: -6, fill: CHART_COLORS.tick, fontSize: 11 }}
                 />
                 <YAxis
                   domain={['auto', 'auto']}
-                  stroke="#4b5162"
-                  tick={{ fill: '#8b909c', fontSize: 11 }}
+                  stroke={CHART_COLORS.axis}
+                  tick={CHART_AXIS_TICK}
                   tickFormatter={(v: number) => `${v.toFixed(1)}s`}
                   width={54}
                 />
@@ -495,14 +502,14 @@ export function CommandCenter() {
                   type="monotone"
                   dataKey="bandHigh"
                   stroke="none"
-                  fill="#38bdf8"
+                  fill={CHART_COLORS.cyan}
                   fillOpacity={0.08}
                   isAnimationActive={false}
                 />
                 <Line
                   type="monotone"
                   dataKey="trend"
-                  stroke="#38bdf8"
+                  stroke={CHART_COLORS.cyan}
                   strokeWidth={1.6}
                   strokeDasharray="4 4"
                   dot={false}
@@ -511,10 +518,10 @@ export function CommandCenter() {
                 <Line
                   type="monotone"
                   dataKey="lap_time"
-                  stroke="#e10600"
+                  stroke={CHART_COLORS.crimson}
                   strokeWidth={2}
-                  dot={{ r: 2.5, fill: '#e10600', strokeWidth: 0 }}
-                  activeDot={{ r: 4.5, fill: '#e10600', stroke: '#ffffff', strokeWidth: 1.5 }}
+                  dot={{ r: 2.5, fill: CHART_COLORS.crimson, strokeWidth: 0 }}
+                  activeDot={{ r: 4.5, fill: CHART_COLORS.crimson, stroke: '#ffffff', strokeWidth: 1.5 }}
                   isAnimationActive={false}
                 />
               </ComposedChart>
@@ -526,17 +533,17 @@ export function CommandCenter() {
           <section className="h-full telemetry-panel rounded-xl p-4 sm:p-5 flex flex-col justify-between">
             <div className="flex items-start justify-between gap-2 mb-3">
               <div>
-                <h2 className="text-sm font-semibold text-white flex items-center gap-2">
-                  <Flag className="h-4 w-4 text-[#e10600]" />
+                <h2 className="font-display text-sm font-semibold text-slate-50 flex items-center gap-2">
+                  <Flag className="h-4 w-4 text-[#ff1e2d]" />
                   <span>Race Strategy Simulator</span>
                 </h2>
-                <p className="text-xs text-[#8b909c]">
+                <p className="text-xs text-slate-400">
                   Simulated stint comparison (not actual team telemetry)
                 </p>
               </div>
               <Link
                 to="/strategy"
-                className="inline-flex items-center gap-1 rounded-lg border border-[#242938] bg-[#161923] px-2.5 py-1 text-xs font-medium text-gray-200 hover:border-[#e10600]/60"
+                className="pitwall-btn-ghost inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium"
               >
                 <span>Open</span>
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -545,37 +552,37 @@ export function CommandCenter() {
 
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-stretch flex-1">
               <div className="sm:col-span-7 grid grid-cols-2 gap-2.5">
-                {simPreview?.results?.map((res, idx) => {
+                {simPreview?.results?.map((res) => {
                   const isBest = res.name === simPreview?.fastest;
                   return (
                     <div
                       key={res.name}
-                      className={`rounded-lg border p-3 flex flex-col justify-between ${isBest
-                        ? 'border-purple-500/45 bg-gradient-to-b from-purple-900/20 to-[#0e1017]'
-                        : 'border-sky-500/30 bg-gradient-to-b from-sky-900/15 to-[#0e1017]'
+                      className={`rounded-lg border p-3 flex flex-col justify-between transition-colors ${isBest
+                        ? 'border-emerald-500/45 bg-gradient-to-b from-emerald-500/10 to-[#12151e]'
+                        : 'border-white/[0.08] bg-[#171b26]'
                         }`}
                     >
                       <div>
-                        <div className={`text-xs font-semibold ${isBest ? 'text-purple-300' : 'text-sky-300'}`}>
+                        <div className={`text-xs font-semibold ${isBest ? 'text-emerald-300' : 'text-cyan-300'}`}>
                           {res.name}
                         </div>
-                        <div className="mt-1 text-[11px] text-[#8b909c]">
+                        <div className="mt-1 text-[11px] text-slate-400">
                           {res.pit_stops} pit {res.pit_stops === 1 ? 'stop' : 'stops'}
                         </div>
                       </div>
 
                       <div className="mt-4">
-                        <div className="text-[10.5px] text-[#8b909c]">Total Time</div>
-                        <div className="text-base font-bold text-white tabular-nums">
+                        <div className="text-[10.5px] text-slate-400">Total Time</div>
+                        <div className="text-base font-mono font-bold text-white tabular-nums">
                           {fmtTime(res.total_time)}
                         </div>
                         {isBest ? (
-                          <div className="mt-2 inline-flex items-center gap-1 rounded-md border border-purple-500/40 bg-purple-500/15 px-2 py-0.5 text-[10px] font-semibold text-purple-200">
+                          <div className="mt-2 inline-flex items-center gap-1 rounded-md border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-200">
                             <Trophy className="h-3 w-3" />
-                            <span>Better Strategy</span>
+                            <span>Optimal Pace</span>
                           </div>
                         ) : (
-                          <div className="mt-2 text-[10.5px] text-[#8b909c]">
+                          <div className="mt-2 text-[10.5px] font-mono text-slate-400">
                             {simPreview?.gaps?.[res.name] !== undefined
                               ? `+${simPreview.gaps[res.name].toFixed(1)}s gap`
                               : '—'}
@@ -587,7 +594,7 @@ export function CommandCenter() {
                 }) || []}
               </div>
 
-              <div className="sm:col-span-5 rounded-lg border border-[#1c202c] bg-[#0d0f15] p-2.5 flex flex-col justify-center">
+              <div className="sm:col-span-5 pitwall-subcard rounded-lg p-2.5 flex flex-col justify-center">
                 <CircuitMapSvg event={event} />
               </div>
             </div>
@@ -600,50 +607,50 @@ export function CommandCenter() {
           <div className="flex items-center justify-between mb-3">
             <Link
               to="/telemetry"
-              className="text-sm font-semibold text-white hover:text-[#e10600] flex items-center gap-2"
+              className="font-display text-sm font-semibold text-slate-50 hover:text-[#ff1e2d] flex items-center gap-2 transition-colors"
             >
-              <Activity className="h-4 w-4 text-sky-400" />
+              <Activity className="h-4 w-4 text-cyan-400" />
               <span>Telemetry Overview</span>
             </Link>
-            <span className="text-[11px] text-emerald-400">
+            <span className="text-[11px] font-mono text-emerald-400">
               ● {fallback ? 'Fallback' : sourceMode === 'simulated' ? 'Simulated' : 'FastF1'}
             </span>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <div className="rounded-lg border border-[#1d212d] bg-[#0d0f15] p-2.5">
-              <div className="text-[10.5px] text-[#8b909c]">Speed (km/h)</div>
-              <div className="mt-1 text-base font-bold text-white tabular-nums">{avgSpeed ?? '—'}</div>
-              <div className="mt-1.5 h-1.5 rounded-full bg-[#1a2030] overflow-hidden">
-                <div className="h-full bg-sky-400" style={{ width: `${Math.min(100, (avgSpeed ?? 0) / 3.4)}%` }} />
+            <div className="pitwall-subcard rounded-lg p-2.5">
+              <div className="text-[10px] font-mono text-slate-400">Speed (km/h)</div>
+              <div className="mt-1 text-base font-mono font-bold text-white tabular-nums">{avgSpeed ?? '—'}</div>
+              <div className="mt-1.5 h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
+                <div className="h-full bg-cyan-400" style={{ width: `${Math.min(100, (avgSpeed ?? 0) / 3.4)}%` }} />
               </div>
             </div>
 
-            <div className="rounded-lg border border-[#1d212d] bg-[#0d0f15] p-2.5">
-              <div className="text-[10.5px] text-[#8b909c]">Throttle (%)</div>
-              <div className="mt-1 text-base font-bold text-white tabular-nums">{avgThrottle ?? '—'}</div>
-              <div className="mt-1.5 h-1.5 rounded-full bg-[#1a2030] overflow-hidden">
+            <div className="pitwall-subcard rounded-lg p-2.5">
+              <div className="text-[10px] font-mono text-slate-400">Throttle (%)</div>
+              <div className="mt-1 text-base font-mono font-bold text-white tabular-nums">{avgThrottle ?? '—'}</div>
+              <div className="mt-1.5 h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
                 <div className="h-full bg-emerald-400" style={{ width: `${avgThrottle ?? 0}%` }} />
               </div>
             </div>
 
-            <div className="rounded-lg border border-[#1d212d] bg-[#0d0f15] p-2.5">
-              <div className="text-[10.5px] text-[#8b909c]">Track Temp</div>
-              <div className="mt-1 text-base font-bold text-white tabular-nums">
+            <div className="pitwall-subcard rounded-lg p-2.5">
+              <div className="text-[10px] font-mono text-slate-400">Track Temp</div>
+              <div className="mt-1 text-base font-mono font-bold text-white tabular-nums">
                 {avgTemp !== null ? `${avgTemp.toFixed(1)}°` : '—'}
               </div>
-              <div className="mt-1.5 h-1.5 rounded-full bg-[#1a2030] overflow-hidden">
+              <div className="mt-1.5 h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
                 <div className="h-full bg-amber-400" style={{ width: `${avgTemp !== null ? Math.min(100, avgTemp * 2) : 0}%` }} />
               </div>
             </div>
 
-            <div className="rounded-lg border border-[#1d212d] bg-[#0d0f15] p-2.5">
-              <div className="text-[10.5px] text-[#8b909c]">Clean Laps</div>
-              <div className="mt-1 text-base font-bold text-white tabular-nums">
+            <div className="pitwall-subcard rounded-lg p-2.5">
+              <div className="text-[10px] font-mono text-slate-400">Clean Laps</div>
+              <div className="mt-1 text-base font-mono font-bold text-white tabular-nums">
                 {degradation ? `${degradation.n_used}/${degradation.n_laps}` : filteredLaps.length}
               </div>
-              <div className="mt-1.5 h-1.5 rounded-full bg-[#1a2030] overflow-hidden" title={`${cleanLapPct}% clean laps`}>
-                <div className="h-full bg-purple-400" style={{ width: `${cleanLapPct}%` }} />
+              <div className="mt-1.5 h-1.5 rounded-full bg-white/[0.06] overflow-hidden" title={`${cleanLapPct}% clean laps`}>
+                <div className="h-full bg-[#ff1e2d]" style={{ width: `${cleanLapPct}%` }} />
               </div>
             </div>
           </div>
@@ -653,20 +660,20 @@ export function CommandCenter() {
           <div className="flex items-center justify-between mb-2.5">
             <Link
               to="/math"
-              className="text-sm font-semibold text-white hover:text-[#e10600] flex items-center gap-2"
+              className="font-display text-sm font-semibold text-slate-50 hover:text-[#ff1e2d] flex items-center gap-2 transition-colors"
             >
-              <Sigma className="h-4 w-4 text-[#e10600]" />
+              <Sigma className="h-4 w-4 text-[#ff1e2d]" />
               <span>Mathematics Engine</span>
             </Link>
-            <span className="text-[11px] font-mono text-[#8b909c]">10 Modules</span>
+            <span className="text-[11px] font-mono text-slate-400">10 Modules</span>
           </div>
 
-          <div className="rounded-lg border border-[#1d212d] bg-[#0a0c12] px-3 py-2.5">
-            <div className="text-sm font-semibold text-white mb-2">10 Linear Algebra & Curve Modules</div>
-            <div className="text-[11px] text-[#8b909c] mb-2">Matrices, Eigenvalues, SVD, Polynomials, QR</div>
+          <div className="pitwall-subcard rounded-lg px-3.5 py-3">
+            <div className="text-sm font-semibold text-white mb-1">10 Linear Algebra &amp; Curve Modules</div>
+            <div className="text-[11px] text-slate-400 mb-3">Matrices, Eigenvalues, SVD, Polynomials, Linear Systems</div>
             <Link
               to="/math"
-              className="inline-flex items-center gap-1 rounded-lg bg-[#e10600] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#c50500] transition-colors"
+              className="pitwall-btn-primary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
             >
               Open Engine
               <ArrowRight className="h-3.5 w-3.5" />
@@ -677,7 +684,7 @@ export function CommandCenter() {
         <section className="lg:col-span-4 telemetry-panel rounded-xl p-4">
           <div className="flex items-center gap-2 mb-3">
             <Lightbulb className="h-4 w-4 text-amber-400" />
-            <h2 className="text-sm font-semibold text-white">Key Insights</h2>
+            <h2 className="font-display text-sm font-semibold text-slate-50">Key Insights</h2>
           </div>
 
           <ul className="space-y-2 text-xs text-gray-300">

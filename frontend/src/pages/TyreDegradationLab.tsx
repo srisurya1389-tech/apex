@@ -17,18 +17,28 @@ import {
   YAxis,
   ZAxis,
 } from 'recharts';
-import { ChartCard, EmptyState, LoadingSkeleton } from '../components/ui';
+import {
+  CHART_AXIS_TICK,
+  CHART_COLORS,
+  CHART_GRID_PROPS,
+  CHART_TOOLTIP_STYLE,
+  COMPOUND_COLORS,
+  ChartCard,
+  EmptyState,
+  LoadingSkeleton,
+  SectionHeader,
+} from '../components/ui';
 import { ErrorState } from '../components/StateCards';
 import { useToast } from '../components/Toast';
 import type { DegradationAnalysis, LapRecord } from '../types';
 
-const COMPOUND_COLORS: Record<string, string> = {
-  SOFT: '#e10600',
-  MEDIUM: '#f59e0b',
-  HARD: '#e5e7eb',
-};
-
-const STINT_COLORS = ['#e10600', '#38bdf8', '#22c55e', '#f59e0b', '#a855f7'];
+const STINT_COLORS = [
+  CHART_COLORS.crimson,
+  CHART_COLORS.cyan,
+  CHART_COLORS.emerald,
+  CHART_COLORS.amber,
+  CHART_COLORS.violet,
+];
 
 interface TyreDegradationLabContext {
   sourceMode: 'simulated' | 'fastf1';
@@ -176,50 +186,42 @@ export function TyreDegradationLab() {
   return (
     <div className="space-y-4">
       {/* Header & Outlier Exclusion Toggle */}
-      <div className="telemetry-panel relative overflow-hidden rounded-xl p-4 sm:p-5">
-        <div className="absolute inset-y-0 left-0 w-[3px] bg-[#e10600]" aria-hidden="true" />
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#e10600] font-semibold">
-              PIT WALL · THIN-SVD REGRESSION &amp; FORECASTING
-            </div>
-            <div className="mt-0.5 flex flex-wrap items-center gap-2">
-              <h1 className="text-base sm:text-lg font-bold tracking-tight text-white">Tyre Degradation Lab</h1>
-              <span className="rounded border border-sky-500/35 bg-sky-500/10 px-2 py-0.5 text-[10.5px] font-mono font-semibold text-sky-300">
-                MEASURED vs MODEL-ESTIMATED
-              </span>
-            </div>
-            <p className="text-xs text-[#8b909c] mt-0.5">
-              Source: {degradation?.fallback ? 'Simulated Fallback' : degradation?.source === 'simulated' ? 'Simulated' : 'Real (FastF1)'} ·{' '}
-              Filter: {compound} / Stint {stint} ·{' '}
-              {degradation ? `${degradation.n_used} / ${degradation.n_laps} laps used (${degradation.n_outliers ?? 0} outliers flagged)` : 'Loading...'}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <label className="inline-flex items-center gap-2 rounded-lg border border-[#242938] bg-[#0d0f15] px-3 py-1.5 text-xs text-gray-200 cursor-pointer select-none">
+      <SectionHeader
+        eyebrow="PIT WALL · THIN-SVD REGRESSION & FORECASTING"
+        title="Tyre Degradation Lab"
+        badge={
+          <span className="rounded-md border border-cyan-500/35 bg-cyan-500/10 px-2 py-0.5 text-[10.5px] font-mono font-semibold text-cyan-300">
+            MEASURED vs MODEL-ESTIMATED
+          </span>
+        }
+        subtitle={`Source: ${degradation?.fallback ? 'Simulated Fallback' : degradation?.source === 'simulated' ? 'Simulated' : 'Real (FastF1)'} · Filter: ${compound} / Stint ${stint} · ${
+          degradation ? `${degradation.n_used} / ${degradation.n_laps} laps used (${degradation.n_outliers ?? 0} outliers flagged)` : 'Loading...'
+        }`}
+        actions={
+          <>
+            <label className="pitwall-subcard inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs text-slate-200 cursor-pointer select-none hover:border-white/[0.16] transition-colors">
               <input
                 type="checkbox"
                 checked={excludeOutliers}
                 onChange={(e) => onToggleExcludeOutliers(e.target.checked)}
-                className="accent-[#e10600] h-3.5 w-3.5"
+                className="accent-[#ff1e2d] h-3.5 w-3.5"
               />
-              <Filter className="h-3.5 w-3.5 text-[#e10600]" />
-              <span>Exclude pit, SC & traffic outliers</span>
+              <Filter className="h-3.5 w-3.5 text-[#ff1e2d]" />
+              <span>Exclude pit, SC &amp; traffic outliers</span>
             </label>
 
             <button
               type="button"
               onClick={handleSave}
               disabled={!degradation || degradation.n_laps === 0}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#e10600] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#c50500] disabled:opacity-50"
+              className="pitwall-btn-primary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
             >
               <Save className="h-3.5 w-3.5" />
               <span>Save Snapshot</span>
             </button>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {!loading && degradation && (degradation.n_laps === 0 || degradation.empty_filter) ? (
         <EmptyState
@@ -238,17 +240,17 @@ export function TyreDegradationLab() {
       >
         <ResponsiveContainer width="100%" height={300}>
           <ComposedChart data={sortedByAge} margin={{ top: 10, right: 18, left: 6, bottom: 16 }}>
-            <CartesianGrid stroke="#1e222f" strokeDasharray="3 3" />
+            <CartesianGrid {...CHART_GRID_PROPS} />
             <XAxis
               dataKey="tyre_age"
-              stroke="#4b5162"
-              tick={{ fill: '#8b909c', fontSize: 11.5 }}
-              label={{ value: 'Tyre Age L (laps)', position: 'insideBottom', offset: -8, fill: '#8b909c', fontSize: 11.5 }}
+              stroke={CHART_COLORS.axis}
+              tick={CHART_AXIS_TICK}
+              label={{ value: 'Tyre Age L (laps)', position: 'insideBottom', offset: -8, fill: CHART_COLORS.tick, fontSize: 11.5 }}
             />
             <YAxis
               domain={['auto', 'auto']}
-              stroke="#4b5162"
-              tick={{ fill: '#8b909c', fontSize: 11.5 }}
+              stroke={CHART_COLORS.axis}
+              tick={CHART_AXIS_TICK}
               tickFormatter={(v: number) => `${v.toFixed(1)}s`}
             />
             <Tooltip
@@ -259,13 +261,13 @@ export function TyreDegradationLab() {
                 if (!active || !payload?.length) return null;
                 const d = payload[0].payload;
                 return (
-                  <div className="rounded-lg border border-[#2b303c] bg-[#0f1116] p-2.5 text-xs space-y-1 shadow-xl">
+                  <div className="rounded-xl border border-white/[0.12] bg-[#12151e]/95 backdrop-blur p-2.5 text-xs space-y-1 shadow-2xl">
                     <div className="font-semibold text-white">
                       Lap {d.lap} · Age {d.tyre_age} · {d.compound} (Stint {d.stint})
                     </div>
-                    <div className="text-[#e10600] font-semibold">Measured: {d.measured_lap_time.toFixed(3)}s</div>
-                    <div className="text-sky-400">Model-Estimated (Linear): {d.linear_pred.toFixed(3)}s</div>
-                    <div className="text-[#8b909c]">
+                    <div className="font-mono text-[#ff1e2d] font-semibold">Measured: {d.measured_lap_time.toFixed(3)}s</div>
+                    <div className="font-mono text-cyan-400">Model-Estimated (Linear): {d.linear_pred.toFixed(3)}s</div>
+                    <div className="font-mono text-slate-400">
                       95% Band: [{d.linear_band_low.toFixed(2)}s, {d.linear_band_high.toFixed(2)}s]
                     </div>
                     {d.is_outlier && <div className="text-amber-300 font-medium">Outlier: {d.outlier_reason}</div>}
@@ -278,7 +280,7 @@ export function TyreDegradationLab() {
               type="monotone"
               dataKey="bandRange"
               stroke="none"
-              fill="#38bdf8"
+              fill={CHART_COLORS.cyan}
               fillOpacity={0.14}
               name="Model-Estimated 95% Prediction Band"
               isAnimationActive={false}
@@ -286,7 +288,7 @@ export function TyreDegradationLab() {
             <Line
               type="monotone"
               dataKey="linear_pred"
-              stroke="#38bdf8"
+              stroke={CHART_COLORS.cyan}
               strokeWidth={2}
               strokeDasharray="5 4"
               dot={false}
@@ -296,9 +298,9 @@ export function TyreDegradationLab() {
             <Line
               type="monotone"
               dataKey="measured_lap_time"
-              stroke="#e10600"
+              stroke={CHART_COLORS.crimson}
               strokeWidth={1.8}
-              dot={{ r: 2.5, fill: '#e10600', strokeWidth: 0 }}
+              dot={{ r: 2.5, fill: CHART_COLORS.crimson, strokeWidth: 0 }}
               name="Measured Lap Time (s)"
               isAnimationActive={false}
             />
@@ -316,18 +318,18 @@ export function TyreDegradationLab() {
         >
           <ResponsiveContainer width="100%" height={270}>
             <LineChart data={compoundComparison} margin={{ top: 8, right: 16, left: 4, bottom: 16 }}>
-              <CartesianGrid stroke="#1e222f" strokeDasharray="3 3" />
+              <CartesianGrid {...CHART_GRID_PROPS} />
               <XAxis
                 dataKey="tyre_age"
-                stroke="#4b5162"
-                tick={{ fill: '#8b909c', fontSize: 11.5 }}
-                label={{ value: 'Tyre Age L (laps)', position: 'insideBottom', offset: -8, fill: '#8b909c', fontSize: 11 }}
+                stroke={CHART_COLORS.axis}
+                tick={CHART_AXIS_TICK}
+                label={{ value: 'Tyre Age L (laps)', position: 'insideBottom', offset: -8, fill: CHART_COLORS.tick, fontSize: 11 }}
               />
-              <YAxis domain={['auto', 'auto']} stroke="#4b5162" tick={{ fill: '#8b909c', fontSize: 11.5 }} tickFormatter={(v: number) => `${v.toFixed(1)}s`} />
+              <YAxis domain={['auto', 'auto']} stroke={CHART_COLORS.axis} tick={CHART_AXIS_TICK} tickFormatter={(v: number) => `${v.toFixed(1)}s`} />
               <Tooltip
                 isAnimationActive={false}
                 wrapperStyle={{ outline: 'none', zIndex: 30, pointerEvents: 'none' }}
-                contentStyle={{ background: '#0f1116', border: '1px solid #2b303c', borderRadius: 8, lineHeight: 1.45 }}
+                contentStyle={CHART_TOOLTIP_STYLE}
               />
               <Legend />
               {Object.keys(degradation?.per_compound_linear || {}).map((comp) => (
@@ -335,7 +337,7 @@ export function TyreDegradationLab() {
                   key={`${comp}_est`}
                   type="monotone"
                   dataKey={`${comp}_est`}
-                  stroke={COMPOUND_COLORS[comp] || '#38bdf8'}
+                  stroke={COMPOUND_COLORS[comp] || CHART_COLORS.cyan}
                   strokeWidth={2}
                   dot={false}
                   name={`${comp} (Model-Estimated)`}
@@ -348,7 +350,7 @@ export function TyreDegradationLab() {
                   type="monotone"
                   dataKey={`${comp}_meas`}
                   stroke="none"
-                  dot={{ r: 2.5, fill: COMPOUND_COLORS[comp] || '#38bdf8', strokeWidth: 0 }}
+                  dot={{ r: 2.5, fill: COMPOUND_COLORS[comp] || CHART_COLORS.cyan, strokeWidth: 0 }}
                   name={`${comp} (Measured)`}
                   isAnimationActive={false}
                 />
@@ -365,18 +367,18 @@ export function TyreDegradationLab() {
         >
           <ResponsiveContainer width="100%" height={270}>
             <LineChart data={stintComparison.rows} margin={{ top: 8, right: 16, left: 4, bottom: 16 }}>
-              <CartesianGrid stroke="#1e222f" strokeDasharray="3 3" />
+              <CartesianGrid {...CHART_GRID_PROPS} />
               <XAxis
                 dataKey="tyre_age"
-                stroke="#4b5162"
-                tick={{ fill: '#8b909c', fontSize: 11.5 }}
-                label={{ value: 'Tyre Age L (laps)', position: 'insideBottom', offset: -8, fill: '#8b909c', fontSize: 11 }}
+                stroke={CHART_COLORS.axis}
+                tick={CHART_AXIS_TICK}
+                label={{ value: 'Tyre Age L (laps)', position: 'insideBottom', offset: -8, fill: CHART_COLORS.tick, fontSize: 11 }}
               />
-              <YAxis domain={['auto', 'auto']} stroke="#4b5162" tick={{ fill: '#8b909c', fontSize: 11.5 }} tickFormatter={(v: number) => `${v.toFixed(1)}s`} />
+              <YAxis domain={['auto', 'auto']} stroke={CHART_COLORS.axis} tick={CHART_AXIS_TICK} tickFormatter={(v: number) => `${v.toFixed(1)}s`} />
               <Tooltip
                 isAnimationActive={false}
                 wrapperStyle={{ outline: 'none', zIndex: 30, pointerEvents: 'none' }}
-                contentStyle={{ background: '#0f1116', border: '1px solid #2b303c', borderRadius: 8, lineHeight: 1.45 }}
+                contentStyle={CHART_TOOLTIP_STYLE}
               />
               <Legend />
               {stintComparison.stintIds.map((sid, idx) => {
@@ -403,14 +405,14 @@ export function TyreDegradationLab() {
       {/* Both Models: Linear (T = T0 + kL) & Multivariate Quadratic (T = b0 + b1L + b2L² + b3F + b4W) */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Linear Model Table */}
-        <div className="rounded-xl border border-[#1f2330] bg-[#11131a] p-4 sm:p-5">
+        <div className="telemetry-panel rounded-xl p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
-              <h2 className="text-sm font-semibold text-white">Model 1: Linear (T = T0 + kL)</h2>
-              <p className="text-[11px] text-[#8b909c]">Model-Estimated OLS coefficients ± Standard Error & R²</p>
+              <h2 className="font-display text-sm font-semibold text-white">Model 1: Linear (T = T0 + kL)</h2>
+              <p className="text-[11px] text-slate-400">Model-Estimated OLS coefficients ± Standard Error &amp; R²</p>
             </div>
             {degradation?.overall_linear && (
-              <span className="rounded border border-[#282d3d] bg-[#0d0f15] px-2 py-0.5 text-[11px] text-gray-300">
+              <span className="pitwall-subcard rounded-md px-2 py-0.5 text-[11px] font-mono text-slate-200">
                 R² = {degradation.overall_linear.r2.toFixed(3)}
                 {degradation.overall_linear.r2_adj != null ? ` · Adj. R² = ${degradation.overall_linear.r2_adj.toFixed(3)}` : ''}
               </span>
@@ -422,7 +424,7 @@ export function TyreDegradationLab() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-[#1f2330] text-[#8b909c]">
+                <thead className="border-b border-white/[0.08] text-slate-400">
                   <tr>
                     <th className="py-2 pr-3 font-semibold">Scope</th>
                     <th className="py-2 pr-3 font-semibold">T0 ± SE (Est.)</th>
@@ -431,10 +433,10 @@ export function TyreDegradationLab() {
                     <th className="py-2 font-semibold">n</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#191c26]">
+                <tbody className="divide-y divide-white/[0.05]">
                   {degradation.overall_linear && (
                     <tr className="bg-white/[0.02]">
-                      <td className="py-2 pr-3 font-semibold text-sky-300">OVERALL</td>
+                      <td className="py-2 pr-3 font-mono font-semibold text-cyan-300">OVERALL</td>
                       <td className="py-2 pr-3 tabular-nums">
                         {degradation.overall_linear.T0.toFixed(3)} ± {(degradation.overall_linear.T0_se ?? 0).toFixed(3)}s
                       </td>
@@ -477,14 +479,14 @@ export function TyreDegradationLab() {
         </div>
 
         {/* Multivariate Quadratic Model Table */}
-        <div className="rounded-xl border border-[#1f2330] bg-[#11131a] p-4 sm:p-5">
+        <div className="telemetry-panel rounded-xl p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
-              <h2 className="text-sm font-semibold text-white">Model 2: Multivariate (T = b0 + b1L + b2L² + b3F + b4W)</h2>
-              <p className="text-[11px] text-[#8b909c]">Model-Estimated coefficients, Standard Errors & Collinearity check</p>
+              <h2 className="font-display text-sm font-semibold text-white">Model 2: Multivariate (T = b0 + b1L + b2L² + b3F + b4W)</h2>
+              <p className="text-[11px] text-slate-400">Model-Estimated coefficients, Standard Errors &amp; Collinearity check</p>
             </div>
             {degradation && (
-              <span className="rounded border border-[#282d3d] bg-[#0d0f15] px-2 py-0.5 text-[11px] text-gray-300">
+              <span className="pitwall-subcard rounded-md px-2 py-0.5 text-[11px] font-mono text-slate-200">
                 {degradation.advanced.insufficient_samples
                   ? 'Insufficient samples (n ≤ 5)'
                   : `R² = ${degradation.advanced.r2.toFixed(3)}${degradation.advanced.r2_adj != null ? ` · Adj. ${degradation.advanced.r2_adj.toFixed(3)}` : ''} · σ = ${(degradation.advanced.sigma ?? 0).toFixed(3)}s`}
@@ -498,7 +500,7 @@ export function TyreDegradationLab() {
             <>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-[#1f2330] text-[#8b909c]">
+                  <thead className="border-b border-white/[0.08] text-slate-400">
                     <tr>
                       <th className="py-2 pr-3 font-semibold">Term</th>
                       <th className="py-2 pr-3 font-semibold">Estimate (Model-Est.)</th>
@@ -506,7 +508,7 @@ export function TyreDegradationLab() {
                       <th className="py-2 font-semibold">|t|-stat</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#191c26]">
+                  <tbody className="divide-y divide-white/[0.05]">
                     {Object.keys(degradation.advanced.coef).length === 0 ? (
                       <tr>
                         <td colSpan={4} className="py-3 text-[#8b909c]">
@@ -542,40 +544,40 @@ export function TyreDegradationLab() {
 
       {/* Forward Tyre-Age OLS Projection (+5 Laps, Model-Estimated) */}
       {degradation?.compound_forecasts && Object.keys(degradation.compound_forecasts).length > 0 && (
-        <div className="rounded-xl border border-[#1f2330] bg-[#11131a] p-4 sm:p-5">
+        <div className="telemetry-panel rounded-xl p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
-              <h2 className="text-sm font-semibold text-white">
+              <h2 className="font-display text-sm font-semibold text-white">
                 Forward Tyre-Age Forecast (+5 Laps Beyond Observed Stint)
               </h2>
-              <p className="text-[11px] text-[#8b909c]">
+              <p className="text-[11px] text-slate-400">
                 Model-Estimated extrapolation T = T0 + kL with widening 95% Student-t prediction intervals
               </p>
             </div>
-            <span className="rounded border border-sky-500/35 bg-sky-500/10 px-2 py-0.5 text-[10.5px] font-semibold text-sky-300">
+            <span className="rounded-md border border-cyan-500/35 bg-cyan-500/10 px-2 py-0.5 text-[10.5px] font-mono font-semibold text-cyan-300">
               MODEL-ESTIMATED EXTRAPOLATION
             </span>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {Object.entries(degradation.compound_forecasts).map(([comp, rows]) => (
-              <div key={comp} className="rounded-lg border border-[#1f2330] bg-[#0d0f15] p-3">
-                <div className="text-xs font-semibold mb-2" style={{ color: COMPOUND_COLORS[comp] || '#fff' }}>
+              <div key={comp} className="pitwall-subcard rounded-lg p-3">
+                <div className="text-xs font-mono font-semibold mb-2" style={{ color: COMPOUND_COLORS[comp] || '#fff' }}>
                   {comp} Compound
                 </div>
                 <table className="w-full text-left text-[11px]">
-                  <thead className="border-b border-[#1f2330] text-[#8b909c]">
+                  <thead className="border-b border-white/[0.08] text-slate-400">
                     <tr>
                       <th className="py-1 pr-2">Age L*</th>
                       <th className="py-1 pr-2">Pred (s)</th>
                       <th className="py-1">95% Student-t Band</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#191c26]">
+                  <tbody className="divide-y divide-white/[0.05]">
                     {rows.map((r) => (
                       <tr key={r.tyre_age}>
-                        <td className="py-1 pr-2 font-mono">{r.tyre_age}</td>
+                        <td className="py-1 pr-2 font-mono text-slate-300">{r.tyre_age}</td>
                         <td className="py-1 pr-2 font-mono text-white">{r.predicted_lap_time.toFixed(3)}s</td>
-                        <td className="py-1 font-mono text-[#8b909c]">
+                        <td className="py-1 font-mono text-slate-400">
                           [{r.band_low.toFixed(2)}, {r.band_high.toFixed(2)}]
                         </td>
                       </tr>
@@ -601,12 +603,12 @@ export function TyreDegradationLab() {
             loading={loading}
             empty={!loading && residualsData.length === 0}
             action={
-              <div className="inline-flex rounded-lg border border-[#242938] bg-[#0d0f15] p-0.5 text-[11px]">
+              <div className="inline-flex rounded-lg border border-white/[0.08] bg-[#12151e] p-0.5 text-[11px]">
                 <button
                   type="button"
                   onClick={() => setResidualModel('linear')}
-                  className={`rounded-md px-2.5 py-1 font-medium ${
-                    residualModel === 'linear' ? 'bg-[#2a0d10] text-white' : 'text-[#8b909c]'
+                  className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
+                    residualModel === 'linear' ? 'bg-[#ff1e2d]/18 text-white border border-[#ff1e2d]/45' : 'text-slate-400 border border-transparent hover:text-white'
                   }`}
                 >
                   Linear (T0 + kL)
@@ -616,8 +618,8 @@ export function TyreDegradationLab() {
                   disabled={Boolean(degradation?.advanced.insufficient_samples)}
                   title={degradation?.advanced.insufficient_samples ? 'Requires at least 6 clean laps' : undefined}
                   onClick={() => setResidualModel('advanced')}
-                  className={`rounded-md px-2.5 py-1 font-medium disabled:opacity-40 disabled:cursor-not-allowed ${
-                    residualModel === 'advanced' ? 'bg-[#2a0d10] text-white' : 'text-[#8b909c]'
+                  className={`rounded-md px-2.5 py-1 font-medium disabled:opacity-40 disabled:cursor-not-allowed transition-colors ${
+                    residualModel === 'advanced' ? 'bg-[#ff1e2d]/18 text-white border border-[#ff1e2d]/45' : 'text-slate-400 border border-transparent hover:text-white'
                   }`}
                 >
                   Multivariate
@@ -627,18 +629,18 @@ export function TyreDegradationLab() {
           >
             <ResponsiveContainer width="100%" height={250}>
               <ScatterChart margin={{ top: 10, right: 16, left: 4, bottom: 14 }}>
-                <CartesianGrid stroke="#1e222f" strokeDasharray="3 3" />
-                <XAxis type="number" dataKey="lap" name="Lap" stroke="#4b5162" tick={{ fill: '#8b909c', fontSize: 11 }} />
+                <CartesianGrid {...CHART_GRID_PROPS} />
+                <XAxis type="number" dataKey="lap" name="Lap" stroke={CHART_COLORS.axis} tick={CHART_AXIS_TICK} />
                 <YAxis
                   type="number"
                   dataKey="residual"
                   name="Residual (s)"
-                  stroke="#4b5162"
-                  tick={{ fill: '#8b909c', fontSize: 11 }}
+                  stroke={CHART_COLORS.axis}
+                  tick={CHART_AXIS_TICK}
                   tickFormatter={(v: number) => `${v >= 0 ? '+' : ''}${v.toFixed(2)}s`}
                 />
                 <ZAxis range={[60, 60]} />
-                <ReferenceLine y={0} stroke="#38bdf8" strokeDasharray="4 4" />
+                <ReferenceLine y={0} stroke={CHART_COLORS.cyan} strokeDasharray="4 4" />
                 <Tooltip
                   isAnimationActive={false}
                   wrapperStyle={{ outline: 'none', zIndex: 30, pointerEvents: 'none' }}
@@ -646,32 +648,32 @@ export function TyreDegradationLab() {
                     if (!active || !payload?.length) return null;
                     const p = payload[0].payload;
                     return (
-                      <div className="rounded-lg border border-[#2b303c] bg-[#0f1116] p-2.5 text-xs space-y-0.5">
+                      <div className="rounded-xl border border-white/[0.12] bg-[#12151e]/95 backdrop-blur p-2.5 text-xs space-y-0.5 shadow-2xl">
                         <div className="font-semibold text-white">Lap {p.lap} ({p.compound} · Stint {p.stint})</div>
-                        <div className="text-gray-300">Measured: {p.measured.toFixed(3)}s</div>
-                        <div className="text-sky-400">Model-Estimated: {p.predicted.toFixed(3)}s</div>
-                        <div className="text-[#e10600] font-semibold">
+                        <div className="font-mono text-slate-300">Measured: {p.measured.toFixed(3)}s</div>
+                        <div className="font-mono text-cyan-400">Model-Estimated: {p.predicted.toFixed(3)}s</div>
+                        <div className="font-mono text-[#ff1e2d] font-semibold">
                           Residual: {p.residual >= 0 ? '+' : ''}{p.residual.toFixed(3)}s
                         </div>
                       </div>
                     );
                   }}
                 />
-                <Scatter data={residualsData} fill="#e10600" name="Residual (Measured - Estimated)" />
+                <Scatter data={residualsData} fill={CHART_COLORS.crimson} name="Residual (Measured - Estimated)" />
               </ScatterChart>
             </ResponsiveContainer>
           </ChartCard>
         </div>
 
         {/* Plain-English Model Assumptions Panel */}
-        <section className="lg:col-span-5 rounded-xl border border-[#1f2330] bg-[#11131a] p-4 sm:p-5">
+        <section className="lg:col-span-5 telemetry-panel rounded-xl p-4 sm:p-5">
           <div className="flex items-center gap-2 mb-3">
-            <BookOpen className="h-4 w-4 text-sky-400" />
-            <h2 className="text-sm font-semibold text-white">Model Assumptions (Plain English)</h2>
+            <BookOpen className="h-4 w-4 text-cyan-400" />
+            <h2 className="font-display text-sm font-semibold text-white">Model Assumptions (Plain English)</h2>
           </div>
-          <ul className="space-y-2.5 text-xs text-gray-300 leading-relaxed">
+          <ul className="space-y-2.5 text-xs text-slate-300 leading-relaxed">
             {(degradation?.assumptions || []).map((item, idx) => (
-              <li key={idx} className="rounded-lg border border-[#1c202c] bg-[#0d0f15] px-3 py-2">
+              <li key={idx} className="pitwall-subcard rounded-lg px-3 py-2">
                 {item}
               </li>
             ))}
@@ -680,20 +682,20 @@ export function TyreDegradationLab() {
       </div>
 
       {/* Lap Table: Lap, Tyre Age, Lap Time, Compound, Stint */}
-      <div className="rounded-xl border border-[#1f2330] bg-[#11131a] p-4 sm:p-5">
+      <div className="telemetry-panel rounded-xl p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
           <div>
-            <h2 className="text-sm font-semibold text-white">Measured Lap Data & Outlier Status</h2>
-            <p className="text-xs text-[#8b909c]">
+            <h2 className="font-display text-sm font-semibold text-white">Measured Lap Data &amp; Outlier Status</h2>
+            <p className="text-xs text-slate-400">
               Lap, tyre age, measured lap time, compound, stint, and outlier classification
             </p>
           </div>
-          <label className="inline-flex items-center gap-2 text-xs text-gray-300 cursor-pointer">
+          <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
             <input
               type="checkbox"
               checked={showOutliersOnly}
               onChange={(e) => setShowOutliersOnly(e.target.checked)}
-              className="accent-[#e10600]"
+              className="accent-[#ff1e2d]"
             />
             <span>Show flagged outliers only ({degradation?.n_outliers ?? 0})</span>
           </label>
@@ -702,29 +704,29 @@ export function TyreDegradationLab() {
         {loading || !degradation ? (
           <LoadingSkeleton variant="table" rows={6} />
         ) : (
-          <div className="overflow-x-auto max-h-96 overflow-y-auto">
+          <div className="overflow-x-auto max-h-96 overflow-y-auto rounded-lg border border-white/[0.06]">
             <table className="w-full text-left text-xs">
-              <thead className="sticky top-0 bg-[#11131a] border-b border-[#1f2330] text-[#8b909c]">
+              <thead className="sticky top-0 bg-[#171b26] border-b border-white/[0.08] text-slate-400">
                 <tr>
-                  <th className="py-2 pr-4 font-semibold">Lap</th>
-                  <th className="py-2 pr-4 font-semibold">Tyre Age</th>
-                  <th className="py-2 pr-4 font-semibold">Lap Time (Measured)</th>
-                  <th className="py-2 pr-4 font-semibold">Compound</th>
-                  <th className="py-2 pr-4 font-semibold">Stint</th>
-                  <th className="py-2 font-semibold">Status</th>
+                  <th className="py-2.5 px-3 font-semibold">Lap</th>
+                  <th className="py-2.5 pr-4 font-semibold">Tyre Age</th>
+                  <th className="py-2.5 pr-4 font-semibold">Lap Time (Measured)</th>
+                  <th className="py-2.5 pr-4 font-semibold">Compound</th>
+                  <th className="py-2.5 pr-4 font-semibold">Stint</th>
+                  <th className="py-2.5 pr-3 font-semibold">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#191c26]">
+              <tbody className="divide-y divide-white/[0.05]">
                 {lapTableRows.map((row) => (
-                  <tr key={row.lap} className={row.is_outlier ? 'bg-[#e10600]/5' : ''}>
-                    <td className="py-2 pr-4 tabular-nums">{row.lap}</td>
-                    <td className="py-2 pr-4 tabular-nums">{row.tyre_age}</td>
-                    <td className="py-2 pr-4 tabular-nums font-medium text-white">{row.lap_time.toFixed(3)}s</td>
-                    <td className="py-2 pr-4 font-semibold" style={{ color: COMPOUND_COLORS[row.compound] || '#fff' }}>
+                  <tr key={row.lap} className={`hover:bg-white/[0.025] transition-colors ${row.is_outlier ? 'bg-[#ff1e2d]/[0.06]' : ''}`}>
+                    <td className="py-2 px-3 font-mono tabular-nums text-slate-300">{row.lap}</td>
+                    <td className="py-2 pr-4 font-mono tabular-nums text-slate-300">{row.tyre_age}</td>
+                    <td className="py-2 pr-4 font-mono tabular-nums font-medium text-white">{row.lap_time.toFixed(3)}s</td>
+                    <td className="py-2 pr-4 font-mono font-semibold" style={{ color: COMPOUND_COLORS[row.compound] || '#fff' }}>
                       {row.compound}
                     </td>
-                    <td className="py-2 pr-4 tabular-nums">Stint {row.stint}</td>
-                    <td className="py-2">
+                    <td className="py-2 pr-4 font-mono tabular-nums text-slate-300">Stint {row.stint}</td>
+                    <td className="py-2 pr-3">
                       {row.is_outlier ? (
                         <span className="rounded border border-amber-400/40 bg-amber-500/10 px-2 py-0.5 text-[11px] text-amber-200">
                           {excludeOutliers ? 'Excluded' : 'Included (Outlier)'}: {row.outlier_reason}

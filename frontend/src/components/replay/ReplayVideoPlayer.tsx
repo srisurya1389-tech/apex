@@ -142,25 +142,25 @@ export function ReplayVideoPlayer({
   return (
     <div ref={containerRef} className="flex flex-col gap-2">
       {/* Strict 16:9 Motorsport Broadcast Monitor Frame */}
-      <div className="relative aspect-video w-full overflow-hidden rounded-lg border border-[#242938] bg-[#06070a]">
+      <div className="relative aspect-video w-full overflow-hidden rounded-lg border border-white/[0.08] bg-[#07090d]">
         {!activeRecording || !activeRecording.video_source || videoError ? (
           <div className="flex h-full w-full flex-col justify-between p-3">
-            <div className="flex items-center justify-between gap-2 text-[9.5px] font-mono text-[#7c8496]">
-              <span className="inline-flex items-center gap-1 text-gray-300 shrink-0">
-                <Film className="h-3 w-3 text-[#e10600]" />
+            <div className="flex items-center justify-between gap-2 text-[9.5px] font-mono text-slate-400">
+              <span className="inline-flex items-center gap-1 text-slate-300 shrink-0">
+                <Film className="h-3 w-3 text-[#ff1e2d]" />
                 <span>MONITOR STANDBY</span>
               </span>
               <span className="truncate">{season} · {event} · {driver}</span>
             </div>
 
             <div className="my-auto flex flex-col items-center text-center gap-1.5 px-2">
-              <div className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-[#11141d] text-amber-300">
+              <div className="flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.1] bg-[#171b26] text-amber-300">
                 <VideoOff className="h-4 w-4" />
               </div>
-              <div className="text-[11.5px] font-semibold text-white">
+              <div className="font-display text-[11.5px] font-semibold text-white">
                 {videoError ? 'Video File Missing or Unreadable' : 'Recorded Footage Unavailable'}
               </div>
-              <p className="text-[10px] leading-relaxed text-[#8b909c] max-w-[235px]">
+              <p className="text-[10px] leading-relaxed text-slate-400 max-w-[235px]">
                 {videoError ||
                   footage?.reason ||
                   'Attach an authorized local or stream recording below, or inspect reconstructed track motion in 3D Replay mode.'}
@@ -168,11 +168,11 @@ export function ReplayVideoPlayer({
             </div>
 
             <div className="flex items-center justify-between border-t border-white/[0.06] pt-1.5 text-[9.5px] font-mono">
-              <span className="text-[#6d7485]">16:9 BROADCAST READY</span>
+              <span className="text-slate-500">16:9 BROADCAST READY</span>
               <button
                 type="button"
                 onClick={onSwitchTo3D}
-                className="text-[#e10600] hover:text-red-400 font-semibold"
+                className="text-[#ff1e2d] hover:text-rose-400 font-semibold transition-colors"
               >
                 Open 3D Replay →
               </button>
@@ -181,8 +181,8 @@ export function ReplayVideoPlayer({
         ) : (
           <>
             {loading && (
-              <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/70 text-[10.5px] font-mono text-gray-200 gap-1.5">
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#e10600]" />
+              <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/70 text-[10.5px] font-mono text-slate-200 gap-1.5">
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#ff1e2d]" />
                 <span>Buffering footage...</span>
               </div>
             )}
@@ -237,15 +237,15 @@ export function ReplayVideoPlayer({
       </div>
 
       {/* Physical Camera Angle Selector (Strict: ONLY displays available camera streams) */}
-      <div className="rounded-lg border border-[#1d2230] bg-[#0e1118] px-2.5 py-1.5">
+      <div className="rounded-lg border border-white/[0.08] bg-[#12151e] px-2.5 py-1.5">
         {availableAngles.length === 0 ? (
-          <div className="flex items-center justify-between text-[9.5px] font-mono text-[#7c8496]">
+          <div className="flex items-center justify-between text-[9.5px] font-mono text-slate-400">
             <span>CAMERA FEEDS</span>
             <span>None supplied for {driver}</span>
           </div>
         ) : (
           <div className="space-y-1">
-            <div className="flex items-center justify-between text-[9.5px] font-mono text-[#7c8496]">
+            <div className="flex items-center justify-between text-[9.5px] font-mono text-slate-400">
               <span>CAMERA FEED</span>
               <span>
                 {availableAngles.length === 1
@@ -265,8 +265,8 @@ export function ReplayVideoPlayer({
                     onClick={() => setSelectedCamera(ang)}
                     className={`flex-1 min-w-[74px] inline-flex items-center justify-center gap-1 rounded border py-1 px-2 text-[10px] font-medium transition-colors ${
                       active
-                        ? 'border-[#e10600] bg-[#2a0d10] text-white'
-                        : 'border-[#222736] bg-[#131722] text-[#94a3b8] hover:text-white'
+                        ? 'border-[#ff1e2d] bg-[#ff1e2d]/16 text-white'
+                        : 'border-white/[0.08] bg-[#171b26] text-slate-400 hover:text-white'
                     }`}
                   >
                     <Icon className="h-3 w-3" />
@@ -280,7 +280,7 @@ export function ReplayVideoPlayer({
       </div>
 
       {/* Video Player Transport Controls (Play/Pause, Seek, Volume, Speed, Fullscreen) */}
-      <div className="rounded-lg border border-[#1d2230] bg-[#0e1118] px-2.5 py-2 space-y-1.5">
+      <div className="rounded-lg border border-white/[0.08] bg-[#12151e] px-2.5 py-2 space-y-1.5">
         <input
           type="range"
           min={0}
@@ -290,7 +290,7 @@ export function ReplayVideoPlayer({
           disabled={!activeRecording?.video_source}
           onChange={(e) => handleSeek(Number(e.target.value))}
           aria-label="Seek recorded footage timeline"
-          className="w-full accent-[#e10600] h-1 cursor-pointer disabled:opacity-40 block"
+          className="w-full accent-[#ff1e2d] h-1 cursor-pointer disabled:opacity-40 block"
         />
         <div className="flex items-center justify-between gap-1 text-[10px] font-mono">
           <div className="flex items-center gap-1.5">
@@ -299,12 +299,12 @@ export function ReplayVideoPlayer({
               disabled={!activeRecording?.video_source}
               onClick={togglePlay}
               aria-label={isPlaying ? 'Pause footage' : 'Play footage'}
-              className="rounded border border-[#242938] bg-[#141824] p-1 text-white hover:border-[#e10600]/60 disabled:opacity-40"
+              className="rounded border border-white/[0.1] bg-[#171b26] p-1 text-white hover:border-[#ff1e2d]/60 disabled:opacity-40"
             >
               {isPlaying ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
             </button>
 
-            <span className="text-gray-300 tabular-nums">
+            <span className="text-slate-300 tabular-nums">
               {fmtSec(currentTime)} / {fmtSec(totalDur)}
             </span>
           </div>
@@ -314,7 +314,7 @@ export function ReplayVideoPlayer({
               type="button"
               onClick={() => setMuted((m) => !m)}
               aria-label={muted ? 'Unmute video' : 'Mute video'}
-              className="rounded border border-[#242938] bg-[#141824] p-1 text-gray-300 hover:text-white"
+              className="rounded border border-white/[0.1] bg-[#171b26] p-1 text-slate-300 hover:text-white"
             >
               {muted || volume === 0 ? <VolumeX className="h-3 w-3" /> : <Volume2 className="h-3 w-3" />}
             </button>
@@ -330,7 +330,7 @@ export function ReplayVideoPlayer({
                 setMuted(v === 0);
               }}
               aria-label="Video volume"
-              className="w-10 accent-[#e10600] h-1 cursor-pointer hidden sm:block"
+              className="w-10 accent-[#ff1e2d] h-1 cursor-pointer hidden sm:block"
             />
             <button
               type="button"
@@ -339,7 +339,7 @@ export function ReplayVideoPlayer({
                 onChangePlaybackSpeed(SPEED_OPTIONS[(idx + 1) % SPEED_OPTIONS.length]);
               }}
               title="Cycle video playback speed"
-              className="rounded border border-[#242938] bg-[#141824] px-1.5 py-0.5 text-white hover:border-[#e10600]/60"
+              className="rounded border border-white/[0.1] bg-[#171b26] px-1.5 py-0.5 text-white hover:border-[#ff1e2d]/60"
             >
               {playbackSpeed}x
             </button>
@@ -348,7 +348,7 @@ export function ReplayVideoPlayer({
               disabled={!activeRecording?.video_source}
               onClick={toggleFullscreen}
               aria-label="Toggle video fullscreen"
-              className="rounded border border-[#242938] bg-[#141824] p-1 text-white hover:border-[#e10600]/60 disabled:opacity-40"
+              className="rounded border border-white/[0.1] bg-[#171b26] p-1 text-white hover:border-[#ff1e2d]/60 disabled:opacity-40"
             >
               <Maximize2 className="h-3 w-3" />
             </button>

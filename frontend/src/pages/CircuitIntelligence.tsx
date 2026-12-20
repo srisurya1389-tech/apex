@@ -2,7 +2,7 @@ import { useEffect, useState, useMemo, useCallback } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { useReducedMotion } from 'framer-motion';
 import { Pause, Play } from 'lucide-react';
-import { LoadingSkeleton, EmptyState } from '../components/ui';
+import { LoadingSkeleton, EmptyState, SectionHeader } from '../components/ui';
 import { ErrorState } from '../components/StateCards';
 import { useToast } from '../components/Toast';
 import type { CircuitInfo, CircuitTrackData, DataSourceMode } from '../types';
@@ -218,145 +218,110 @@ export function CircuitIntelligence() {
 
   return (
     <div className="space-y-4">
-      {/* Header */}
-      <div className="telemetry-panel relative overflow-hidden rounded-xl p-4 sm:p-5">
-        <div className="absolute inset-y-0 left-0 w-[3px] bg-[#e10600]" aria-hidden="true" />
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <div>
-            <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#e10600] font-semibold">
-              PIT WALL · GEOJSON GEOMETRY &amp; 2D AFFINE TRANSFORMS
-            </div>
-            <div className="mt-0.5 flex flex-wrap items-center gap-2">
-              <h1 className="text-base sm:text-lg font-bold tracking-tight text-white">Circuit Intelligence</h1>
-              {trackData && (
-                <span
-                  className={`rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold border ${
-                    trackData.fallback
-                      ? 'border-amber-400/45 bg-amber-500/15 text-amber-200'
-                      : trackData.source === 'fastf1'
-                        ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-300'
-                        : 'border-amber-400/35 bg-amber-500/10 text-amber-200'
-                  }`}
-                >
-                  {trackData.fallback
-                    ? 'SIMULATED FALLBACK'
-                    : trackData.source === 'fastf1'
-                      ? 'FASTF1 POSITION'
-                      : 'SIMULATED PROFILE'}
-                </span>
-              )}
-            </div>
-            <p className="text-xs text-[#8b909c]">
-              GeoJSON / FastF1 track geometry with physical metric curvature &amp; interactive 2D affine transforms
-            </p>
-          </div>
+      <SectionHeader
+        eyebrow="PIT WALL · GEOJSON GEOMETRY & 2D AFFINE TRANSFORMS"
+        title="Circuit Intelligence"
+        badge={
+          trackData && (
+            <span
+              className={`rounded-full px-2.5 py-0.5 text-[10.5px] font-mono font-semibold border ${
+                trackData.fallback
+                  ? 'border-amber-400/45 bg-amber-500/12 text-amber-200'
+                  : trackData.source === 'fastf1'
+                    ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-300'
+                    : 'border-amber-400/35 bg-amber-500/10 text-amber-200'
+              }`}
+            >
+              {trackData.fallback
+                ? 'SIMULATED FALLBACK'
+                : trackData.source === 'fastf1'
+                  ? 'FASTF1 POSITION'
+                  : 'SIMULATED PROFILE'}
+            </span>
+          )
+        }
+        subtitle="GeoJSON / FastF1 track geometry with physical metric curvature & interactive 2D affine transforms"
+        actions={
           <select
             value={activeEvent}
             onChange={(e) => handleCircuitSelect(e.target.value)}
-            className="rounded-lg border border-[#242938] bg-[#0d0f15] px-3 py-1.5 text-xs text-white"
+            className="pitwall-input px-3 py-1.5 text-xs font-medium"
           >
             {!circuitInfo && activeEvent && (
-              <option value={activeEvent}>{activeEvent}</option>
+              <option value={activeEvent} className="bg-[#12151e]">{activeEvent}</option>
             )}
             {circuits.map((c) => (
-              <option key={c.event} value={c.event}>
+              <option key={c.event} value={c.event} className="bg-[#12151e]">
                 {c.event}
               </option>
             ))}
           </select>
-        </div>
-
-        {/* Circuit info bar */}
-        <div className="flex flex-wrap items-center gap-4 text-xs text-[#9ba1ae] mb-4">
-          <span>{circuitInfo ? `${circuitInfo.circuit} · ${circuitInfo.country}` : activeEvent}</span>
-          {circuitInfo ? (
-            <>
-              <span>{circuitInfo.length_km} km · {circuitInfo.race_laps} laps</span>
-              <span>Pit loss ~{circuitInfo.pit_loss_s}s</span>
-              <span>Deg ×{circuitInfo.deg_multiplier}</span>
-            </>
-          ) : (
-            <span>Offline reference parameters unavailable for this race</span>
-          )}
-          {trackData?.physical_length_m !== undefined && (
-            <span>GeoJSON arc: {(trackData.physical_length_m / 1000).toFixed(2)} km</span>
-          )}
-          {trackData?.max_curvature_inv_m !== undefined && (
-            <span>Peak κ: {trackData.max_curvature_inv_m.toFixed(4)} m⁻¹</span>
-          )}
-          {(trackData?.geometry_source || circuitInfo?.geometry_source) && (
-            <span className="rounded border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 text-[10.5px] font-medium text-sky-300">
-              Map: {trackData?.geometry_source || circuitInfo?.geometry_source}
-              {(trackData?.geojson_id || circuitInfo?.geojson_id) ? ` (${trackData?.geojson_id || circuitInfo?.geojson_id})` : ''}
+        }
+        meta={
+          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-300">
+            <span className="font-medium text-white">
+              {circuitInfo ? `${circuitInfo.circuit} · ${circuitInfo.country}` : activeEvent}
             </span>
-          )}
-        </div>
-
-        {/* Transform controls */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-4">
-          <TransformControl
-            label="Translate X"
-            value={translateX}
-            step={0.02}
-            min={-1}
-            max={1}
-            onChange={setTranslateX}
-            unit=""
-          />
-          <TransformControl
-            label="Translate Y"
-            value={translateY}
-            step={0.02}
-            min={-1}
-            max={1}
-            onChange={setTranslateY}
-            unit=""
-          />
-          <TransformControl
-            label="Scale"
-            value={scale}
-            step={0.1}
-            min={0.2}
-            max={3}
-            onChange={setScale}
-            unit="x"
-          />
-          <TransformControl
-            label="Rotation"
-            value={rotation}
-            step={5}
-            min={-180}
-            max={180}
-            onChange={setRotation}
-            unit="°"
-          />
+            {circuitInfo ? (
+              <>
+                <span className="pitwall-subcard rounded px-2 py-0.5 font-mono text-[11px]">{circuitInfo.length_km} km · {circuitInfo.race_laps} laps</span>
+                <span className="pitwall-subcard rounded px-2 py-0.5 font-mono text-[11px]">Pit loss ~{circuitInfo.pit_loss_s}s</span>
+                <span className="pitwall-subcard rounded px-2 py-0.5 font-mono text-[11px]">Deg ×{circuitInfo.deg_multiplier}</span>
+              </>
+            ) : (
+              <span className="text-slate-400">Offline reference parameters unavailable for this race</span>
+            )}
+            {trackData?.physical_length_m !== undefined && (
+              <span className="pitwall-subcard rounded px-2 py-0.5 font-mono text-[11px]">
+                GeoJSON arc: {(trackData.physical_length_m / 1000).toFixed(2)} km
+              </span>
+            )}
+            {trackData?.max_curvature_inv_m !== undefined && (
+              <span className="pitwall-subcard rounded px-2 py-0.5 font-mono text-[11px]">
+                Peak κ: {trackData.max_curvature_inv_m.toFixed(4)} m⁻¹
+              </span>
+            )}
+            {(trackData?.geometry_source || circuitInfo?.geometry_source) && (
+              <span className="rounded border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 text-[10.5px] font-mono font-medium text-cyan-300">
+                Map: {trackData?.geometry_source || circuitInfo?.geometry_source}
+                {(trackData?.geojson_id || circuitInfo?.geojson_id) ? ` (${trackData?.geojson_id || circuitInfo?.geojson_id})` : ''}
+              </span>
+            )}
+          </div>
+        }
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-1 border-t border-white/[0.06]">
+          <TransformControl label="Translate X" value={translateX} step={0.02} min={-1} max={1} onChange={setTranslateX} unit="" />
+          <TransformControl label="Translate Y" value={translateY} step={0.02} min={-1} max={1} onChange={setTranslateY} unit="" />
+          <TransformControl label="Scale" value={scale} step={0.1} min={0.2} max={3} onChange={setScale} unit="x" />
+          <TransformControl label="Rotation" value={rotation} step={5} min={-180} max={180} onChange={setRotation} unit="°" />
           <button
             onClick={resetTransform}
-            className="rounded-lg border border-[#242938] bg-[#161923] px-3 py-2 text-xs font-medium text-gray-200 hover:border-[#e10600]/60 hover:text-white"
+            className="pitwall-btn-ghost px-3 py-2 text-xs font-medium"
           >
             Reset View
           </button>
         </div>
-      </div>
+      </SectionHeader>
 
       {/* Main track visualization */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className="lg:col-span-8">
           <div className="telemetry-panel rounded-xl p-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-sm font-semibold text-white">{activeEvent} Track Layout</h2>
+              <h2 className="font-display text-sm font-semibold text-white">{activeEvent} Track Layout</h2>
               <div className="flex items-center gap-2">
                 {trackData && (
                   <button
                     type="button"
                     onClick={() => setAnimateCar((p) => !p)}
-                    className="inline-flex items-center gap-1 rounded-md border border-[#242938] bg-[#141720] px-2.5 py-1 text-[11px] font-medium text-gray-200 hover:border-[#e10600]/60 hover:text-white"
+                    className="pitwall-btn-ghost inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium"
                   >
                     {animateCar ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
                     <span>{animateCar ? 'Pause Marker' : 'Animate Lap'}</span>
                   </button>
                 )}
-                <span className="text-[11px] text-[#8b909c]">
+                <span className="text-[11px] text-slate-400">
                   {trackData?.label || (trackLoading ? 'Loading track data...' : 'No track data')}
                 </span>
               </div>
@@ -428,7 +393,7 @@ export function CircuitIntelligence() {
                           cx={trackData.x[carIndex % trackData.x.length]}
                           cy={trackData.y[carIndex % trackData.x.length]}
                           r="0.024"
-                          fill="#e10600"
+                          fill="#ff1e2d"
                           fillOpacity="0.28"
                         />
                         <circle
@@ -436,7 +401,7 @@ export function CircuitIntelligence() {
                           cy={trackData.y[carIndex % trackData.x.length]}
                           r="0.012"
                           fill="#ffffff"
-                          stroke="#e10600"
+                          stroke="#ff1e2d"
                           strokeWidth="0.005"
                         />
                       </g>
@@ -462,43 +427,43 @@ export function CircuitIntelligence() {
         {/* Sidebar with info */}
         <div className="lg:col-span-4 space-y-4">
           {/* Hover info panel */}
-          <div className="rounded-xl border border-[#1f2330] bg-[#11131a] p-4">
-            <h3 className="text-sm font-semibold text-white mb-3">Track Point Details</h3>
+          <div className="telemetry-panel rounded-xl p-4">
+            <h3 className="font-display text-sm font-semibold text-white mb-3">Track Point Details</h3>
             {hoverPoint && trackData ? (
               <div className="space-y-2 text-xs">
                 <div className="flex justify-between">
-                  <span className="text-[#8b909c]">Distance</span>
+                  <span className="text-slate-400">Distance</span>
                   <span className="text-white font-mono tabular-nums">
                     {(hoverPoint.distance * 100).toFixed(1)}%
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#8b909c]">Speed</span>
-                  <span className="text-white font-mono tabular-nums">
+                  <span className="text-slate-400">Speed</span>
+                  <span className="text-cyan-300 font-mono tabular-nums">
                     {hoverPoint.speed.toFixed(1)} km/h
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#8b909c]">Sector</span>
+                  <span className="text-slate-400">Sector</span>
                   <span className="text-white font-mono">
                     Sector {hoverPoint.sector}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#8b909c]">Coordinates</span>
+                  <span className="text-slate-400">Coordinates</span>
                   <span className="text-white font-mono">
                     ({trackData.x[hoverPoint.index].toFixed(3)}, {trackData.y[hoverPoint.index].toFixed(3)})
                   </span>
                 </div>
               </div>
             ) : (
-              <p className="text-xs text-[#8b909c]">Hover over the track to see point details</p>
+              <p className="text-xs text-slate-400">Hover over the track to see point details</p>
             )}
           </div>
 
           {/* Sector legend */}
-          <div className="rounded-xl border border-[#1f2330] bg-[#11131a] p-4">
-            <h3 className="text-sm font-semibold text-white mb-3">Sectors</h3>
+          <div className="telemetry-panel rounded-xl p-4">
+            <h3 className="font-display text-sm font-semibold text-white mb-3">Sectors</h3>
             <div className="space-y-2 text-xs">
               {trackData?.sectors.map((sectorEnd, i) => {
                 const start = i === 0 ? 0 : trackData.sectors[i - 1];
@@ -506,7 +471,7 @@ export function CircuitIntelligence() {
                 return (
                   <div key={i} className="flex items-center gap-2">
                     <span className="h-2 w-2 rounded-full" style={{ backgroundColor: color }} />
-                    <span className="text-white">
+                    <span className="text-slate-200 font-mono text-[11.5px]">
                       Sector {i + 1}: {(start * 100).toFixed(0)}% – {(sectorEnd * 100).toFixed(0)}%
                     </span>
                   </div>
@@ -514,7 +479,7 @@ export function CircuitIntelligence() {
               })}
             </div>
             {trackData && (
-              <div className="mt-3 pt-3 border-t border-[#1c202c] text-xs text-[#8b909c]">
+              <div className="mt-3 pt-3 border-t border-white/[0.06] text-xs font-mono text-slate-400 space-y-1">
                 <div>Lap Time: {trackData.lap_time?.toFixed(3)}s</div>
                 <div>Compound: {trackData.compound || '—'}</div>
               </div>
@@ -523,16 +488,16 @@ export function CircuitIntelligence() {
 
           {/* Speed histogram */}
           {trackData && (
-            <div className="rounded-xl border border-[#1f2330] bg-[#11131a] p-4">
-              <h3 className="text-sm font-semibold text-white mb-3">Speed Distribution</h3>
+            <div className="telemetry-panel rounded-xl p-4">
+              <h3 className="font-display text-sm font-semibold text-white mb-3">Speed Distribution</h3>
               <SpeedHistogram speeds={trackData.speed_kmh} minSpeed={minSpeed} maxSpeed={maxSpeed} />
             </div>
           )}
 
           {/* Circuit notes */}
-          <div className="rounded-xl border border-[#1f2330] bg-[#11131a] p-4">
-            <h3 className="text-sm font-semibold text-white mb-2">Circuit Notes</h3>
-            <p className="text-xs text-[#8b909c]">
+          <div className="telemetry-panel rounded-xl p-4">
+            <h3 className="font-display text-sm font-semibold text-white mb-2">Circuit Notes</h3>
+            <p className="text-xs text-slate-400 leading-relaxed">
               {circuitInfo?.notes || 'No offline circuit degradation notes available for this venue.'}
             </p>
           </div>
@@ -560,9 +525,9 @@ function TransformControl({
   unit: string;
 }) {
   return (
-    <div className="rounded-lg border border-[#1f2330] bg-[#11131a] p-3">
+    <div className="pitwall-subcard rounded-lg p-3">
       <div className="flex items-center justify-between mb-2">
-        <span className="text-[10px] text-[#8b909c]">{label}</span>
+        <span className="text-[10.5px] font-mono uppercase tracking-wider text-slate-400">{label}</span>
         <span className="text-xs text-white font-mono tabular-nums">{value.toFixed(unit === '°' ? 0 : 2)}{unit}</span>
       </div>
       <input
@@ -572,7 +537,7 @@ function TransformControl({
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="w-full h-1.5 appearance-none rounded-full bg-[#1a1f2d] accent-[#e10600]"
+        className="w-full h-1.5 appearance-none rounded-full bg-white/[0.08] accent-[#ff1e2d]"
       />
     </div>
   );
@@ -717,13 +682,13 @@ function TrackTooltip({
         height={0.18}
       >
         <div
-          className="rounded-lg border border-[#2b303c] bg-[#0f1116] px-3 py-2 text-[11px] shadow-xl"
+          className="rounded-xl border border-white/[0.12] bg-[#12151e]/95 px-3 py-2 text-[11px] shadow-2xl"
           style={{ fontFamily: 'inherit', lineHeight: 1.5 }}
         >
           <div className="font-semibold text-white mb-1">Track Point</div>
-          <div className="text-[#8b909c]">Distance: {(point.distance * 100).toFixed(1)}%</div>
-          <div className="text-[#8b909c]">Speed: {point.speed.toFixed(1)} km/h</div>
-          <div className="text-[#8b909c]">Sector: {point.sector}</div>
+          <div className="font-mono text-slate-300">Distance: {(point.distance * 100).toFixed(1)}%</div>
+          <div className="font-mono text-cyan-300">Speed: {point.speed.toFixed(1)} km/h</div>
+          <div className="font-mono text-slate-400">Sector: {point.sector}</div>
         </div>
       </foreignObject>
     </g>

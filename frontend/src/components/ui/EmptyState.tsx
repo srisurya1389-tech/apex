@@ -25,13 +25,17 @@ export function EmptyState({
   const Icon = icon ? (icon as React.ReactElement) : <DefaultIcon className="h-5 w-5" />;
 
   return (
-    <div className={`rounded-xl border border-[#1f2330] bg-[#11131a] p-8 text-center flex flex-col items-center justify-center gap-3 ${className || ''}`}>
-      <div className="h-11 w-11 rounded-full bg-[#1a1d28] border border-[#282d3d] flex items-center justify-center text-[#e10600]">
+    <div
+      className={`rounded-xl border border-white/[0.08] bg-[#12151e] p-8 text-center flex flex-col items-center justify-center gap-3 ${className || ''}`}
+    >
+      <div className="h-11 w-11 rounded-full bg-[#171b26] border border-white/[0.1] flex items-center justify-center text-[#ff1e2d]">
         {Icon}
       </div>
       <div>
-        <h3 className="text-sm font-semibold text-white">{title}</h3>
-        <p className="mt-1 text-xs text-[#8b909c] max-w-md mx-auto">{displayMessage}</p>
+        <h3 className="font-display text-sm font-semibold text-slate-100">{title}</h3>
+        {displayMessage && (
+          <p className="mt-1 text-xs text-slate-400 max-w-md mx-auto">{displayMessage}</p>
+        )}
       </div>
       {action}
     </div>

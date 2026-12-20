@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { motion } from 'framer-motion';
 import { LucideIcon } from 'lucide-react';
 import { AnimatedNumber } from './AnimatedNumber';
@@ -23,10 +24,11 @@ export function KpiCard({
   subtext,
   subtextTone = 'neutral',
   icon: Icon,
-  accentColor = '#38bdf8',
+  accentColor = '#22d3ee',
   sparkline,
   className,
 }: KpiCardProps) {
+  const gradId = useId();
   const hasSparkline = Boolean(sparkline && sparkline.length >= 2);
   const pts = hasSparkline ? (sparkline as number[]) : [0, 0];
   const min = Math.min(...pts);
@@ -42,8 +44,8 @@ export function KpiCard({
 
   const trendColors = {
     up: 'text-emerald-400',
-    down: 'text-red-400',
-    neutral: 'text-[#8b909c]',
+    down: 'text-[#ff4d5a]',
+    neutral: 'text-slate-400',
   };
 
   return (
@@ -51,26 +53,28 @@ export function KpiCard({
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       whileHover={{ y: -2 }}
-      transition={{ duration: 0.18 }}
-      className={`telemetry-panel relative overflow-hidden rounded-xl px-4 py-3.5 transition-colors hover:border-[#2e354a] ${className || ''}`}
+      transition={{ duration: 0.16 }}
+      className={`telemetry-panel relative overflow-hidden rounded-xl px-4 py-3.5 transition-colors hover:border-white/[0.16] ${className || ''}`}
     >
       <div
-        className="absolute inset-x-0 top-0 h-[2px] opacity-80"
-        style={{ background: `linear-gradient(90deg, ${accentColor}, transparent 75%)` }}
+        className="absolute inset-x-0 top-0 h-[2px] opacity-85"
+        style={{ background: `linear-gradient(90deg, ${accentColor}, transparent 78%)` }}
         aria-hidden="true"
       />
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-3 min-w-0">
-          <div
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-[#151823]"
-            style={{ color: accentColor }}
-          >
-            {Icon && <Icon className="h-4 w-4" />}
-          </div>
+          {Icon && (
+            <div
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-[#171b26]"
+              style={{ color: accentColor }}
+            >
+              <Icon className="h-4 w-4" />
+            </div>
+          )}
           <div className="min-w-0">
-            <div className="text-[11px] font-medium uppercase tracking-wider text-[#8b909c] truncate">{label}</div>
+            <div className="text-[10.5px] font-mono uppercase tracking-wider text-slate-400 truncate">{label}</div>
             <div className="mt-0.5 flex items-baseline gap-2">
-              <span className="text-xl font-bold tracking-tight text-white font-mono tabular-nums truncate">
+              <span className="text-xl font-bold tracking-tight text-slate-50 font-mono tabular-nums truncate">
                 <AnimatedNumber value={value} />
               </span>
               {trendValue && (
@@ -80,7 +84,7 @@ export function KpiCard({
               )}
             </div>
             {subtext && (
-              <div className="mt-0.5 text-[11px] font-medium whitespace-nowrap">
+              <div className="mt-0.5 text-[11px] font-medium whitespace-nowrap truncate">
                 <span className={trendColors[subtextTone]}>{subtext}</span>
               </div>
             )}
@@ -92,16 +96,16 @@ export function KpiCard({
         <svg
           viewBox="0 0 100 24"
           preserveAspectRatio="none"
-          className="mt-2.5 h-5 w-full block opacity-85"
+          className="mt-2.5 h-5 w-full block opacity-90"
           aria-hidden="true"
         >
           <defs>
-            <linearGradient id={`grad-${label.replace(/\s+/g, '-')}`} x1="0" y1="0" x2="0" y2="1">
+            <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor={accentColor} stopOpacity="0.28" />
               <stop offset="100%" stopColor={accentColor} stopOpacity="0.0" />
             </linearGradient>
           </defs>
-          <polygon fill={`url(#grad-${label.replace(/\s+/g, '-')})`} points={areaPoints} />
+          <polygon fill={`url(#${gradId})`} points={areaPoints} />
           <polyline fill="none" stroke={accentColor} strokeWidth="1.5" points={linePoints} />
         </svg>
       )}

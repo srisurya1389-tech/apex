@@ -12,7 +12,15 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { ChartCard } from '../components/ui';
+import {
+  CHART_AXIS_TICK,
+  CHART_COLORS,
+  CHART_GRID_PROPS,
+  CHART_TOOLTIP_STYLE,
+  COMPOUND_COLORS,
+  ChartCard,
+  SectionHeader,
+} from '../components/ui';
 import { ErrorState } from '../components/StateCards';
 import { useToast } from '../components/Toast';
 import type { CircuitInfo, DataSourceMode, DegradationAnalysis } from '../types';
@@ -71,7 +79,7 @@ interface StrategySimulatorContext {
   refetchReports: () => Promise<void>;
 }
 
-const LINE_COLORS = ['#e10600', '#38bdf8', '#f59e0b', '#a855f7'];
+const LINE_COLORS = [CHART_COLORS.crimson, CHART_COLORS.cyan, CHART_COLORS.amber, CHART_COLORS.violet];
 const COMPOUND_ROTATION: Compound[] = ['SOFT', 'MEDIUM', 'HARD', 'MEDIUM'];
 
 function distributeStints(totalLaps: number, stops: number, existing?: StintInput[]): StintInput[] {
@@ -296,28 +304,21 @@ export function StrategySimulator() {
 
   return (
     <div className="space-y-4">
-      <section className="telemetry-panel relative overflow-hidden rounded-xl p-4 sm:p-5">
-        <div className="absolute inset-y-0 left-0 w-[3px] bg-[#e10600]" aria-hidden="true" />
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <div>
-            <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#e10600] font-semibold">
-              PIT WALL · DETERMINISTIC STINT STRATEGY MODEL
-            </div>
-            <div className="mt-0.5 flex flex-wrap items-center gap-2">
-              <h1 className="text-base sm:text-lg font-bold tracking-tight text-white">Race Strategy Simulator</h1>
-              <span className="rounded border border-amber-400/45 bg-amber-500/15 px-2 py-0.5 text-[10.5px] font-bold tracking-wide text-amber-200">
-                SIMULATION
-              </span>
-            </div>
-            <p className="text-xs text-[#8b909c] mt-0.5">
-              SIMULATION ONLY — Theoretical stint-pace & pit-loss comparison, not an actual team strategy
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
+      <SectionHeader
+        eyebrow="PIT WALL · DETERMINISTIC STINT STRATEGY MODEL"
+        title="Race Strategy Simulator"
+        badge={
+          <span className="rounded border border-amber-400/45 bg-amber-500/15 px-2 py-0.5 text-[10.5px] font-mono font-bold tracking-wide text-amber-200">
+            SIMULATION
+          </span>
+        }
+        subtitle="SIMULATION ONLY — Theoretical stint-pace & pit-loss comparison, not an actual team strategy"
+        actions={
+          <>
             <button
               type="button"
               onClick={applyFittedFromTyreLab}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#242938] bg-[#161923] px-3 py-1.5 text-xs font-medium text-gray-200 hover:text-white"
+              className="pitwall-btn-ghost inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>Reset to Fitted Tyre Lab</span>
@@ -325,33 +326,33 @@ export function StrategySimulator() {
             <button
               type="button"
               onClick={addStrategy}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#242938] bg-[#161923] px-3 py-1.5 text-xs font-medium text-gray-200 hover:text-white"
+              className="pitwall-btn-ghost inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Add Strategy</span>
             </button>
-          </div>
-        </div>
-
+          </>
+        }
+      >
         {/* Race & Fitted Degradation Parameters Form */}
-        <div className="rounded-lg border border-[#1f2330] bg-[#0d0f15] p-3.5 mb-4 space-y-3">
+        <div className="pitwall-subcard rounded-lg p-3.5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-white">SIMULATION Race & Tyre Degradation Parameters</span>
-            <span className="text-[11px] text-sky-300">{degSourceNote}</span>
+            <span className="text-xs font-semibold text-white">SIMULATION Race &amp; Tyre Degradation Parameters</span>
+            <span className="text-[11px] font-mono text-cyan-300">{degSourceNote}</span>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-            <label className="flex flex-col gap-1 text-[11px] text-[#8b909c]">
+            <label className="flex flex-col gap-1 text-[11px] text-slate-400">
               <span>Race Laps</span>
               <input
                 type="number"
                 min={1}
                 value={raceLaps}
                 onChange={(e) => setRaceLaps(Math.max(1, Number(e.target.value)))}
-                className="rounded-lg border border-[#242938] bg-[#141720] px-2.5 py-1.5 text-xs text-white"
+                className="pitwall-input px-2.5 py-1.5 text-xs font-mono"
               />
             </label>
-            <label className="flex flex-col gap-1 text-[11px] text-[#8b909c]">
+            <label className="flex flex-col gap-1 text-[11px] text-slate-400">
               <span>Pit Loss (s)</span>
               <input
                 type="number"
@@ -359,10 +360,10 @@ export function StrategySimulator() {
                 min={0}
                 value={pitLoss}
                 onChange={(e) => setPitLoss(Math.max(0, Number(e.target.value)))}
-                className="rounded-lg border border-[#242938] bg-[#141720] px-2.5 py-1.5 text-xs text-white"
+                className="pitwall-input px-2.5 py-1.5 text-xs font-mono"
               />
             </label>
-            <label className="flex flex-col gap-1 text-[11px] text-[#8b909c]">
+            <label className="flex flex-col gap-1 text-[11px] text-slate-400">
               <span>Base Pace (s)</span>
               <input
                 type="number"
@@ -370,17 +371,17 @@ export function StrategySimulator() {
                 min={40}
                 value={basePace}
                 onChange={(e) => setBasePace(Math.max(40, Number(e.target.value)))}
-                className="rounded-lg border border-[#242938] bg-[#141720] px-2.5 py-1.5 text-xs text-white"
+                className="pitwall-input px-2.5 py-1.5 text-xs font-mono"
               />
             </label>
-            <label className="flex flex-col gap-1 text-[11px] text-red-300">
+            <label className="flex flex-col gap-1 text-[11px] text-rose-300">
               <span>SOFT Slope (s/lap)</span>
               <input
                 type="number"
                 step="0.005"
                 value={degSlopes.SOFT}
                 onChange={(e) => setDegSlopes((p) => ({ ...p, SOFT: Number(e.target.value) }))}
-                className="rounded-lg border border-[#242938] bg-[#141720] px-2.5 py-1.5 text-xs text-white"
+                className="pitwall-input px-2.5 py-1.5 text-xs font-mono"
               />
             </label>
             <label className="flex flex-col gap-1 text-[11px] text-amber-300">
@@ -390,30 +391,30 @@ export function StrategySimulator() {
                 step="0.005"
                 value={degSlopes.MEDIUM}
                 onChange={(e) => setDegSlopes((p) => ({ ...p, MEDIUM: Number(e.target.value) }))}
-                className="rounded-lg border border-[#242938] bg-[#141720] px-2.5 py-1.5 text-xs text-white"
+                className="pitwall-input px-2.5 py-1.5 text-xs font-mono"
               />
             </label>
-            <label className="flex flex-col gap-1 text-[11px] text-gray-200">
+            <label className="flex flex-col gap-1 text-[11px] text-slate-200">
               <span>HARD Slope (s/lap)</span>
               <input
                 type="number"
                 step="0.005"
                 value={degSlopes.HARD}
                 onChange={(e) => setDegSlopes((p) => ({ ...p, HARD: Number(e.target.value) }))}
-                className="rounded-lg border border-[#242938] bg-[#141720] px-2.5 py-1.5 text-xs text-white"
+                className="pitwall-input px-2.5 py-1.5 text-xs font-mono"
               />
             </label>
           </div>
         </div>
 
         {/* Side-by-Side Strategy Forms */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3 mb-4">
+        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
           {strategies.map((strat, sIdx) => {
             const sum = strat.stints.reduce((a, b) => a + b.laps, 0);
             const valid = sum === raceLaps;
             const stops = Math.max(0, strat.stints.length - 1);
             return (
-              <div key={sIdx} className="rounded-lg border border-[#1f2330] bg-[#0d0f15] p-3.5 flex flex-col gap-3">
+              <div key={sIdx} className="pitwall-subcard rounded-lg p-3.5 flex flex-col gap-3">
                 <div className="flex items-center justify-between gap-2">
                   <input
                     aria-label={`Strategy ${sIdx + 1} Name`}
@@ -423,11 +424,11 @@ export function StrategySimulator() {
                         prev.map((s, i) => (i === sIdx ? { ...s, name: e.target.value } : s))
                       )
                     }
-                    className="rounded-md border border-[#242938] bg-[#141720] px-2.5 py-1 text-xs font-semibold text-white flex-1 min-w-0"
+                    className="pitwall-input px-2.5 py-1 text-xs font-semibold flex-1 min-w-0"
                   />
                   <span
-                    className={`rounded px-2 py-0.5 text-[11px] font-medium shrink-0 ${
-                      valid ? 'bg-emerald-500/15 text-emerald-300' : 'bg-[#e10600]/20 text-red-300'
+                    className={`rounded px-2 py-0.5 text-[11px] font-mono font-medium shrink-0 ${
+                      valid ? 'bg-emerald-500/15 text-emerald-300' : 'bg-[#ff1e2d]/20 text-rose-300'
                     }`}
                   >
                     {sum} / {raceLaps} laps
@@ -437,41 +438,56 @@ export function StrategySimulator() {
                       type="button"
                       onClick={() => removeStrategy(sIdx)}
                       aria-label="Remove strategy"
-                      className="text-[#8b909c] hover:text-red-400 p-1"
+                      className="text-slate-400 hover:text-rose-400 p-1 transition-colors"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   )}
                 </div>
 
-                <label className="flex items-center justify-between text-xs text-[#8b909c]">
+                {/* Visual Stint Compound Bar */}
+                <div className="flex h-2 w-full overflow-hidden rounded-full bg-white/[0.06]" aria-hidden="true">
+                  {strat.stints.map((st, idx) => (
+                    <div
+                      key={idx}
+                      style={{
+                        width: `${Math.max(4, (st.laps / Math.max(1, sum)) * 100)}%`,
+                        backgroundColor: COMPOUND_COLORS[st.compound] || '#94a3b8',
+                      }}
+                      className="h-full border-r border-[#090b0f] last:border-r-0"
+                      title={`Stint ${idx + 1}: ${st.compound} (${st.laps} laps)`}
+                    />
+                  ))}
+                </div>
+
+                <label className="flex items-center justify-between text-xs text-slate-400">
                   <span>Number of Pit Stops</span>
                   <select
                     aria-label={`${strat.name} Pit Stops`}
                     value={stops}
                     onChange={(e) => setStrategyStops(sIdx, Number(e.target.value))}
-                    className="rounded border border-[#242938] bg-[#141720] px-2.5 py-1 text-xs text-white"
+                    className="pitwall-input px-2.5 py-1 text-xs"
                   >
-                    <option value={0}>0 Stops (1 Stint)</option>
-                    <option value={1}>1 Stop (2 Stints)</option>
-                    <option value={2}>2 Stops (3 Stints)</option>
-                    <option value={3}>3 Stops (4 Stints)</option>
+                    <option value={0} className="bg-[#12151e]">0 Stops (1 Stint)</option>
+                    <option value={1} className="bg-[#12151e]">1 Stop (2 Stints)</option>
+                    <option value={2} className="bg-[#12151e]">2 Stops (3 Stints)</option>
+                    <option value={3} className="bg-[#12151e]">3 Stops (4 Stints)</option>
                   </select>
                 </label>
 
                 <div className="space-y-2">
                   {strat.stints.map((st, stIdx) => (
                     <div key={stIdx} className="flex items-center gap-2 text-xs">
-                      <span className="text-[#8b909c] w-14">Stint {stIdx + 1}</span>
+                      <span className="text-slate-400 font-mono text-[11px] w-14">Stint {stIdx + 1}</span>
                       <select
                         aria-label={`${strat.name} Stint ${stIdx + 1} Compound`}
                         value={st.compound}
                         onChange={(e) => updateStint(sIdx, stIdx, { compound: e.target.value as Compound })}
-                        className="rounded border border-[#242938] bg-[#141720] px-2 py-1 text-xs text-white flex-1"
+                        className="pitwall-input px-2 py-1 text-xs font-mono flex-1"
                       >
-                        <option value="SOFT">SOFT</option>
-                        <option value="MEDIUM">MEDIUM</option>
-                        <option value="HARD">HARD</option>
+                        <option value="SOFT" className="bg-[#12151e]">SOFT</option>
+                        <option value="MEDIUM" className="bg-[#12151e]">MEDIUM</option>
+                        <option value="HARD" className="bg-[#12151e]">HARD</option>
                       </select>
                       <input
                         aria-label={`${strat.name} Stint ${stIdx + 1} Laps`}
@@ -479,9 +495,9 @@ export function StrategySimulator() {
                         min={1}
                         value={st.laps}
                         onChange={(e) => updateStint(sIdx, stIdx, { laps: Math.max(1, Number(e.target.value)) })}
-                        className="w-16 rounded border border-[#242938] bg-[#141720] px-2 py-1 text-xs text-white text-right"
+                        className="pitwall-input w-16 px-2 py-1 text-xs font-mono text-right"
                       />
-                      <span className="text-[#8b909c]">laps</span>
+                      <span className="text-slate-400 text-[11px]">laps</span>
                     </div>
                   ))}
                 </div>
@@ -490,38 +506,39 @@ export function StrategySimulator() {
           })}
         </div>
 
-        <button
-          type="button"
-          onClick={runSimulation}
-          disabled={loading || strategies.some((s) => s.stints.reduce((a, b) => a + b.laps, 0) !== raceLaps)}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#e10600] px-4 py-2 text-xs font-semibold text-white hover:bg-[#c50500] disabled:opacity-50"
-        >
-          <Play className="h-3.5 w-3.5" />
-          <span>{loading ? 'Running Simulation...' : 'Run SIMULATION'}</span>
-        </button>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={runSimulation}
+            disabled={loading || strategies.some((s) => s.stints.reduce((a, b) => a + b.laps, 0) !== raceLaps)}
+            className="pitwall-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs"
+          >
+            <Play className="h-3.5 w-3.5" />
+            <span>{loading ? 'Running Simulation...' : 'Run SIMULATION'}</span>
+          </button>
+          <p className="text-[11px] text-slate-400 flex-1 min-w-[260px]">
+            Deterministic simulation assumptions: pre-filled slopes are fuel-adjusted from fitted {sourceMode === 'simulated' ? 'simulated' : 'FastF1'} Tyre Lab data (editable above); fuel burn gain is fixed at −0.035 s/lap; pit-lane loss is constant; safety cars, traffic, and warm-up are excluded.
+          </p>
+        </div>
 
-        <p className="mt-2.5 text-[11px] text-[#8b909c]">
-          Deterministic simulation assumptions: pre-filled slopes are fuel-adjusted from fitted {sourceMode === 'simulated' ? 'simulated' : 'FastF1'} Tyre Lab data (editable above); fuel burn gain is fixed at −0.035 s/lap; pit-lane loss is constant; safety cars, traffic, and warm-up are excluded.
-        </p>
-
-        {error && <div className="mt-3"><ErrorState message={error} /></div>}
-      </section>
+        {error && <div className="mt-2"><ErrorState message={error} /></div>}
+      </SectionHeader>
 
       {result && (
         <>
           {/* Explanation Banner */}
-          <div className="rounded-xl border border-sky-500/35 bg-sky-500/10 p-4 flex items-start justify-between gap-3 flex-wrap">
-            <div className="flex items-start gap-2.5 text-xs text-sky-100">
-              <Info className="h-4 w-4 text-sky-400 shrink-0 mt-0.5" />
+          <div className="rounded-xl border border-cyan-500/35 bg-cyan-500/10 p-4 flex items-start justify-between gap-3 flex-wrap">
+            <div className="flex items-start gap-2.5 text-xs text-cyan-100">
+              <Info className="h-4 w-4 text-cyan-400 shrink-0 mt-0.5" />
               <div>
                 <div className="font-semibold text-white mb-0.5">Why These Simulated Strategies Differ (SIMULATION)</div>
-                <p>{result.explanation}</p>
+                <p className="leading-relaxed">{result.explanation}</p>
               </div>
             </div>
             <button
               type="button"
               onClick={saveStrategyReport}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#242938] bg-[#161923] px-3 py-1.5 text-xs font-medium text-gray-200 hover:text-white shrink-0"
+              className="pitwall-btn-ghost inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium shrink-0"
             >
               <Save className="h-3.5 w-3.5" />
               <span>Save SIMULATION</span>
@@ -535,30 +552,30 @@ export function StrategySimulator() {
               return (
                 <div
                   key={r.name}
-                  className={`rounded-xl border bg-[#11131a] p-4 ${
-                    best ? 'border-[#e10600]' : 'border-[#1f2330]'
+                  className={`telemetry-panel rounded-xl p-4 transition-colors ${
+                    best ? '!border-emerald-500/50' : ''
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs text-[#8b909c] truncate">
+                    <span className="text-xs font-medium text-slate-300 truncate">
                       {r.name} ({r.pit_stops} stops)
                     </span>
-                    <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[9.5px] font-bold text-amber-200">
+                    <span className="rounded bg-amber-500/15 border border-amber-400/30 px-1.5 py-0.5 text-[9.5px] font-mono font-bold text-amber-200">
                       SIMULATION
                     </span>
                   </div>
-                  <div className="mt-1 text-2xl font-bold text-white tabular-nums">
+                  <div className="mt-1.5 text-2xl font-mono font-bold text-white tabular-nums">
                     {formatRaceTime(r.total_time)}
                   </div>
-                  <div className="mt-1.5 text-xs text-[#8b909c] flex items-center justify-between">
+                  <div className="mt-1.5 text-xs text-slate-400 flex items-center justify-between">
                     {best ? (
                       <span className="inline-flex items-center gap-1 text-emerald-400 font-medium">
                         <Trophy className="h-3.5 w-3.5" /> Fastest (0.00s)
                       </span>
                     ) : (
-                      <span className="text-red-300 font-medium">+{result.gaps[r.name].toFixed(2)}s gap</span>
+                      <span className="font-mono text-rose-300 font-medium">+{result.gaps[r.name].toFixed(2)}s gap</span>
                     )}
-                    <span>Pit: {r.pit_loss_total.toFixed(1)}s</span>
+                    <span className="font-mono">Pit: {r.pit_loss_total.toFixed(1)}s</span>
                   </div>
                 </div>
               );
@@ -574,19 +591,19 @@ export function StrategySimulator() {
             >
               <ResponsiveContainer width="100%" height={290}>
                 <LineChart data={paceChartData} margin={{ top: 8, right: 18, left: 6, bottom: 14 }}>
-                  <CartesianGrid stroke="#1e222f" strokeDasharray="3 3" />
-                  <XAxis dataKey="lap" stroke="#4b5162" tick={{ fill: '#8b909c', fontSize: 11.5 }} />
+                  <CartesianGrid {...CHART_GRID_PROPS} />
+                  <XAxis dataKey="lap" stroke={CHART_COLORS.axis} tick={CHART_AXIS_TICK} />
                   <YAxis
                     domain={['auto', 'auto']}
-                    stroke="#4b5162"
-                    tick={{ fill: '#8b909c', fontSize: 11.5 }}
+                    stroke={CHART_COLORS.axis}
+                    tick={CHART_AXIS_TICK}
                     tickFormatter={(v: number) => `${v.toFixed(1)}s`}
                   />
                   <Tooltip
                     isAnimationActive={false}
                     cursor={{ stroke: 'rgba(255,255,255,0.16)', strokeWidth: 1, strokeDasharray: '3 3' }}
                     wrapperStyle={{ outline: 'none', zIndex: 30, pointerEvents: 'none' }}
-                    contentStyle={{ background: '#0f1116', border: '1px solid #2b303c', borderRadius: 8, lineHeight: 1.45 }}
+                    contentStyle={CHART_TOOLTIP_STYLE}
                   />
                   <Legend />
                   {result.results.map((r, idx) => (
@@ -611,20 +628,20 @@ export function StrategySimulator() {
             >
               <ResponsiveContainer width="100%" height={290}>
                 <LineChart data={gapChartData} margin={{ top: 8, right: 18, left: 6, bottom: 14 }}>
-                  <CartesianGrid stroke="#1e222f" strokeDasharray="3 3" />
-                  <XAxis dataKey="lap" stroke="#4b5162" tick={{ fill: '#8b909c', fontSize: 11.5 }} />
+                  <CartesianGrid {...CHART_GRID_PROPS} />
+                  <XAxis dataKey="lap" stroke={CHART_COLORS.axis} tick={CHART_AXIS_TICK} />
                   <YAxis
                     domain={['auto', 'auto']}
-                    stroke="#4b5162"
-                    tick={{ fill: '#8b909c', fontSize: 11.5 }}
+                    stroke={CHART_COLORS.axis}
+                    tick={CHART_AXIS_TICK}
                     tickFormatter={(v: number) => `+${v.toFixed(1)}s`}
                   />
-                  <ReferenceLine y={0} stroke="#38bdf8" strokeDasharray="4 4" />
+                  <ReferenceLine y={0} stroke={CHART_COLORS.cyan} strokeDasharray="4 4" />
                   <Tooltip
                     isAnimationActive={false}
                     cursor={{ stroke: 'rgba(255,255,255,0.16)', strokeWidth: 1, strokeDasharray: '3 3' }}
                     wrapperStyle={{ outline: 'none', zIndex: 30, pointerEvents: 'none' }}
-                    contentStyle={{ background: '#0f1116', border: '1px solid #2b303c', borderRadius: 8, lineHeight: 1.45 }}
+                    contentStyle={CHART_TOOLTIP_STYLE}
                   />
                   <Legend />
                   {result.results.map((r, idx) => (
@@ -644,14 +661,14 @@ export function StrategySimulator() {
           </div>
 
           {/* Stint Breakdown Table */}
-          <div className="rounded-xl border border-[#1f2330] bg-[#11131a] p-4 sm:p-5">
+          <div className="telemetry-panel rounded-xl p-4 sm:p-5">
             <div className="flex items-center justify-between mb-3">
-              <h2 className="text-sm font-semibold text-white">SIMULATION — Stint Breakdown</h2>
-              <span className="text-[11px] text-amber-200">{result.label}</span>
+              <h2 className="font-display text-sm font-semibold text-white">SIMULATION — Stint Breakdown</h2>
+              <span className="text-[11px] font-mono text-amber-200">{result.label}</span>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-[#1f2330] text-[#8b909c]">
+                <thead className="border-b border-white/[0.08] text-slate-400">
                   <tr>
                     <th className="py-2 pr-4 font-semibold">Strategy</th>
                     <th className="py-2 pr-4 font-semibold">Stint</th>
@@ -662,19 +679,21 @@ export function StrategySimulator() {
                     <th className="py-2 font-semibold">Stint Duration</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#191c26]">
+                <tbody className="divide-y divide-white/[0.05]">
                   {result.results.flatMap((r) =>
                     r.stints.map((st) => (
-                      <tr key={`${r.name}-${st.stint}`}>
+                      <tr key={`${r.name}-${st.stint}`} className="hover:bg-white/[0.02] transition-colors">
                         <td className="py-2 pr-4 font-medium text-white">{r.name}</td>
-                        <td className="py-2 pr-4">Stint {st.stint}</td>
-                        <td className="py-2 pr-4 font-semibold text-gray-200">{st.compound}</td>
-                        <td className="py-2 pr-4 tabular-nums">
+                        <td className="py-2 pr-4 font-mono text-slate-300">Stint {st.stint}</td>
+                        <td className="py-2 pr-4 font-mono font-semibold" style={{ color: COMPOUND_COLORS[st.compound] || '#e2e8f0' }}>
+                          {st.compound}
+                        </td>
+                        <td className="py-2 pr-4 font-mono tabular-nums text-slate-300">
                           L{st.start_lap}–L{st.end_lap}
                         </td>
-                        <td className="py-2 pr-4 tabular-nums">{st.laps} laps</td>
-                        <td className="py-2 pr-4 tabular-nums">{st.avg_lap.toFixed(3)}s</td>
-                        <td className="py-2 tabular-nums">{formatRaceTime(st.duration)}</td>
+                        <td className="py-2 pr-4 font-mono tabular-nums text-slate-300">{st.laps} laps</td>
+                        <td className="py-2 pr-4 font-mono tabular-nums text-white">{st.avg_lap.toFixed(3)}s</td>
+                        <td className="py-2 font-mono tabular-nums text-white">{formatRaceTime(st.duration)}</td>
                       </tr>
                     ))
                   )}

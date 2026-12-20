@@ -135,10 +135,10 @@ export function MainLayout() {
   const driverCodes = driversList.length > 0 ? driversList.map((d) => d.code) : FALLBACK_DRIVERS;
 
   return (
-    <div className="min-h-screen bg-[#07080c] text-gray-100 flex overflow-x-hidden">
+    <div className="min-h-screen bg-[#090b0f] text-slate-100 flex overflow-x-hidden">
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} sourceMode={sourceMode} statusState={statusState} />
 
-      <div className="flex-1 lg:pl-[230px] lg:pr-[290px] xl:pr-[308px] min-w-0 w-full flex flex-col overflow-x-hidden">
+      <div className="flex-1 lg:pl-[236px] lg:pr-[292px] xl:pr-[312px] min-w-0 w-full flex flex-col overflow-x-hidden">
         <TopBar
           sourceMode={sourceMode}
           onChangeSourceMode={handleSourceChange}

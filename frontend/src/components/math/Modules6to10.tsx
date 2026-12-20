@@ -110,12 +110,12 @@ export function EigenvaluesSection() {
           {
             label: `v1 (λ=${fmtNum(res.eigenvalues[0], 2)})`,
             vec: [Number(res.eigenvectors[0][0]), Number(res.eigenvectors[1][0])],
-            color: '#e10600',
+            color: '#ff1e2d',
           },
           {
             label: `v2 (λ=${fmtNum(res.eigenvalues[1], 2)})`,
             vec: [Number(res.eigenvectors[0][1]), Number(res.eigenvectors[1][1])],
-            color: '#38bdf8',
+            color: '#22d3ee',
           },
         ]
       : [];
@@ -148,7 +148,7 @@ export function EigenvaluesSection() {
                 setSize(s);
                 setA(resizeMatrix(A, s, s));
               }}
-              className="rounded border border-[#242938] bg-[#11131a] px-2 py-1 text-xs text-white"
+              className="rounded border border-[rgba(255,255,255,0.09)] bg-[#12151e] px-2 py-1 text-xs text-white"
             >
               <option value={2}>2 × 2</option>
               <option value={3}>3 × 3</option>
@@ -195,8 +195,8 @@ export function EigenvaluesSection() {
                     <CartesianGrid stroke="#1d2230" strokeDasharray="3 3" />
                     <XAxis dataKey="eig" stroke="#8b909c" tick={{ fontSize: 10 }} />
                     <YAxis stroke="#8b909c" tick={{ fontSize: 10 }} />
-                    <Tooltip contentStyle={{ backgroundColor: '#11131a', borderColor: '#2a3142', fontSize: 11 }} />
-                    <Bar dataKey="value" name="λ" fill="#e10600" />
+                    <Tooltip contentStyle={{ backgroundColor: '#12151e', borderColor: '#2a3142', fontSize: 11 }} />
+                    <Bar dataKey="value" name="λ" fill="#ff1e2d" />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -304,7 +304,7 @@ export function TheoryEq1Section() {
                   setDegree(d);
                   setCoeffs(resizeCoeffs(coeffs, d));
                 }}
-                className="rounded border border-[#242938] bg-[#11131a] px-2 py-1 text-xs text-white"
+                className="rounded border border-[rgba(255,255,255,0.09)] bg-[#12151e] px-2 py-1 text-xs text-white"
               >
                 {[2, 3, 4, 5].map((d) => (
                   <option key={d} value={d}>Degree {d}</option>
@@ -318,7 +318,7 @@ export function TheoryEq1Section() {
                 step="any"
                 value={xEval}
                 onChange={(e) => setXEval(e.target.value === '' ? 0 : Number(e.target.value))}
-                className="w-20 rounded border border-[#242938] bg-[#11131a] px-2 py-1 font-mono text-xs text-white"
+                className="w-20 rounded border border-[rgba(255,255,255,0.09)] bg-[#12151e] px-2 py-1 font-mono text-xs text-white"
               />
             </label>
           </div>
@@ -332,7 +332,7 @@ export function TheoryEq1Section() {
               <select
                 value={transformType}
                 onChange={(e) => setTransformType(e.target.value as typeof transformType)}
-                className="rounded border border-[#242938] bg-[#11131a] px-2 py-1 text-xs text-white"
+                className="rounded border border-[rgba(255,255,255,0.09)] bg-[#12151e] px-2 py-1 text-xs text-white"
               >
                 <option value="none">None (Solve + Vieta only)</option>
                 <option value="translate">Translate Roots (r → r + h)</option>
@@ -349,7 +349,7 @@ export function TheoryEq1Section() {
                   step="any"
                   value={shift}
                   onChange={(e) => setShift(Number(e.target.value) || 0)}
-                  className="w-20 rounded border border-[#242938] bg-[#11131a] px-2 py-1 font-mono text-xs text-white"
+                  className="w-20 rounded border border-[rgba(255,255,255,0.09)] bg-[#12151e] px-2 py-1 font-mono text-xs text-white"
                 />
               </label>
             )}
@@ -361,7 +361,7 @@ export function TheoryEq1Section() {
                   step="any"
                   value={scale}
                   onChange={(e) => setScale(Number(e.target.value) || 1)}
-                  className="w-20 rounded border border-[#242938] bg-[#11131a] px-2 py-1 font-mono text-xs text-white"
+                  className="w-20 rounded border border-[rgba(255,255,255,0.09)] bg-[#12151e] px-2 py-1 font-mono text-xs text-white"
                 />
               </label>
             )}
@@ -530,7 +530,7 @@ export function TheoryEq2Section() {
                   setDegree(d);
                   setCoeffs(resizeCoeffs(coeffs, d));
                 }}
-                className="rounded border border-[#242938] bg-[#11131a] px-2 py-1 text-xs text-white"
+                className="rounded border border-[rgba(255,255,255,0.09)] bg-[#12151e] px-2 py-1 text-xs text-white"
               >
                 {[2, 3, 4, 5].map((d) => (
                   <option key={d} value={d}>Degree {d}</option>
@@ -542,7 +542,7 @@ export function TheoryEq2Section() {
               <select
                 value={method}
                 onChange={(e) => setMethod(e.target.value as typeof method)}
-                className="rounded border border-[#242938] bg-[#11131a] px-2 py-1 text-xs text-white"
+                className="rounded border border-[rgba(255,255,255,0.09)] bg-[#12151e] px-2 py-1 text-xs text-white"
               >
                 <option value="sturm">Sturm Theorem + Bounds</option>
                 <option value="bounds">Root Bounds + Descartes</option>
@@ -560,7 +560,7 @@ export function TheoryEq2Section() {
                 type="checkbox"
                 checked={useInterval}
                 onChange={(e) => setUseInterval(e.target.checked)}
-                className="accent-[#e10600]"
+                className="accent-[#ff1e2d]"
               />
               <span>Count distinct real roots in custom Sturm interval [a, b]</span>
             </label>
@@ -573,7 +573,7 @@ export function TheoryEq2Section() {
                     step="any"
                     value={intervalA}
                     onChange={(e) => setIntervalA(Number(e.target.value) || 0)}
-                    className="w-20 rounded border border-[#242938] bg-[#11131a] px-2 py-1 font-mono text-xs text-white"
+                    className="w-20 rounded border border-[rgba(255,255,255,0.09)] bg-[#12151e] px-2 py-1 font-mono text-xs text-white"
                   />
                 </label>
                 <label className="text-xs text-[#8b909c] flex items-center gap-2">
@@ -583,7 +583,7 @@ export function TheoryEq2Section() {
                     step="any"
                     value={intervalB}
                     onChange={(e) => setIntervalB(Number(e.target.value) || 0)}
-                    className="w-20 rounded border border-[#242938] bg-[#11131a] px-2 py-1 font-mono text-xs text-white"
+                    className="w-20 rounded border border-[rgba(255,255,255,0.09)] bg-[#12151e] px-2 py-1 font-mono text-xs text-white"
                   />
                 </label>
               </div>
@@ -726,7 +726,7 @@ export function ReciprocalSection() {
                   setDegree(d);
                   setCoeffs(resizeCoeffs(coeffs, d));
                 }}
-                className="rounded border border-[#242938] bg-[#11131a] px-2 py-1 text-xs text-white"
+                className="rounded border border-[rgba(255,255,255,0.09)] bg-[#12151e] px-2 py-1 text-xs text-white"
               >
                 {[2, 3, 4, 5, 6].map((d) => (
                   <option key={d} value={d}>Degree {d}</option>
@@ -736,14 +736,14 @@ export function ReciprocalSection() {
             <button
               type="button"
               onClick={() => mirrorPalindromic(false)}
-              className="rounded border border-[#242938] bg-[#11131a] px-2 py-1 text-[11px] text-sky-300 hover:border-sky-400"
+              className="rounded border border-[rgba(255,255,255,0.09)] bg-[#12151e] px-2 py-1 text-[11px] text-sky-300 hover:border-sky-400"
             >
               Mirror Type I (Palindromic)
             </button>
             <button
               type="button"
               onClick={() => mirrorPalindromic(true)}
-              className="rounded border border-[#242938] bg-[#11131a] px-2 py-1 text-[11px] text-amber-300 hover:border-amber-400"
+              className="rounded border border-[rgba(255,255,255,0.09)] bg-[#12151e] px-2 py-1 text-[11px] text-amber-300 hover:border-amber-400"
             >
               Mirror Type II (Anti)
             </button>
@@ -758,7 +758,7 @@ export function ReciprocalSection() {
                 type="checkbox"
                 checked={includeSpeed}
                 onChange={(e) => setIncludeSpeed(e.target.checked)}
-                className="accent-[#e10600]"
+                className="accent-[#ff1e2d]"
               />
               <span>Also run optional F1 Harmonic Mean Speed comparison (v = d / t)</span>
             </label>
@@ -771,7 +771,7 @@ export function ReciprocalSection() {
                     step="any"
                     value={distanceKm}
                     onChange={(e) => setDistanceKm(Number(e.target.value) || 5.891)}
-                    className="w-24 rounded border border-[#242938] bg-[#11131a] px-2 py-1 font-mono text-xs text-white"
+                    className="w-24 rounded border border-[rgba(255,255,255,0.09)] bg-[#12151e] px-2 py-1 font-mono text-xs text-white"
                   />
                 </label>
                 <label className="text-xs text-[#8b909c] flex items-center gap-2">
@@ -780,7 +780,7 @@ export function ReciprocalSection() {
                     type="text"
                     value={lapTimesText}
                     onChange={(e) => setLapTimesText(e.target.value)}
-                    className="w-44 rounded border border-[#242938] bg-[#11131a] px-2 py-1 font-mono text-xs text-white"
+                    className="w-44 rounded border border-[rgba(255,255,255,0.09)] bg-[#12151e] px-2 py-1 font-mono text-xs text-white"
                   />
                 </label>
               </div>
@@ -941,7 +941,7 @@ export function SvdSection() {
               <select
                 value={shape}
                 onChange={(e) => handleShape(e.target.value as typeof shape)}
-                className="rounded border border-[#242938] bg-[#11131a] px-2 py-1 text-xs text-white"
+                className="rounded border border-[rgba(255,255,255,0.09)] bg-[#12151e] px-2 py-1 text-xs text-white"
               >
                 <option value="3x2">3 × 2</option>
                 <option value="2x3">2 × 3</option>
@@ -957,7 +957,7 @@ export function SvdSection() {
                 max={maxRank}
                 value={Math.min(k, maxRank)}
                 onChange={(e) => setK(Number(e.target.value))}
-                className="accent-[#e10600]"
+                className="accent-[#ff1e2d]"
               />
             </label>
           </div>
@@ -1000,12 +1000,12 @@ export function SvdSection() {
                 >
                   <CartesianGrid stroke="#1d2230" strokeDasharray="3 3" />
                   <XAxis dataKey="mode" stroke="#8b909c" tick={{ fontSize: 10 }} />
-                  <YAxis yAxisId="left" stroke="#e10600" tick={{ fontSize: 10 }} />
-                  <YAxis yAxisId="right" orientation="right" domain={[0, 100]} stroke="#38bdf8" tick={{ fontSize: 10 }} />
-                  <Tooltip contentStyle={{ backgroundColor: '#11131a', borderColor: '#2a3142', fontSize: 11 }} />
+                  <YAxis yAxisId="left" stroke="#ff1e2d" tick={{ fontSize: 10 }} />
+                  <YAxis yAxisId="right" orientation="right" domain={[0, 100]} stroke="#22d3ee" tick={{ fontSize: 10 }} />
+                  <Tooltip contentStyle={{ backgroundColor: '#12151e', borderColor: '#2a3142', fontSize: 11 }} />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
-                  <Bar yAxisId="left" dataKey="sigma" name="Singular Value σ" fill="#e10600" />
-                  <Line yAxisId="right" type="monotone" dataKey="cum_pct" name="Cumulative Energy (%)" stroke="#38bdf8" strokeWidth={2} />
+                  <Bar yAxisId="left" dataKey="sigma" name="Singular Value σ" fill="#ff1e2d" />
+                  <Line yAxisId="right" type="monotone" dataKey="cum_pct" name="Cumulative Energy (%)" stroke="#22d3ee" strokeWidth={2} />
                 </ComposedChart>
               </ResponsiveContainer>
             </div>

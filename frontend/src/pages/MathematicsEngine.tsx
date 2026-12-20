@@ -1,5 +1,6 @@
 import { Sigma } from 'lucide-react';
 import { useState } from 'react';
+import { SectionHeader } from '../components/ui';
 import {
   LinearSystemsSection,
   LinearTransformationsSection,
@@ -46,29 +47,20 @@ export function MathematicsEngine() {
 
   return (
     <div className="space-y-4">
-      <div className="telemetry-panel relative overflow-hidden rounded-xl p-4 sm:p-5 space-y-3">
-        <div className="absolute inset-y-0 left-0 w-[3px] bg-[#e10600]" aria-hidden="true" />
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div>
-            <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#e10600] font-semibold">
-              NUMERICAL WORKBENCH · 10 APPLIED ALGEBRA MODULES
-            </div>
-            <h1 className="mt-0.5 text-base sm:text-lg font-bold tracking-tight text-white flex items-center gap-2">
-              <Sigma className="h-4 w-4 text-[#e10600]" />
-              <span>Mathematics Engine — 10 Syllabus Modules</span>
-            </h1>
-            <p className="text-xs text-[#8b909c]">
-              Interactive linear algebra, numerical methods, and standalone polynomial experiments with step-by-step proofs
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
+      <SectionHeader
+        eyebrow="NUMERICAL WORKBENCH · 10 APPLIED ALGEBRA MODULES"
+        title="Mathematics Engine — 10 Syllabus Modules"
+        badge={<Sigma className="h-4 w-4 text-[#ff1e2d]" />}
+        subtitle="Interactive linear algebra, numerical methods, and standalone polynomial experiments with step-by-step proofs"
+        actions={
+          <>
             <button
               type="button"
               onClick={() => setSelectedId('all')}
-              className={`rounded-md px-2.5 py-1.5 text-[11px] font-medium border ${
+              className={`rounded-lg px-2.5 py-1.5 text-[11px] font-medium border transition-all ${
                 selectedId === 'all'
-                  ? 'border-[#e10600] bg-[#e10600]/20 text-white'
-                  : 'border-[#232838] bg-[#0d0f15] text-[#8b909c] hover:text-white'
+                  ? 'border-[#ff1e2d]/70 bg-[#ff1e2d]/16 text-white'
+                  : 'border-white/[0.08] bg-[#171b26] text-slate-400 hover:border-white/[0.16] hover:text-white'
               }`}
             >
               Show All 10 Sections
@@ -76,14 +68,14 @@ export function MathematicsEngine() {
             <button
               type="button"
               onClick={() => setSelectedId(selectedId === 'all' ? 'module-1' : 'all')}
-              className="rounded-md px-2.5 py-1.5 text-[11px] font-medium border border-[#232838] bg-[#0d0f15] text-[#8b909c] hover:text-white"
+              className="pitwall-btn-ghost px-2.5 py-1.5 text-[11px] font-medium"
             >
               {selectedId === 'all' ? 'Single-Module Focus' : 'Back to Full List'}
             </button>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5" role="navigation" aria-label="Mathematics syllabus index">
+          </>
+        }
+      >
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 pt-1 border-t border-white/[0.06]" role="navigation" aria-label="Mathematics syllabus index">
           {SYLLABUS_INDEX.map((item) => {
             const active = selectedId === item.id;
             return (
@@ -91,19 +83,19 @@ export function MathematicsEngine() {
                 key={item.id}
                 type="button"
                 onClick={() => handleJump(item.id)}
-                className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-left text-[11px] transition-colors ${
+                className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-left text-[11px] transition-all ${
                   active
-                    ? 'border-[#e10600] bg-[#e10600]/20 text-white font-semibold'
-                    : 'border-[#232838] bg-[#0d0f15] text-gray-300 hover:border-[#e10600]/50 hover:text-white'
+                    ? 'border-[#ff1e2d]/70 bg-[#ff1e2d]/16 text-white font-semibold'
+                    : 'border-white/[0.08] bg-[#171b26] text-slate-300 hover:border-[#ff1e2d]/45 hover:text-white'
                 }`}
               >
-                <span className="font-mono text-[#e10600]">{item.num}</span>
+                <span className="font-mono text-[#ff1e2d]">{item.num}</span>
                 <span className="truncate">{item.name}</span>
               </button>
             );
           })}
         </div>
-      </div>
+      </SectionHeader>
 
       {show('module-1') && <VectorsSection />}
       {show('module-2') && <VectorSpacesSection />}

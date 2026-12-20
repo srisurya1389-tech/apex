@@ -95,8 +95,8 @@ export function VectorsSection() {
   const plotVecs: PlotVectorItem[] =
     res && a.length === 2 && b.length === 2
       ? [
-          { label: 'a', vec: [a[0], a[1]], color: '#e10600' },
-          { label: 'b', vec: [b[0], b[1]], color: '#38bdf8' },
+          { label: 'a', vec: [a[0], a[1]], color: '#ff1e2d' },
+          { label: 'b', vec: [b[0], b[1]], color: '#22d3ee' },
           { label: 'a + b', vec: [res.sum[0], res.sum[1]], color: '#10b981' },
           ...(res.projection_a_on_b
             ? [{ label: 'proj_b(a)', vec: [res.projection_a_on_b[0], res.projection_a_on_b[1]] as [number, number], color: '#f59e0b', dashed: true }]
@@ -134,7 +134,7 @@ export function VectorsSection() {
                   setA(resizeVector(a, d));
                   setB(resizeVector(b, d));
                 }}
-                className="rounded border border-[#242938] bg-[#11131a] px-2 py-1 text-xs text-white"
+                className="rounded border border-[rgba(255,255,255,0.09)] bg-[#12151e] px-2 py-1 text-xs text-white"
               >
                 <option value={2}>2D (R²)</option>
                 <option value={3}>3D (R³)</option>
@@ -148,7 +148,7 @@ export function VectorsSection() {
                 step="any"
                 value={scalar}
                 onChange={(e) => setScalar(e.target.value === '' ? 1 : Number(e.target.value))}
-                className="w-20 rounded border border-[#242938] bg-[#11131a] px-2 py-1 font-mono text-xs text-white"
+                className="w-20 rounded border border-[rgba(255,255,255,0.09)] bg-[#12151e] px-2 py-1 font-mono text-xs text-white"
               />
             </label>
           </div>
@@ -202,10 +202,10 @@ export function VectorsSection() {
                   <CartesianGrid stroke="#1d2230" strokeDasharray="3 3" />
                   <XAxis dataKey="comp" stroke="#8b909c" tick={{ fontSize: 10 }} />
                   <YAxis stroke="#8b909c" tick={{ fontSize: 10 }} />
-                  <Tooltip contentStyle={{ backgroundColor: '#11131a', borderColor: '#2a3142', fontSize: 11 }} />
+                  <Tooltip contentStyle={{ backgroundColor: '#12151e', borderColor: '#2a3142', fontSize: 11 }} />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
-                  <Bar dataKey="a" fill="#e10600" />
-                  <Bar dataKey="b" fill="#38bdf8" />
+                  <Bar dataKey="a" fill="#ff1e2d" />
+                  <Bar dataKey="b" fill="#22d3ee" />
                   <Bar dataKey="sum" fill="#10b981" />
                 </BarChart>
               </ResponsiveContainer>
@@ -286,7 +286,7 @@ export function VectorSpacesSection() {
           ...vectors.map((v, i) => ({
             label: res.basis_indices.includes(i) ? `v${i + 1} (basis)` : `v${i + 1}`,
             vec: [v[0], v[1]] as [number, number],
-            color: res.basis_indices.includes(i) ? '#e10600' : '#8b909c',
+            color: res.basis_indices.includes(i) ? '#ff1e2d' : '#8b909c',
             dashed: !res.basis_indices.includes(i),
           })),
           ...(res.target
@@ -324,7 +324,7 @@ export function VectorSpacesSection() {
                   setCount(m);
                   setVectors(resizeMatrix(vectors, m, dim));
                 }}
-                className="rounded border border-[#242938] bg-[#11131a] px-2 py-1 text-xs text-white"
+                className="rounded border border-[rgba(255,255,255,0.09)] bg-[#12151e] px-2 py-1 text-xs text-white"
               >
                 <option value={2}>2 vectors</option>
                 <option value={3}>3 vectors</option>
@@ -341,7 +341,7 @@ export function VectorSpacesSection() {
                   setVectors(resizeMatrix(vectors, count, d));
                   setTarget(resizeVector(target, d));
                 }}
-                className="rounded border border-[#242938] bg-[#11131a] px-2 py-1 text-xs text-white"
+                className="rounded border border-[rgba(255,255,255,0.09)] bg-[#12151e] px-2 py-1 text-xs text-white"
               >
                 <option value={2}>R²</option>
                 <option value={3}>R³</option>
@@ -372,7 +372,7 @@ export function VectorSpacesSection() {
                 type="checkbox"
                 checked={checkTarget}
                 onChange={(e) => setCheckTarget(e.target.checked)}
-                className="accent-[#e10600]"
+                className="accent-[#ff1e2d]"
               />
               <span>Test whether a target vector w lies in span(v₁, ..., vₘ)</span>
             </label>
@@ -417,8 +417,8 @@ export function VectorSpacesSection() {
                   <CartesianGrid stroke="#1d2230" strokeDasharray="3 3" />
                   <XAxis dataKey="mode" stroke="#8b909c" tick={{ fontSize: 10 }} />
                   <YAxis stroke="#8b909c" tick={{ fontSize: 10 }} />
-                  <Tooltip contentStyle={{ backgroundColor: '#11131a', borderColor: '#2a3142', fontSize: 11 }} />
-                  <Bar dataKey="value" name="Singular Value" fill="#e10600" />
+                  <Tooltip contentStyle={{ backgroundColor: '#12151e', borderColor: '#2a3142', fontSize: 11 }} />
+                  <Bar dataKey="value" name="Singular Value" fill="#ff1e2d" />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -526,7 +526,7 @@ export function MatricesSection() {
               <select
                 value={size}
                 onChange={(e) => handleSizeChange(e.target.value as '2x2' | '3x3' | '3x2')}
-                className="rounded border border-[#242938] bg-[#11131a] px-2 py-1 text-xs text-white"
+                className="rounded border border-[rgba(255,255,255,0.09)] bg-[#12151e] px-2 py-1 text-xs text-white"
               >
                 <option value="2x2">2 × 2</option>
                 <option value="3x3">3 × 3</option>
@@ -538,7 +538,7 @@ export function MatricesSection() {
                 type="checkbox"
                 checked={useB}
                 onChange={(e) => setUseB(e.target.checked)}
-                className="accent-[#e10600]"
+                className="accent-[#ff1e2d]"
               />
               <span>Include Matrix B (compute A·B / A+B)</span>
             </label>
@@ -659,9 +659,9 @@ export function LinearTransformationsSection() {
     res?.basis_images
       ? [
           { label: 'e1 (1,0)', vec: [1, 0], color: '#8b909c', dashed: true },
-          { label: 'T(e1)', vec: [res.basis_images.e1_transformed[0], res.basis_images.e1_transformed[1]], color: '#e10600' },
+          { label: 'T(e1)', vec: [res.basis_images.e1_transformed[0], res.basis_images.e1_transformed[1]], color: '#ff1e2d' },
           { label: 'e2 (0,1)', vec: [0, 1], color: '#64748b', dashed: true },
-          { label: 'T(e2)', vec: [res.basis_images.e2_transformed[0], res.basis_images.e2_transformed[1]], color: '#38bdf8' },
+          { label: 'T(e2)', vec: [res.basis_images.e2_transformed[0], res.basis_images.e2_transformed[1]], color: '#22d3ee' },
           ...(res.input_vector && res.applied && res.applied.length === 2
             ? [
                 { label: 'v', vec: [res.input_vector[0], res.input_vector[1]] as [number, number], color: '#f59e0b', dashed: true },
@@ -696,7 +696,7 @@ export function LinearTransformationsSection() {
               <select
                 value={dimMode}
                 onChange={(e) => handleDimChange(e.target.value as '2x2' | '2x3' | '3x3')}
-                className="rounded border border-[#242938] bg-[#11131a] px-2 py-1 text-xs text-white"
+                className="rounded border border-[rgba(255,255,255,0.09)] bg-[#12151e] px-2 py-1 text-xs text-white"
               >
                 <option value="2x2">R² → R² (2×2)</option>
                 <option value="2x3">R³ → R² (2×3)</option>
@@ -708,7 +708,7 @@ export function LinearTransformationsSection() {
               <select
                 value={operation}
                 onChange={(e) => setOperation(e.target.value as typeof operation)}
-                className="rounded border border-[#242938] bg-[#11131a] px-2 py-1 text-xs text-white"
+                className="rounded border border-[rgba(255,255,255,0.09)] bg-[#12151e] px-2 py-1 text-xs text-white"
               >
                 <option value="kernel_image">Kernel &amp; Image</option>
                 <option value="apply">Apply T(v) = A·v</option>
@@ -774,10 +774,10 @@ export function LinearTransformationsSection() {
                   <CartesianGrid stroke="#1d2230" strokeDasharray="3 3" />
                   <XAxis type="number" domain={[0, res.domain_dim]} stroke="#8b909c" tick={{ fontSize: 10 }} />
                   <YAxis type="category" dataKey="space" stroke="#8b909c" tick={{ fontSize: 10 }} width={90} />
-                  <Tooltip contentStyle={{ backgroundColor: '#11131a', borderColor: '#2a3142', fontSize: 11 }} />
+                  <Tooltip contentStyle={{ backgroundColor: '#12151e', borderColor: '#2a3142', fontSize: 11 }} />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
-                  <Bar dataKey="Image" stackId="a" fill="#e10600" />
-                  <Bar dataKey="Kernel" stackId="a" fill="#38bdf8" />
+                  <Bar dataKey="Image" stackId="a" fill="#ff1e2d" />
+                  <Bar dataKey="Kernel" stackId="a" fill="#22d3ee" />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -897,7 +897,7 @@ export function LinearSystemsSection() {
               <select
                 value={method}
                 onChange={(e) => setMethod(e.target.value as typeof method)}
-                className="rounded border border-[#242938] bg-[#11131a] px-2 py-1 text-xs text-white"
+                className="rounded border border-[rgba(255,255,255,0.09)] bg-[#12151e] px-2 py-1 text-xs text-white"
               >
                 <option value="gaussian">Gaussian Elimination</option>
                 <option value="gauss-jordan">Gauss-Jordan (RREF)</option>
@@ -916,7 +916,7 @@ export function LinearSystemsSection() {
                   setA(resizeMatrix(A, s, s));
                   setB(resizeVector(b, s));
                 }}
-                className="rounded border border-[#242938] bg-[#11131a] px-2 py-1 text-xs text-white"
+                className="rounded border border-[rgba(255,255,255,0.09)] bg-[#12151e] px-2 py-1 text-xs text-white"
               >
                 <option value={2}>2 × 2</option>
                 <option value={3}>3 × 3</option>
@@ -933,7 +933,7 @@ export function LinearSystemsSection() {
                   step="any"
                   value={tol}
                   onChange={(e) => setTol(Number(e.target.value) || 1e-6)}
-                  className="w-24 rounded border border-[#242938] bg-[#11131a] px-2 py-1 font-mono text-xs text-white"
+                  className="w-24 rounded border border-[rgba(255,255,255,0.09)] bg-[#12151e] px-2 py-1 font-mono text-xs text-white"
                 />
               </label>
               <label className="text-xs text-[#8b909c] flex items-center gap-2">
@@ -944,7 +944,7 @@ export function LinearSystemsSection() {
                   max={2000}
                   value={maxIter}
                   onChange={(e) => setMaxIter(Number(e.target.value) || 100)}
-                  className="w-20 rounded border border-[#242938] bg-[#11131a] px-2 py-1 font-mono text-xs text-white"
+                  className="w-20 rounded border border-[rgba(255,255,255,0.09)] bg-[#12151e] px-2 py-1 font-mono text-xs text-white"
                 />
               </label>
             </div>
@@ -991,10 +991,10 @@ export function LinearSystemsSection() {
                   <CartesianGrid stroke="#1d2230" strokeDasharray="3 3" />
                   <XAxis dataKey="iteration" stroke="#8b909c" tick={{ fontSize: 10 }} />
                   <YAxis stroke="#8b909c" tick={{ fontSize: 10 }} />
-                  <Tooltip contentStyle={{ backgroundColor: '#11131a', borderColor: '#2a3142', fontSize: 11 }} />
+                  <Tooltip contentStyle={{ backgroundColor: '#12151e', borderColor: '#2a3142', fontSize: 11 }} />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
-                  <Line type="monotone" dataKey="residual" name="||Ax - b||" stroke="#e10600" strokeWidth={2} dot={{ r: 2 }} />
-                  <Line type="monotone" dataKey="step_diff" name="||x^(k) - x^(k-1)||" stroke="#38bdf8" strokeWidth={2} dot={{ r: 2 }} />
+                  <Line type="monotone" dataKey="residual" name="||Ax - b||" stroke="#ff1e2d" strokeWidth={2} dot={{ r: 2 }} />
+                  <Line type="monotone" dataKey="step_diff" name="||x^(k) - x^(k-1)||" stroke="#22d3ee" strokeWidth={2} dot={{ r: 2 }} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -1008,8 +1008,8 @@ export function LinearSystemsSection() {
                   <CartesianGrid stroke="#1d2230" strokeDasharray="3 3" />
                   <XAxis dataKey="var" stroke="#8b909c" tick={{ fontSize: 10 }} />
                   <YAxis stroke="#8b909c" tick={{ fontSize: 10 }} />
-                  <Tooltip contentStyle={{ backgroundColor: '#11131a', borderColor: '#2a3142', fontSize: 11 }} />
-                  <Bar dataKey="value" name="Value" fill="#e10600" />
+                  <Tooltip contentStyle={{ backgroundColor: '#12151e', borderColor: '#2a3142', fontSize: 11 }} />
+                  <Bar dataKey="value" name="Value" fill="#ff1e2d" />
                 </BarChart>
               </ResponsiveContainer>
             </div>
