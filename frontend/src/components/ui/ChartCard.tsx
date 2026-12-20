@@ -34,13 +34,13 @@ export function ChartCard({
 }: ChartCardProps) {
   return (
     <section className={`telemetry-panel relative overflow-hidden rounded-xl p-4 sm:p-5 ${className || ''}`}>
-      <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] pb-2.5">
+      <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5">
         <div className="flex items-center gap-2.5 min-w-0">
-          <span className="h-4 w-[3px] rounded-full bg-[#ff1e2d] shrink-0" aria-hidden="true" />
+          <span className="h-4 w-[3px] rounded-full bg-[#E10600] shrink-0" aria-hidden="true" />
           {icon}
           <div className="min-w-0">
-            <h2 className="font-display text-sm font-semibold tracking-tight text-slate-50 truncate">{title}</h2>
-            {subtitle && <p className="text-[11.5px] text-slate-400 truncate">{subtitle}</p>}
+            <h2 className="font-display text-sm font-semibold tracking-tight text-[#F2F4F7] truncate">{title}</h2>
+            {subtitle && <p className="text-[11.5px] text-[#9BA5B4] truncate">{subtitle}</p>}
           </div>
         </div>
         {action}

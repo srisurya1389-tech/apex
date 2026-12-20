@@ -3,23 +3,23 @@
 @tailwind utilities;
 
 :root {
-  --bg-canvas: #090b0f;
-  --bg-sidebar: #0c0e14;
-  --bg-surface: #12151e;
-  --bg-elevated: #171b26;
-  --bg-hover: #1e2331;
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.16);
-  --accent-primary: #ff1e2d;
-  --accent-primary-hover: #e01322;
-  --accent-primary-soft: rgba(255, 30, 45, 0.14);
+  --bg-canvas: #080b10;
+  --bg-sidebar: #0b1018;
+  --bg-surface: #101722;
+  --bg-elevated: #151e2a;
+  --bg-hover: #1b2636;
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --accent-primary: #e10600;
+  --accent-primary-hover: #ff3030;
+  --accent-primary-soft: rgba(225, 6, 0, 0.16);
   --accent-cyan: #22d3ee;
   --accent-amber: #f59e0b;
   --accent-emerald: #10b981;
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
-  --compound-soft: #ff2a3a;
+  --text-primary: #f2f4f7;
+  --text-secondary: #9ba5b4;
+  --text-muted: #6e7b8f;
+  --compound-soft: #ff3030;
   --compound-medium: #fbbf24;
   --compound-hard: #e2e8f0;
   --compound-inter: #10b981;
@@ -59,22 +59,22 @@
     background: var(--bg-canvas);
   }
   ::-webkit-scrollbar-thumb {
-    background: #252b3b;
+    background: #1d2736;
     border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #384158;
+    background: #2e3b4f;
   }
 }
 
 @layer components {
   .telemetry-panel,
   .pitwall-card {
-    background: linear-gradient(180deg, rgba(22, 26, 37, 0.94) 0%, rgba(16, 19, 27, 0.98) 100%);
+    background: linear-gradient(180deg, rgba(18, 25, 37, 0.94) 0%, rgba(16, 23, 34, 0.98) 100%);
     border: 1px solid var(--border-subtle);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.04),
-      0 12px 30px -18px rgba(0, 0, 0, 0.9);
+      inset 0 1px 0 rgba(255, 255, 255, 0.05),
+      0 14px 32px -20px rgba(0, 0, 0, 0.92);
   }
 
   .pitwall-subcard {
@@ -92,8 +92,8 @@
 
   .pitwall-input:focus {
     outline: none;
-    border-color: rgba(255, 30, 45, 0.65);
-    box-shadow: 0 0 0 2px rgba(255, 30, 45, 0.16);
+    border-color: rgba(225, 6, 0, 0.7);
+    box-shadow: 0 0 0 2px rgba(225, 6, 0, 0.18);
   }
 
   .pitwall-btn-primary {
@@ -102,7 +102,7 @@
     font-weight: 600;
     border-radius: 0.5rem;
     transition: background-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
-    box-shadow: 0 4px 14px -4px rgba(255, 30, 45, 0.45);
+    box-shadow: 0 4px 14px -4px rgba(225, 6, 0, 0.45);
   }
 
   .pitwall-btn-primary:hover:not(:disabled) {
@@ -131,8 +131,8 @@
 
 .telemetry-grid {
   background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.035) 1px, transparent 1px);
+    linear-gradient(to right, rgba(155, 165, 180, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(155, 165, 180, 0.04) 1px, transparent 1px);
   background-size: 28px 28px;
 }
 
@@ -143,6 +143,25 @@
   100% {
     background-position: -200% 0;
   }
+}
+
+@keyframes streakDrift {
+  0% {
+    transform: translateX(-8%) translateY(0px);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translateX(4%) translateY(-2px);
+    opacity: 0.72;
+  }
+  100% {
+    transform: translateX(-8%) translateY(0px);
+    opacity: 0.45;
+  }
+}
+
+.hero-streak {
+  animation: streakDrift 9s ease-in-out infinite;
 }
 
 .recharts-responsive-container,

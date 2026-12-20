@@ -1,6 +1,8 @@
 import { Component, ErrorInfo, lazy, ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import {
   Camera,
+  ChevronLeft,
+  ChevronRight,
   Film,
   Maximize2,
   Minimize2,
@@ -10,7 +12,6 @@ import {
   Tv,
   UserCheck,
   Video,
-  X,
 } from 'lucide-react';
 import { CircuitMapSvg } from '../CircuitMapSvg';
 import { RaceLibraryList } from './RaceLibraryList';
@@ -57,9 +58,8 @@ export interface ReplayPanelProps {
   session: string;
   driver: string;
   compound: string;
-  isOpenMobile: boolean;
-  onCloseMobile: () => void;
   onSelectLibraryRace: (season: number, event: string, session: string) => void;
+  className?: string;
 }
 
 const SPEED_OPTIONS = [0.5, 1, 1.5, 2];
@@ -71,11 +71,9 @@ export function ReplayPanel({
   session,
   driver,
   compound,
-  isOpenMobile,
-  onCloseMobile,
   onSelectLibraryRace,
+  className,
 }: ReplayPanelProps) {
-  // Primary broadcast experience defaults cleanly to Recorded Footage Mode
   const [replayMode, setReplayMode] = useState<ReplayMode>('footage');
   const [cameraMode, setCameraMode] = useState<ReplayCameraMode>('chase');
   const [isPlaying, setIsPlaying] = useState<boolean>(true);
@@ -92,7 +90,6 @@ export function ReplayPanel({
   const [uiTimeS, setUiTimeS] = useState<number>(0);
   const [activeFrame, setActiveFrame] = useState<ReplayFrame | null>(null);
 
-  // Load preprocessed replay metadata & recordings only when race/driver/source/lap changes (persists across routes)
   useEffect(() => {
     if (!event) return;
     let cancelled = false;
@@ -134,7 +131,7 @@ export function ReplayPanel({
     return () => {
       cancelled = true;
     };
-  }, [sourceMode, season, event, session, driver, selectedLap, timeRef]);
+  }, [sourceMode, season, event, session, driver, selectedLap]);
 
   const handleTimelineTick = useCallback((tS: number, frame: ReplayFrame | null) => {
     setUiTimeS(tS);
@@ -160,6 +157,11 @@ export function ReplayPanel({
     onSelectLibraryRace(item.season, item.event, item.session);
   };
 
+  const totalLaps = sessionData?.total_laps ?? 52;
+  const stepLap = (delta: number) => {
+    setSelectedLap((prev) => Math.max(1, Math.min(totalLaps, prev + delta)));
+  };
+
   const hasMatchingAttached = attachedRecordings.some(
     (r) =>
       r.available &&
@@ -180,71 +182,61 @@ export function ReplayPanel({
   };
 
   const panelInner = (
-    <div className="flex h-full flex-col bg-[#0c0e14] text-slate-100 p-3 gap-2.5">
+    <div className="flex h-full flex-col text-[#F2F4F7] p-4 gap-3">
       {/* Header & Fullscreen Toggle */}
-      <div className="flex items-center justify-between gap-2 border-b border-white/[0.08] pb-2">
+      <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2.5">
         <div className="min-w-0">
-          <div className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#ff1e2d] shadow-[0_0_8px_rgba(255,30,45,0.7)] shrink-0" />
-            <span className="font-display text-[11px] font-bold tracking-wider text-white uppercase truncate">
-              Race Replay Monitor
+          <div className="flex items-center gap-2">
+            <span className="h-2 w-2 rounded-full bg-[#E10600] shrink-0" />
+            <span className="font-display text-xs font-bold tracking-wider text-[#F2F4F7] uppercase truncate">
+              Live Race View
             </span>
           </div>
-          <div className="mt-0.5 text-[10px] font-mono text-slate-400 truncate">
+          <div className="mt-0.5 text-[10.5px] font-mono text-[#9BA5B4] truncate">
             {season} {event} · {session} · {driver}
           </div>
         </div>
 
-        <div className="flex items-center gap-1 shrink-0">
-          <button
-            type="button"
-            onClick={() => setIsFullscreen((f) => !f)}
-            aria-label={isFullscreen ? 'Exit expanded monitor' : 'Expand monitor'}
-            className="rounded-md border border-white/[0.1] bg-[#171b26] p-1.5 text-slate-300 hover:text-white hover:border-[#ff1e2d]/60 transition-colors"
-          >
-            {isFullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
-          </button>
-          <button
-            type="button"
-            onClick={onCloseMobile}
-            aria-label="Close replay drawer"
-            className="lg:hidden rounded-md border border-white/[0.1] bg-[#171b26] p-1.5 text-slate-300 hover:text-white"
-          >
-            <X className="h-3.5 w-3.5" />
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => setIsFullscreen((f) => !f)}
+          aria-label={isFullscreen ? 'Exit expanded monitor' : 'Expand monitor'}
+          className="rounded-lg border border-white/10 bg-[#151E2A] p-1.5 text-[#9BA5B4] hover:text-[#F2F4F7] hover:border-[#E10600]/60 transition-colors shrink-0"
+        >
+          {isFullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+        </button>
       </div>
 
-      {/* Mode Switcher: MODE A Recorded Footage (Primary) vs MODE B 3D Telemetry Replay */}
-      <div className="grid grid-cols-2 gap-1 rounded-lg border border-white/[0.08] bg-[#12151e] p-0.5 text-[10.5px]">
+      {/* Mode Switcher: MODE A Recorded Footage vs MODE B 3D Telemetry Replay */}
+      <div className="grid grid-cols-2 gap-1 rounded-lg border border-white/10 bg-[#151E2A] p-0.5 text-[11px]">
         <button
           type="button"
           onClick={() => setReplayMode('footage')}
-          className={`inline-flex items-center justify-center gap-1.5 rounded-md py-1 font-semibold transition-all ${
+          className={`inline-flex items-center justify-center gap-1.5 rounded-md py-1.5 font-semibold transition-all ${
             replayMode === 'footage'
-              ? 'bg-[#ff1e2d]/18 text-white border border-[#ff1e2d]/50'
-              : 'text-slate-400 border border-transparent hover:text-white'
+              ? 'bg-[#E10600] text-white shadow-sm'
+              : 'text-[#9BA5B4] hover:text-[#F2F4F7]'
           }`}
         >
-          <Film className="h-3 w-3" />
+          <Film className="h-3.5 w-3.5" />
           <span>Footage</span>
         </button>
         <button
           type="button"
           onClick={() => setReplayMode('telemetry')}
-          className={`inline-flex items-center justify-center gap-1.5 rounded-md py-1 font-semibold transition-all ${
+          className={`inline-flex items-center justify-center gap-1.5 rounded-md py-1.5 font-semibold transition-all ${
             replayMode === 'telemetry'
-              ? 'bg-[#ff1e2d]/18 text-white border border-[#ff1e2d]/50'
-              : 'text-slate-400 border border-transparent hover:text-white'
+              ? 'bg-[#E10600] text-white shadow-sm'
+              : 'text-[#9BA5B4] hover:text-[#F2F4F7]'
           }`}
         >
-          <Tv className="h-3 w-3" />
+          <Tv className="h-3.5 w-3.5" />
           <span>3D Replay</span>
         </button>
       </div>
 
-      {/* Honest Distinct Mode & Data Provenance Line */}
-      <div className="flex items-center justify-between gap-2 rounded-md border border-white/[0.06] bg-[#12151e] px-2.5 py-1 text-[9.5px] font-mono">
+      {/* Honest Provenance Status Line */}
+      <div className="flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-[#080B10]/75 px-3 py-1.5 text-[10px] font-mono">
         <span
           className={
             replayMode === 'footage'
@@ -264,12 +256,12 @@ export function ReplayPanel({
               ? 'FASTF1 RECONSTRUCTED 3D'
               : 'SIMULATED TELEMETRY 3D'}
         </span>
-        {replayMode === 'telemetry' && sessionData?.cached_replay && (
-          <span className="text-[#7c8496]">CACHED</span>
-        )}
+        <span className="text-[#9BA5B4] tabular-nums">
+          Lap {activeFrame?.lap ?? selectedLap}/{totalLaps}
+        </span>
       </div>
 
-      {/* MODE A: Professional 16:9 Broadcast Video Player (zero 3D car rendered in Footage mode) */}
+      {/* MODE A: Recorded Footage Player vs MODE B: Reconstructed 3D Replay */}
       {replayMode === 'footage' ? (
         <ReplayVideoPlayer
           season={season}
@@ -283,15 +275,14 @@ export function ReplayPanel({
           onSwitchTo3D={() => setReplayMode('telemetry')}
         />
       ) : (
-        /* MODE B: Reconstructed 3D Telemetry Replay */
-        <div className="space-y-2">
-          <div className="aspect-video w-full relative rounded-lg overflow-hidden border border-[#242938] bg-[#07090d]">
+        <div className="space-y-2.5">
+          <div className="aspect-video w-full relative rounded-xl overflow-hidden border border-white/10 bg-[#080B10]">
             {error ? (
-              <div className="flex h-full flex-col items-center justify-center p-3 text-center text-[11px] text-red-300">
+              <div className="flex h-full flex-col items-center justify-center p-3 text-center text-xs text-rose-300">
                 <span>{error}</span>
               </div>
             ) : loading ? (
-              <div className="flex h-full items-center justify-center text-[11px] font-mono text-[#8b909c]">
+              <div className="flex h-full items-center justify-center text-xs font-mono text-[#9BA5B4]">
                 Loading telemetry frames...
               </div>
             ) : webglOk ? (
@@ -313,11 +304,12 @@ export function ReplayPanel({
             )}
           </div>
 
-          <div className="grid grid-cols-3 gap-1" role="group" aria-label="3D Camera View">
+          {/* 3 Camera Views: Driver View / Car View / Front View */}
+          <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="3D Camera View">
             {[
-              { id: 'driver' as const, label: 'Driver', icon: UserCheck },
-              { id: 'front' as const, label: 'Front', icon: Video },
-              { id: 'chase' as const, label: 'Chase', icon: Camera },
+              { id: 'driver' as const, label: 'Driver View', icon: UserCheck },
+              { id: 'chase' as const, label: 'Car View', icon: Camera },
+              { id: 'front' as const, label: 'Front View', icon: Video },
             ].map((cam) => {
               const Icon = cam.icon;
               const active = cameraMode === cam.id;
@@ -326,45 +318,47 @@ export function ReplayPanel({
                   key={cam.id}
                   type="button"
                   onClick={() => setCameraMode(cam.id)}
-                  className={`inline-flex items-center justify-center gap-1 rounded-md border py-1 text-[10px] font-medium transition-colors ${
+                  className={`inline-flex items-center justify-center gap-1 rounded-lg border py-1.5 px-1.5 text-[10.5px] font-medium transition-colors ${
                     active
-                      ? 'border-[#ff1e2d] bg-[#ff1e2d]/16 text-white'
-                      : 'border-white/[0.08] bg-[#12151e] text-slate-400 hover:text-white'
+                      ? 'border-[#E10600] bg-[#E10600]/20 text-white'
+                      : 'border-white/10 bg-[#151E2A] text-[#9BA5B4] hover:text-[#F2F4F7]'
                   }`}
                 >
-                  <Icon className="h-3 w-3" />
-                  <span>{cam.label}</span>
+                  <Icon className="h-3 w-3 shrink-0" />
+                  <span className="truncate">{cam.label}</span>
                 </button>
               );
             })}
           </div>
 
-          <div className="grid grid-cols-4 gap-1 rounded-lg border border-white/[0.08] bg-[#12151e] px-2 py-1.5 text-center font-mono">
+          {/* Synchronized Telemetry Readout */}
+          <div className="grid grid-cols-4 gap-1.5 rounded-lg border border-white/10 bg-[#151E2A] px-2.5 py-2 text-center font-mono">
             <div>
-              <div className="text-[8.5px] text-slate-400">LAP</div>
-              <div className="text-[11px] font-bold text-white tabular-nums">
-                {activeFrame?.lap ?? selectedLap}/{sessionData?.total_laps ?? 52}
+              <div className="text-[8.5px] text-[#9BA5B4]">LAP</div>
+              <div className="text-[11px] font-bold text-[#F2F4F7] tabular-nums">
+                {activeFrame?.lap ?? selectedLap}/{totalLaps}
               </div>
             </div>
             <div>
-              <div className="text-[8.5px] text-slate-400">SPEED</div>
+              <div className="text-[8.5px] text-[#9BA5B4]">SPEED</div>
               <div className="text-[11px] font-bold text-cyan-300 tabular-nums">
                 {activeFrame?.speed_kmh != null ? `${Math.round(activeFrame.speed_kmh)}` : '—'}
               </div>
             </div>
             <div>
-              <div className="text-[8.5px] text-slate-400">SECTOR</div>
-              <div className="text-[11px] font-bold text-white">S{activeFrame?.sector ?? 1}</div>
+              <div className="text-[8.5px] text-[#9BA5B4]">SECTOR</div>
+              <div className="text-[11px] font-bold text-[#F2F4F7]">S{activeFrame?.sector ?? 1}</div>
             </div>
             <div>
-              <div className="text-[8.5px] text-slate-400">THROT</div>
+              <div className="text-[8.5px] text-[#9BA5B4]">THROT</div>
               <div className="text-[11px] font-bold text-emerald-400 tabular-nums">
                 {activeFrame?.throttle_pct != null ? `${Math.round(activeFrame.throttle_pct)}%` : '—'}
               </div>
             </div>
           </div>
 
-          <div className="rounded-lg border border-white/[0.08] bg-[#12151e] px-2.5 py-2 space-y-1.5">
+          {/* Timeline Progress Slider & Play/Pause/Prev/Next Controls */}
+          <div className="rounded-lg border border-white/10 bg-[#151E2A] px-3 py-2.5 space-y-2">
             <input
               type="range"
               min={0}
@@ -373,55 +367,59 @@ export function ReplayPanel({
               value={uiTimeS}
               onChange={(e) => handleSeek(Number(e.target.value))}
               aria-label="Seek 3D replay timeline"
-              className="w-full accent-[#ff1e2d] h-1 cursor-pointer block"
+              className="w-full accent-[#E10600] h-1 cursor-pointer block"
             />
-            <div className="flex items-center justify-between gap-1 text-[10px] font-mono">
+            <div className="flex items-center justify-between gap-1 text-[10.5px] font-mono">
               <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => stepLap(-1)}
+                  disabled={selectedLap <= 1}
+                  aria-label="Previous lap"
+                  className="rounded-md border border-white/10 bg-[#101722] p-1 text-[#9BA5B4] hover:text-white disabled:opacity-40"
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" />
+                </button>
                 <button
                   type="button"
                   onClick={() => setIsPlaying((p) => !p)}
                   aria-label={isPlaying ? 'Pause telemetry replay' : 'Play telemetry replay'}
-                  className="rounded border border-white/[0.1] bg-[#171b26] p-1 text-white hover:border-[#ff1e2d]/60"
+                  className="rounded-md border border-white/10 bg-[#E10600] p-1 text-white hover:bg-[#FF3030]"
                 >
-                  {isPlaying ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
+                  {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => stepLap(1)}
+                  disabled={selectedLap >= totalLaps}
+                  aria-label="Next lap"
+                  className="rounded-md border border-white/10 bg-[#101722] p-1 text-[#9BA5B4] hover:text-white disabled:opacity-40"
+                >
+                  <ChevronRight className="h-3.5 w-3.5" />
                 </button>
                 <button
                   type="button"
                   onClick={handleReset}
                   aria-label="Restart lap replay"
-                  className="rounded border border-white/[0.1] bg-[#171b26] p-1 text-slate-300 hover:text-white"
+                  className="rounded-md border border-white/10 bg-[#101722] p-1 text-[#9BA5B4] hover:text-white"
                 >
-                  <RotateCcw className="h-3 w-3" />
+                  <RotateCcw className="h-3.5 w-3.5" />
                 </button>
-                <span className="text-slate-300 tabular-nums ml-0.5">
+                <span className="text-[#9BA5B4] tabular-nums ml-1">
                   {fmtClock(uiTimeS)} / {fmtClock(durationS)}
                 </span>
               </div>
 
-              <div className="flex items-center gap-1">
-                <select
-                  aria-label="Replay lap number"
-                  value={selectedLap}
-                  onChange={(e) => setSelectedLap(Number(e.target.value))}
-                  className="rounded border border-white/[0.1] bg-[#171b26] px-1 py-0.5 text-[10px] text-slate-200 focus:outline-none"
-                >
-                  {[1, 2, 5, 10, 15, 20].map((l) => (
-                    <option key={l} value={l}>
-                      L{l}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const idx = SPEED_OPTIONS.indexOf(playbackSpeed);
-                    setPlaybackSpeed(SPEED_OPTIONS[(idx + 1) % SPEED_OPTIONS.length]);
-                  }}
-                  className="rounded border border-white/[0.1] bg-[#171b26] px-1.5 py-0.5 text-white hover:border-[#ff1e2d]/60"
-                >
-                  {playbackSpeed}x
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  const idx = SPEED_OPTIONS.indexOf(playbackSpeed);
+                  setPlaybackSpeed(SPEED_OPTIONS[(idx + 1) % SPEED_OPTIONS.length]);
+                }}
+                className="rounded-md border border-white/10 bg-[#101722] px-2 py-0.5 text-[#F2F4F7] hover:border-[#E10600]/60"
+              >
+                {playbackSpeed}x
+              </button>
             </div>
           </div>
         </div>
@@ -446,28 +444,18 @@ export function ReplayPanel({
     <>
       {isFullscreen && (
         <div className="fixed inset-0 z-[70] bg-black/85 backdrop-blur-sm p-3 sm:p-6 flex items-center justify-center">
-          <div className="w-full max-w-3xl max-h-[92vh] rounded-xl border border-[#2a3044] overflow-y-auto shadow-2xl">
+          <div className="w-full max-w-3xl max-h-[92vh] rounded-2xl border border-white/15 bg-[#101722] overflow-y-auto shadow-2xl">
             {panelInner}
           </div>
         </div>
       )}
 
-      {isOpenMobile && !isFullscreen && (
-        <div
-          className="fixed inset-0 z-40 bg-black/60 lg:hidden"
-          onClick={onCloseMobile}
-          aria-hidden="true"
-        />
-      )}
-
-      <aside
+      <section
         aria-label="Race Replay Monitor"
-        className={`no-print fixed inset-y-0 right-0 z-50 w-[292px] xl:w-[312px] border-l border-white/[0.08] bg-[#0c0e14] transition-transform duration-200 lg:translate-x-0 ${
-          isOpenMobile ? 'translate-x-0' : 'translate-x-full'
-        }`}
+        className={`rounded-xl border border-white/10 bg-[#101722] overflow-hidden ${className || ''}`}
       >
         {panelInner}
-      </aside>
+      </section>
     </>
   );
 }

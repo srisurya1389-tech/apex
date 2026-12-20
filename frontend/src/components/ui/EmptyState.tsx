@@ -26,15 +26,15 @@ export function EmptyState({
 
   return (
     <div
-      className={`rounded-xl border border-white/[0.08] bg-[#12151e] p-8 text-center flex flex-col items-center justify-center gap-3 ${className || ''}`}
+      className={`rounded-xl border border-white/10 bg-[#101722] p-8 text-center flex flex-col items-center justify-center gap-3 ${className || ''}`}
     >
-      <div className="h-11 w-11 rounded-full bg-[#171b26] border border-white/[0.1] flex items-center justify-center text-[#ff1e2d]">
+      <div className="h-11 w-11 rounded-full bg-[#151E2A] border border-white/10 flex items-center justify-center text-[#E10600]">
         {Icon}
       </div>
       <div>
-        <h3 className="font-display text-sm font-semibold text-slate-100">{title}</h3>
+        <h3 className="font-display text-sm font-semibold text-[#F2F4F7]">{title}</h3>
         {displayMessage && (
-          <p className="mt-1 text-xs text-slate-400 max-w-md mx-auto">{displayMessage}</p>
+          <p className="mt-1 text-xs text-[#9BA5B4] max-w-md mx-auto">{displayMessage}</p>
         )}
       </div>
       {action}

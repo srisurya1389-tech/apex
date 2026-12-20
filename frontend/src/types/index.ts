@@ -137,6 +137,8 @@ export interface CircuitInfo {
   geometry_source?: string;
   length_km: number;
   race_laps: number;
+  turns?: number | null;
+  drs_zones?: number | null;
   base_lap_s: number;
   pit_loss_s: number;
   abrasion: number;

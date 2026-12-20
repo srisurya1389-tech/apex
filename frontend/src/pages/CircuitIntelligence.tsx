@@ -265,6 +265,9 @@ export function CircuitIntelligence() {
             {circuitInfo ? (
               <>
                 <span className="pitwall-subcard rounded px-2 py-0.5 font-mono text-[11px]">{circuitInfo.length_km} km · {circuitInfo.race_laps} laps</span>
+                <span className="pitwall-subcard rounded px-2 py-0.5 font-mono text-[11px]">
+                  Turns: {circuitInfo.turns != null ? circuitInfo.turns : 'Unavailable'} · DRS: {circuitInfo.drs_zones != null ? circuitInfo.drs_zones : 'Unavailable'}
+                </span>
                 <span className="pitwall-subcard rounded px-2 py-0.5 font-mono text-[11px]">Pit loss ~{circuitInfo.pit_loss_s}s</span>
                 <span className="pitwall-subcard rounded px-2 py-0.5 font-mono text-[11px]">Deg ×{circuitInfo.deg_multiplier}</span>
               </>

@@ -3,7 +3,6 @@ import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sidebar } from '../components/layout/Sidebar';
 import { TopBar } from '../components/layout/TopBar';
-import { ReplayPanel } from '../components/replay/ReplayPanel';
 import {
   useCircuits,
   useDrivers,
@@ -23,7 +22,6 @@ export function MainLayout() {
   const location = useLocation();
   const { notify } = useToast();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [replayOpenMobile, setReplayOpenMobile] = useState(false);
 
   const [sourceMode, setSourceMode] = useState<DataSourceMode>('simulated');
   const [season, setSeason] = useState<number>(2024);
@@ -133,40 +131,42 @@ export function MainLayout() {
   }, []);
 
   const driverCodes = driversList.length > 0 ? driversList.map((d) => d.code) : FALLBACK_DRIVERS;
+  const isCommandCenter = location.pathname === '/command' || location.pathname === '/';
 
   return (
-    <div className="min-h-screen bg-[#090b0f] text-slate-100 flex overflow-x-hidden">
+    <div className="min-h-screen bg-[#080B10] text-[#F2F4F7] flex overflow-x-hidden">
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} sourceMode={sourceMode} statusState={statusState} />
 
-      <div className="flex-1 lg:pl-[236px] lg:pr-[292px] xl:pr-[312px] min-w-0 w-full flex flex-col overflow-x-hidden">
-        <TopBar
-          sourceMode={sourceMode}
-          onChangeSourceMode={handleSourceChange}
-          season={season}
-          onChangeSeason={setSeason}
-          seasons={seasons}
-          event={event}
-          onChangeEvent={setEvent}
-          events={resolvedEvents}
-          session={session}
-          onChangeSession={setSession}
-          sessions={sessionsList}
-          driver={driver}
-          onChangeDriver={setDriver}
-          drivers={driverCodes}
-          compound={compound}
-          onChangeCompound={setCompound}
-          stint={stint}
-          onChangeStint={setStint}
-          stints={stintsList}
-          statusState={statusState}
-          statusMessage={fallbackMessage || sessionError || loadingStatusText || undefined}
-          sidebarOpen={sidebarOpen}
-          onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
-          onOpenReplay={() => setReplayOpenMobile(true)}
-        />
+      <div className="flex-1 lg:pl-[205px] min-w-0 w-full flex flex-col overflow-x-hidden">
+        {!isCommandCenter && (
+          <TopBar
+            sourceMode={sourceMode}
+            onChangeSourceMode={handleSourceChange}
+            season={season}
+            onChangeSeason={setSeason}
+            seasons={seasons}
+            event={event}
+            onChangeEvent={setEvent}
+            events={resolvedEvents}
+            session={session}
+            onChangeSession={setSession}
+            sessions={sessionsList}
+            driver={driver}
+            onChangeDriver={setDriver}
+            drivers={driverCodes}
+            compound={compound}
+            onChangeCompound={setCompound}
+            stint={stint}
+            onChangeStint={setStint}
+            stints={stintsList}
+            statusState={statusState}
+            statusMessage={fallbackMessage || sessionError || loadingStatusText || undefined}
+            sidebarOpen={sidebarOpen}
+            onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
+          />
+        )}
 
-        <main className="flex-1 min-w-0 pt-4 px-3 sm:px-6 pb-6 max-w-[1600px] w-full mx-auto overflow-x-hidden">
+        <main className={`flex-1 min-w-0 ${isCommandCenter ? 'pt-3 sm:pt-4' : 'pt-4'} px-3 sm:px-6 pb-6 max-w-[1680px] w-full mx-auto overflow-x-hidden`}>
           <AnimatePresence mode="wait">
             <motion.div
               key={location.pathname}
@@ -178,14 +178,25 @@ export function MainLayout() {
               <Outlet
                 context={{
                   sourceMode,
+                  onChangeSourceMode: handleSourceChange,
                   season,
+                  onChangeSeason: setSeason,
+                  seasons,
                   event,
                   activeEvent: event,
                   onSelectEvent: setEvent,
+                  events: resolvedEvents,
                   session,
+                  onChangeSession: setSession,
+                  sessions: sessionsList,
                   driver,
+                  onChangeDriver: setDriver,
+                  drivers: driverCodes,
                   compound,
+                  onChangeCompound: setCompound,
                   stint,
+                  onChangeStint: setStint,
+                  stints: stintsList,
                   excludeOutliers,
                   onToggleExcludeOutliers: setExcludeOutliers,
                   circuit: activeCircuit,
@@ -193,10 +204,14 @@ export function MainLayout() {
                   laps,
                   loading: sessionLoading,
                   loadingStatusText,
+                  statusState,
                   fallback,
                   fallbackMessage,
                   error: sessionError || '',
                   onFallbackToSimulated: handleFallback,
+                  onSelectLibraryRace: handleSelectLibraryRace,
+                  onToggleSidebar: () => setSidebarOpen((prev) => !prev),
+                  sidebarOpen,
                   refetchSession,
                   refetchCircuits,
                   refetchReports,
@@ -204,8 +219,6 @@ export function MainLayout() {
                   deleteReport,
                   reports,
                   reportsLoading,
-                  drivers: driverCodes,
-                  stints: stintsList,
                   metaLoading: circuitsLoading,
                 }}
               />
@@ -213,18 +226,6 @@ export function MainLayout() {
           </AnimatePresence>
         </main>
       </div>
-
-      <ReplayPanel
-        sourceMode={sourceMode}
-        season={season}
-        event={event}
-        session={session}
-        driver={driver}
-        compound={compound}
-        isOpenMobile={replayOpenMobile}
-        onCloseMobile={() => setReplayOpenMobile(false)}
-        onSelectLibraryRace={handleSelectLibraryRace}
-      />
     </div>
   );
 }

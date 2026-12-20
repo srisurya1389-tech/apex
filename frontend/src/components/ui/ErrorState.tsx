@@ -19,10 +19,10 @@ export function ErrorState({
 }: ErrorStateProps) {
   return (
     <div
-      className={`rounded-xl border border-[#ff1e2d]/40 bg-[#ff1e2d]/10 p-4 flex flex-wrap items-center justify-between gap-3 ${className || ''}`}
+      className={`rounded-xl border border-[#E10600]/45 bg-[#E10600]/10 p-4 flex flex-wrap items-center justify-between gap-3 ${className || ''}`}
     >
       <div className="flex items-start gap-2.5 text-xs text-rose-200">
-        <AlertTriangle className="h-4 w-4 text-[#ff1e2d] shrink-0 mt-0.5" />
+        <AlertTriangle className="h-4 w-4 text-[#FF3030] shrink-0 mt-0.5" />
         <div>
           <span className="font-semibold text-white">{title}: </span>
           <span>{message}</span>

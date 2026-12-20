@@ -1,10 +1,8 @@
 import { NavLink, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useEffect, useState } from 'react';
 import {
   Activity,
   BarChart3,
-  Database,
   Disc,
   FileText,
   Flag,
@@ -12,7 +10,7 @@ import {
   MapPin,
   Sigma,
 } from 'lucide-react';
-import type { DataSourceMode, NavPageId, StatusBadgeState, SupabaseStatus } from '../../types';
+import type { DataSourceMode, NavPageId, StatusBadgeState } from '../../types';
 
 const NAV_SECTIONS: { id: NavPageId; label: string; icon: typeof Home; path: string }[] = [
   { id: 'command', label: 'Command Center', icon: Home, path: '/command' },
@@ -39,25 +37,15 @@ export function Sidebar({
   statusState = 'simulated',
 }: SidebarProps) {
   const location = useLocation();
-  const [supaStatus, setSupaStatus] = useState<SupabaseStatus | null>(null);
-
-  useEffect(() => {
-    fetch('/api/supabase/status')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d: SupabaseStatus | null) => {
-        if (d) setSupaStatus(d);
-      })
-      .catch(() => {});
-  }, []);
 
   const dotColor =
     statusState === 'connected'
-      ? 'bg-emerald-400 shadow-[0_0_8px_rgba(16,185,129,0.75)]'
+      ? 'bg-emerald-400'
       : statusState === 'loading'
-        ? 'bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.75)]'
+        ? 'bg-cyan-400'
         : statusState === 'unavailable'
-          ? 'bg-[#ff1e2d] shadow-[0_0_8px_rgba(255,30,45,0.75)]'
-          : 'bg-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.7)]';
+          ? 'bg-[#FF3030]'
+          : 'bg-amber-400';
 
   return (
     <>
@@ -67,7 +55,7 @@ export function Sidebar({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-40 bg-black/70 backdrop-blur-[2px] lg:hidden"
+            className="fixed inset-0 z-40 bg-black/75 backdrop-blur-[2px] lg:hidden"
             onClick={onClose}
             aria-hidden="true"
           />
@@ -75,33 +63,30 @@ export function Sidebar({
       </AnimatePresence>
 
       <aside
-        className={`no-print fixed inset-y-0 left-0 z-50 w-[236px] flex flex-col justify-between border-r border-white/[0.08] bg-gradient-to-b from-[#17090d] via-[#0d0e14] to-[#090b0f] transition-transform duration-200 lg:translate-x-0 ${
+        className={`no-print fixed inset-y-0 left-0 z-50 w-[205px] flex flex-col justify-between border-r border-white/10 bg-[#0B1018] transition-transform duration-200 lg:translate-x-0 ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
         aria-label="Primary Sidebar"
       >
         <div className="flex flex-col min-h-0">
-          <div className="px-4 pt-4 pb-3.5 border-b border-white/[0.08]">
-            <div className="flex items-center gap-2.5">
-              <svg viewBox="0 0 48 16" className="h-4 w-9 shrink-0" aria-hidden="true">
-                <path d="M2 14 L13 2 L34 2 L29 7 L16 7 L10 14 Z" fill="#ff1e2d" />
-                <path d="M27 14 L38 2 L45 2 L34 14 Z" fill="#ff1e2d" />
+          {/* Top Branding */}
+          <div className="px-4 pt-5 pb-4 border-b border-white/10">
+            <div className="flex items-center gap-2">
+              <svg viewBox="0 0 48 16" className="h-3.5 w-8 shrink-0" aria-hidden="true">
+                <path d="M2 14 L13 2 L34 2 L29 7 L16 7 L10 14 Z" fill="#E10600" />
+                <path d="M27 14 L38 2 L45 2 L34 14 Z" fill="#FF3030" />
               </svg>
-              <div className="min-w-0">
-                <span className="font-display text-[15px] font-bold tracking-tight text-slate-50 whitespace-nowrap block leading-none">
-                  APEX <span className="text-[#ff1e2d]">TYRE LAB</span>
-                </span>
-              </div>
+              <span className="font-display text-[13.5px] font-bold tracking-tight text-[#F2F4F7] whitespace-nowrap leading-none">
+                APEX <span className="text-[#E10600]">TYRE LAB</span>
+              </span>
             </div>
-            <p className="mt-1.5 text-[10px] font-mono uppercase tracking-[0.14em] text-slate-400">
-              Telemetry · Algebra · Strategy
+            <p className="mt-1.5 text-[10px] leading-snug text-[#9BA5B4]">
+              F1 Tyre Degradation Analyzer
             </p>
           </div>
 
-          <nav className="px-2.5 py-3.5 flex flex-col gap-1 overflow-y-auto">
-            <div className="px-3 pb-1.5 text-[9.5px] font-mono uppercase tracking-[0.18em] text-slate-500">
-              Pit Wall Modules
-            </div>
+          {/* Primary Navigation */}
+          <nav className="px-2.5 py-4 flex flex-col gap-1 overflow-y-auto">
             {NAV_SECTIONS.map((item) => {
               const Icon = item.icon;
               const active = location.pathname === item.path;
@@ -112,10 +97,10 @@ export function Sidebar({
                   onClick={onClose}
                   end
                   className={({ isActive }: { isActive: boolean }) =>
-                    `relative w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[12.5px] font-medium transition-all ${
+                    `group relative w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[12px] font-medium transition-all duration-150 ${
                       isActive
-                        ? 'text-white bg-gradient-to-r from-[#ff1e2d]/18 via-[#ff1e2d]/8 to-transparent border border-[#ff1e2d]/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]'
-                        : 'text-slate-400 border border-transparent hover:bg-white/[0.04] hover:text-slate-100'
+                        ? 'bg-[#E10600] text-white shadow-[0_6px_18px_-6px_rgba(225,6,0,0.65)]'
+                        : 'text-[#9BA5B4] hover:bg-[#151E2A] hover:text-[#F2F4F7]'
                     }`
                   }
                 >
@@ -123,10 +108,14 @@ export function Sidebar({
                     <motion.span
                       layoutId="activeSidebarRail"
                       transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                      className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r bg-[#ff1e2d]"
+                      className="absolute -left-2.5 top-1.5 bottom-1.5 w-[3px] rounded-r bg-[#FF3030]"
                     />
                   )}
-                  <Icon className={`h-4 w-4 shrink-0 transition-colors ${active ? 'text-[#ff1e2d]' : 'text-slate-500'}`} />
+                  <Icon
+                    className={`h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 ${
+                      active ? 'text-white' : 'text-[#9BA5B4] group-hover:text-[#FF3030]'
+                    }`}
+                  />
                   <span className="truncate">{item.label}</span>
                 </NavLink>
               );
@@ -134,45 +123,48 @@ export function Sidebar({
           </nav>
         </div>
 
-        <div className="p-3 space-y-2 border-t border-white/[0.06] bg-[#0a0c11]/70">
-          <div className="rounded-lg border border-white/[0.08] bg-[#12151e] px-3 py-2.5">
-            <div className="flex items-center gap-2.5">
-              <span className={`h-2.5 w-2.5 rounded-full shrink-0 ${dotColor}`} aria-hidden="true" />
-              <div className="min-w-0">
-                <div className="text-[11px] font-semibold text-slate-100 truncate">
-                  {sourceMode === 'fastf1' ? 'FastF1 + OpenF1' : 'Simulated Engine'}
-                </div>
-                <div className="text-[10px] font-mono text-slate-400 truncate">f1-circuits GeoJSON</div>
-              </div>
-            </div>
+        {/* Bottom Motorsport Engineering Visual & Motto */}
+        <div className="px-4 py-4 border-t border-white/10 space-y-3 bg-gradient-to-t from-[#080B10] to-transparent">
+          {/* Restrained aerodynamic telemetry vector graphic */}
+          <svg
+            viewBox="0 0 180 34"
+            className="w-full h-8 opacity-85"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="sidebarAeroGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#E10600" stopOpacity="0.1" />
+                <stop offset="55%" stopColor="#E10600" stopOpacity="0.85" />
+                <stop offset="100%" stopColor="#FF3030" stopOpacity="0.15" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M4 26 Q 48 25, 76 16 T 138 11 L 176 9"
+              fill="none"
+              stroke="url(#sidebarAeroGrad)"
+              strokeWidth="1.6"
+            />
+            <path
+              d="M12 30 Q 64 29, 98 22 T 168 18"
+              fill="none"
+              stroke="rgba(255,255,255,0.14)"
+              strokeWidth="1"
+              strokeDasharray="3 3"
+            />
+            <circle cx="138" cy="11" r="2.2" fill="#FF3030" />
+          </svg>
+
+          <div className="space-y-0.5 font-display text-[11px] font-bold tracking-[0.22em] text-[#9BA5B4] uppercase">
+            <div className="text-[#F2F4F7]">ENGINEER</div>
+            <div className="text-[#E10600]">ANALYSE</div>
+            <div>OPTIMIZE</div>
           </div>
 
-          <div className="rounded-lg border border-white/[0.08] bg-[#12151e] px-3 py-2 flex items-center gap-2.5">
-            <Database
-              className={`h-3.5 w-3.5 shrink-0 ${
-                supaStatus?.postgres_connected
-                  ? 'text-emerald-400'
-                  : supaStatus?.supabase_url_configured
-                    ? 'text-cyan-400'
-                    : 'text-slate-400'
-              }`}
-            />
-            <div className="min-w-0">
-              <div className="text-[10.5px] font-semibold text-slate-200 truncate">
-                {supaStatus?.postgres_connected
-                  ? `Supabase (${supaStatus.schema})`
-                  : supaStatus?.supabase_url_configured
-                    ? `Supabase Linked (${supaStatus.schema})`
-                    : 'Local SQLite Cache'}
-              </div>
-              <div className="text-[10px] text-slate-400 truncate">
-                {supaStatus?.postgres_connected
-                  ? 'Postgres 17 · RLS active'
-                  : supaStatus?.supabase_url_configured
-                    ? 'SQLite active · Schema ready'
-                    : 'SQLAlchemy persistence'}
-              </div>
-            </div>
+          <div className="pt-2 border-t border-white/[0.06] flex items-center gap-2 text-[10px] font-mono text-[#9BA5B4]">
+            <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${dotColor}`} aria-hidden="true" />
+            <span className="truncate">
+              {sourceMode === 'fastf1' ? 'FastF1 + OpenF1' : 'Simulated Engine'}
+            </span>
           </div>
         </div>
       </aside>
