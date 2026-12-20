@@ -12,7 +12,11 @@ try:
 except ImportError:
     pass
 
-DEFAULT_SQLITE_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), "apex_lab.db")
+DEFAULT_SQLITE_PATH = (
+    "/tmp/apex_lab.db"
+    if os.environ.get("VERCEL")
+    else os.path.join(os.path.dirname(os.path.dirname(__file__)), "apex_lab.db")
+)
 DEFAULT_SCHEMA = os.environ.get("SUPABASE_SCHEMA", "apex_tyre_lab").strip() or "apex_tyre_lab"
 
 

@@ -18,6 +18,11 @@ _cors_origins = [
     for o in os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",")
     if o.strip()
 ]
+for _vercel_host in (os.getenv("VERCEL_URL"), os.getenv("VERCEL_PROJECT_PRODUCTION_URL")):
+    if _vercel_host:
+        _origin = f"https://{_vercel_host.strip()}"
+        if _origin not in _cors_origins:
+            _cors_origins.append(_origin)
 
 app = FastAPI(title="APEX TYRE LAB API", version="0.3.0")
 app.add_middleware(

@@ -26,7 +26,8 @@ VALID_CAMERA_ANGLES = ("driver", "front", "chase")
 
 
 def _cache_dir_has_season(season: int) -> bool:
-    cache_root = os.environ.get("FASTF1_CACHE", ".fastf1-cache")
+    default_cache = "/tmp/.fastf1-cache" if os.environ.get("VERCEL") else ".fastf1-cache"
+    cache_root = os.environ.get("FASTF1_CACHE", default_cache)
     season_dir = os.path.join(cache_root, str(season))
     return os.path.isdir(season_dir) and any(os.scandir(season_dir))
 

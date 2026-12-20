@@ -30,7 +30,8 @@ def _enable_cache():
     except ModuleNotFoundError as exc:
         raise OfflineNetworkError("FastF1 package is not installed in the backend environment.") from exc
 
-    cache = os.environ.get("FASTF1_CACHE", ".fastf1-cache")
+    default_cache = "/tmp/.fastf1-cache" if os.environ.get("VERCEL") else ".fastf1-cache"
+    cache = os.environ.get("FASTF1_CACHE", default_cache)
     os.makedirs(cache, exist_ok=True)
     fastf1.Cache.enable_cache(cache)
     return fastf1
