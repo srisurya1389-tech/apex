@@ -81,9 +81,9 @@ export function DriverComparisonChart({
       <ResponsiveContainer width="100%" height={220}>
         <BarChart data={drivers} margin={{ top: 8, right: 12, left: 4, bottom: 8 }}>
           <CartesianGrid {...CHART_GRID_PROPS} />
-          <XAxis dataKey="driver" stroke={CHART_COLORS.axis} tick={CHART_AXIS_TICK} />
+          <XAxis dataKey="driver" interval={0} stroke={CHART_COLORS.axis} tick={CHART_AXIS_TICK} />
           <YAxis
-            domain={['auto', 'auto']}
+            domain={[(dMin: number) => Math.floor((dMin - 0.4) * 10) / 10, (dMax: number) => Math.ceil((dMax + 0.4) * 10) / 10]}
             stroke={CHART_COLORS.axis}
             tick={CHART_AXIS_TICK}
             tickFormatter={(v: number) => `${v.toFixed(1)}s`}

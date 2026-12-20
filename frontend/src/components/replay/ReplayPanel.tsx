@@ -74,7 +74,7 @@ export function ReplayPanel({
   onSelectLibraryRace,
   className,
 }: ReplayPanelProps) {
-  const [replayMode, setReplayMode] = useState<ReplayMode>('footage');
+  const [replayMode, setReplayMode] = useState<ReplayMode>('telemetry');
   const [cameraMode, setCameraMode] = useState<ReplayCameraMode>('chase');
   const [isPlaying, setIsPlaying] = useState<boolean>(true);
   const [playbackSpeed, setPlaybackSpeed] = useState<number>(1);

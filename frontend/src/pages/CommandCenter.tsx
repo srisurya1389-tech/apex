@@ -23,6 +23,7 @@ import type {
   PcaResponse,
   SessionOption,
   StatusBadgeState,
+  StintOption,
   TelemetryLapData,
 } from '../types';
 
@@ -44,6 +45,8 @@ interface CommandCenterContext {
   compound: string;
   onChangeCompound: (compound: string) => void;
   stint: string | number;
+  onChangeStint: (stint: string | number) => void;
+  stints: StintOption[];
   circuit?: CircuitInfo;
   degradation: DegradationAnalysis | null;
   laps: LapRecord[];
@@ -79,6 +82,8 @@ export function CommandCenter() {
     compound,
     onChangeCompound,
     stint,
+    onChangeStint,
+    stints,
     circuit,
     degradation,
     laps,
@@ -247,8 +252,6 @@ export function CommandCenter() {
       <div className="space-y-4">
         <CommandCenterHeader
           season={season}
-          seasons={seasons}
-          onChangeSeason={onChangeSeason}
           statusState={statusState}
           statusMessage={error}
           driver={driver}
@@ -268,8 +271,6 @@ export function CommandCenter() {
     <div className="space-y-4">
       <CommandCenterHeader
         season={season}
-        seasons={seasons}
-        onChangeSeason={onChangeSeason}
         statusState={statusState}
         statusMessage={fallbackMessage || loadingStatusText}
         driver={driver}
@@ -305,6 +306,9 @@ export function CommandCenter() {
         drivers={drivers}
         compound={compound}
         onChangeCompound={onChangeCompound}
+        stint={stint}
+        onChangeStint={onChangeStint}
+        stints={stints}
         loading={loading}
         onRefresh={() => void refetchSession()}
       />

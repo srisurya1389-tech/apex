@@ -198,7 +198,7 @@ export function TyreDegradationChart({
             label={{ value: 'Lap Number', position: 'insideBottom', offset: -8, fill: '#9BA5B4', fontSize: 11 }}
           />
           <YAxis
-            domain={['auto', 'auto']}
+            domain={[(dMin: number) => Math.floor((dMin - 0.25) * 10) / 10, (dMax: number) => Math.ceil((dMax + 0.25) * 10) / 10]}
             stroke={CHART_COLORS.axis}
             tick={CHART_AXIS_TICK}
             tickFormatter={(v: number) => `${v.toFixed(1)}s`}

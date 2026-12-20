@@ -141,8 +141,8 @@ export function CircuitMapSvg({ event }: CircuitMapSvgProps) {
               onClick={() => setActiveSector(sec)}
               className={`rounded px-1.5 py-0.5 font-mono transition-colors ${
                 activeSector === sec
-                  ? 'bg-[#2a0d10] text-white border border-[#e10600]/60'
-                  : 'text-[#8b909c] hover:text-white border border-transparent'
+                  ? 'bg-[#E10600]/20 text-white border border-[#E10600]/70'
+                  : 'text-[#9BA5B4] hover:text-[#F2F4F7] border border-transparent'
               }`}
             >
               {sec === 'ALL' ? 'ALL' : `S${sec}`}
@@ -154,7 +154,7 @@ export function CircuitMapSvg({ event }: CircuitMapSvgProps) {
             type="button"
             onClick={() => setPlaying((p) => !p)}
             aria-label={playing ? 'Pause track car animation' : 'Play track car animation'}
-            className="rounded border border-[#242938] bg-[#141720] p-1 text-gray-300 hover:text-white"
+            className="rounded border border-white/10 bg-[#151E2A] p-1 text-[#9BA5B4] hover:text-[#F2F4F7] hover:border-white/20"
           >
             {playing ? <Pause className="h-2.5 w-2.5" /> : <Play className="h-2.5 w-2.5" />}
           </button>
@@ -162,7 +162,7 @@ export function CircuitMapSvg({ event }: CircuitMapSvgProps) {
             type="button"
             onClick={() => setZoom((z) => Math.min(1.8, Number((z + 0.2).toFixed(1))))}
             aria-label="Zoom in circuit"
-            className="rounded border border-[#242938] bg-[#141720] p-1 text-gray-300 hover:text-white"
+            className="rounded border border-white/10 bg-[#151E2A] p-1 text-[#9BA5B4] hover:text-[#F2F4F7] hover:border-white/20"
           >
             <ZoomIn className="h-2.5 w-2.5" />
           </button>
@@ -170,7 +170,7 @@ export function CircuitMapSvg({ event }: CircuitMapSvgProps) {
             type="button"
             onClick={() => setZoom((z) => Math.max(0.8, Number((z - 0.2).toFixed(1))))}
             aria-label="Zoom out circuit"
-            className="rounded border border-[#242938] bg-[#141720] p-1 text-gray-300 hover:text-white"
+            className="rounded border border-white/10 bg-[#151E2A] p-1 text-[#9BA5B4] hover:text-[#F2F4F7] hover:border-white/20"
           >
             <ZoomOut className="h-2.5 w-2.5" />
           </button>
@@ -178,13 +178,13 @@ export function CircuitMapSvg({ event }: CircuitMapSvgProps) {
       </div>
 
       {loading ? (
-        <div className="h-[145px] w-full animate-pulse rounded-md bg-[#141824]" aria-label="Loading circuit map" />
+        <div className="h-[145px] w-full animate-pulse rounded-md bg-[#151E2A]" aria-label="Loading circuit map" />
       ) : error || !geometry ? (
-        <div className="h-[145px] w-full flex items-center justify-center text-center text-[11px] text-[#8b909c] px-2">
+        <div className="h-[145px] w-full flex items-center justify-center text-center text-[11px] text-[#9BA5B4] px-2">
           GeoJSON track layout unavailable for {event}.
         </div>
       ) : (
-        <div className="overflow-hidden rounded-md bg-[#090b11] border border-white/[0.05] p-1">
+        <div className="overflow-hidden rounded-md bg-[#080B10] border border-white/10 p-1">
           <svg
             viewBox="0 0 220 156"
             className="w-full max-h-[148px] transition-transform duration-150"

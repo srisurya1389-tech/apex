@@ -160,16 +160,16 @@ export function RaceLibraryList({
             setFormThumb('');
             setAttachOpen(false);
           }}
-          className="mb-2 rounded-lg border border-[#262c3e] bg-[#0b0d14] p-2 space-y-1.5 text-[10px]"
+          className="mb-2 rounded-lg border border-white/10 bg-[#080B10] p-2 space-y-1.5 text-[10px]"
         >
-          <div className="font-mono text-[#94a3b8] truncate">
+          <div className="font-mono text-[#9BA5B4] truncate">
             Register Footage · {activeSeason} {activeEvent} ({activeDriver})
           </div>
           <div className="grid grid-cols-2 gap-1">
             <select
               value={formCam}
               onChange={(e) => setFormCam(e.target.value as ReplayCameraMode)}
-              className="rounded border border-[#242938] bg-[#141722] px-1.5 py-1 text-white"
+              className="rounded border border-white/10 bg-[#151E2A] px-1.5 py-1 text-[#F2F4F7]"
             >
               <option value="driver">Driver / Onboard</option>
               <option value="front">Front-facing</option>
@@ -180,7 +180,7 @@ export function RaceLibraryList({
               value={formRes}
               onChange={(e) => setFormRes(e.target.value)}
               placeholder="1920x1080"
-              className="rounded border border-[#242938] bg-[#141722] px-1.5 py-1 text-white"
+              className="rounded border border-white/10 bg-[#151E2A] px-1.5 py-1 text-[#F2F4F7]"
             />
           </div>
           <input
@@ -188,7 +188,7 @@ export function RaceLibraryList({
             value={formUrl}
             onChange={(e) => setFormUrl(e.target.value)}
             placeholder="Video path or URL (.mp4 / .webm)"
-            className="w-full rounded border border-[#242938] bg-[#141722] px-2 py-1 text-white"
+            className="w-full rounded border border-white/10 bg-[#151E2A] px-2 py-1 text-[#F2F4F7]"
           />
           <div className="flex gap-1">
             <input
@@ -196,11 +196,11 @@ export function RaceLibraryList({
               value={formThumb}
               onChange={(e) => setFormThumb(e.target.value)}
               placeholder="Thumbnail URL (optional)"
-              className="flex-1 min-w-0 rounded border border-[#242938] bg-[#141722] px-2 py-1 text-white"
+              className="flex-1 min-w-0 rounded border border-white/10 bg-[#151E2A] px-2 py-1 text-[#F2F4F7]"
             />
             <button
               type="submit"
-              className="rounded bg-[#e10600] px-2.5 py-1 font-semibold text-white hover:bg-[#c50500]"
+              className="rounded bg-[#E10600] px-2.5 py-1 font-semibold text-white hover:bg-[#FF3030] transition-colors"
             >
               Add
             </button>
@@ -208,7 +208,7 @@ export function RaceLibraryList({
         </form>
       )}
 
-      <div className="flex-1 min-h-0 max-h-[185px] overflow-y-auto space-y-1.5 pr-1">
+      <div className="flex-1 min-h-[160px] max-h-[250px] overflow-y-auto space-y-1.5 pr-1">
         {loading ? (
           <div className="space-y-1.5">
             {[1, 2, 3].map((i) => (

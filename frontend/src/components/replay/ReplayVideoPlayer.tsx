@@ -299,12 +299,12 @@ export function ReplayVideoPlayer({
               disabled={!activeRecording?.video_source}
               onClick={togglePlay}
               aria-label={isPlaying ? 'Pause footage' : 'Play footage'}
-              className="rounded border border-white/[0.1] bg-[#171b26] p-1 text-white hover:border-[#ff1e2d]/60 disabled:opacity-40"
+              className="rounded border border-white/10 bg-[#101722] p-1 text-[#F2F4F7] hover:border-[#E10600]/60 disabled:opacity-40"
             >
               {isPlaying ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
             </button>
 
-            <span className="text-slate-300 tabular-nums">
+            <span className="text-[#9BA5B4] tabular-nums">
               {fmtSec(currentTime)} / {fmtSec(totalDur)}
             </span>
           </div>
@@ -314,7 +314,7 @@ export function ReplayVideoPlayer({
               type="button"
               onClick={() => setMuted((m) => !m)}
               aria-label={muted ? 'Unmute video' : 'Mute video'}
-              className="rounded border border-white/[0.1] bg-[#171b26] p-1 text-slate-300 hover:text-white"
+              className="rounded border border-white/10 bg-[#101722] p-1 text-[#9BA5B4] hover:text-[#F2F4F7]"
             >
               {muted || volume === 0 ? <VolumeX className="h-3 w-3" /> : <Volume2 className="h-3 w-3" />}
             </button>
@@ -330,7 +330,7 @@ export function ReplayVideoPlayer({
                 setMuted(v === 0);
               }}
               aria-label="Video volume"
-              className="w-10 accent-[#ff1e2d] h-1 cursor-pointer hidden sm:block"
+              className="w-10 accent-[#E10600] h-1 cursor-pointer hidden sm:block"
             />
             <button
               type="button"
@@ -339,7 +339,7 @@ export function ReplayVideoPlayer({
                 onChangePlaybackSpeed(SPEED_OPTIONS[(idx + 1) % SPEED_OPTIONS.length]);
               }}
               title="Cycle video playback speed"
-              className="rounded border border-white/[0.1] bg-[#171b26] px-1.5 py-0.5 text-white hover:border-[#ff1e2d]/60"
+              className="rounded border border-white/10 bg-[#101722] px-1.5 py-0.5 text-[#F2F4F7] hover:border-[#E10600]/60"
             >
               {playbackSpeed}x
             </button>
@@ -348,7 +348,7 @@ export function ReplayVideoPlayer({
               disabled={!activeRecording?.video_source}
               onClick={toggleFullscreen}
               aria-label="Toggle video fullscreen"
-              className="rounded border border-white/[0.1] bg-[#171b26] p-1 text-white hover:border-[#ff1e2d]/60 disabled:opacity-40"
+              className="rounded border border-white/10 bg-[#101722] p-1 text-[#F2F4F7] hover:border-[#E10600]/60 disabled:opacity-40"
             >
               <Maximize2 className="h-3 w-3" />
             </button>

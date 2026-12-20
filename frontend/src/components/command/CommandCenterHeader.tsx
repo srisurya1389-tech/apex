@@ -3,8 +3,6 @@ import type { StatusBadgeState } from '../../types';
 
 export interface CommandCenterHeaderProps {
   season: number;
-  seasons: number[];
-  onChangeSeason: (season: number) => void;
   statusState: StatusBadgeState;
   statusMessage?: string;
   driver: string;
@@ -14,8 +12,6 @@ export interface CommandCenterHeaderProps {
 
 export function CommandCenterHeader({
   season,
-  seasons,
-  onChangeSeason,
   statusState,
   statusMessage,
   driver,
@@ -92,24 +88,8 @@ export function CommandCenterHeader({
             <path d="M1 11 L9 1 L26 1 L22 5 L12 5 L7 11 Z" fill="#E10600" />
             <path d="M21 11 L29 1 L35 1 L27 11 Z" fill="#FF3030" />
           </svg>
-          <span className="tracking-wider text-[#9BA5B4]">FIA PIT WALL</span>
+          <span className="tracking-wider text-[#9BA5B4]">FIA PIT WALL · {season}</span>
         </div>
-
-        <label className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#151E2A] px-2.5 py-1 text-xs">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-[#9BA5B4]">Season</span>
-          <select
-            aria-label="Header Season"
-            value={season}
-            onChange={(e) => onChangeSeason(Number(e.target.value))}
-            className="bg-transparent font-mono text-xs font-semibold text-[#F2F4F7] focus:outline-none cursor-pointer"
-          >
-            {seasons.map((yr) => (
-              <option key={yr} value={yr} className="bg-[#101722] text-[#F2F4F7]">
-                {yr}
-              </option>
-            ))}
-          </select>
-        </label>
 
         <div
           className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#151E2A] px-2.5 py-1 text-xs"
