@@ -165,15 +165,15 @@ export function PerformanceIntelligence() {
                 key={opt.id}
                 className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs cursor-pointer select-none transition-all ${
                   active
-                    ? 'border-[#ff1e2d]/70 bg-[#ff1e2d]/16 text-white'
-                    : 'border-white/[0.08] bg-[#171b26] text-slate-400 hover:border-white/[0.16] hover:text-white'
+                    ? 'border-[#E10600]/70 bg-[#E10600]/16 text-white'
+                    : 'border-white/[0.08] bg-[#151E2A] text-slate-400 hover:border-white/[0.16] hover:text-white'
                 }`}
               >
                 <input
                   type="checkbox"
                   checked={active}
                   onChange={() => toggleVar(opt.id)}
-                  className="accent-[#ff1e2d]"
+                  className="accent-[#E10600]"
                 />
                 <CheckSquare className="h-3.5 w-3.5" />
                 <span>{opt.label}</span>
@@ -330,12 +330,12 @@ export function PerformanceIntelligence() {
             loading={loading}
             empty={!loading && !pca?.distributions?.histogram?.length}
             action={
-              <div className="inline-flex rounded-lg border border-white/[0.08] bg-[#12151e] p-0.5 text-[11px]">
+              <div className="inline-flex rounded-lg border border-white/[0.08] bg-[#101722] p-0.5 text-[11px]">
                 <button
                   type="button"
                   onClick={() => setDistMode('drivers')}
                   className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
-                    distMode === 'drivers' ? 'bg-[#ff1e2d]/18 text-white border border-[#ff1e2d]/45' : 'text-slate-400 border border-transparent hover:text-white'
+                    distMode === 'drivers' ? 'bg-[#E10600]/18 text-white border border-[#E10600]/45' : 'text-slate-400 border border-transparent hover:text-white'
                   }`}
                 >
                   By Driver
@@ -344,7 +344,7 @@ export function PerformanceIntelligence() {
                   type="button"
                   onClick={() => setDistMode('compounds')}
                   className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
-                    distMode === 'compounds' ? 'bg-[#ff1e2d]/18 text-white border border-[#ff1e2d]/45' : 'text-slate-400 border border-transparent hover:text-white'
+                    distMode === 'compounds' ? 'bg-[#E10600]/18 text-white border border-[#E10600]/45' : 'text-slate-400 border border-transparent hover:text-white'
                   }`}
                 >
                   By Compound
@@ -390,7 +390,7 @@ export function PerformanceIntelligence() {
                 <tbody className="divide-y divide-white/[0.05]">
                   {pca.distributions.driver_box_stats.map((d) => (
                     <tr key={d.driver} className="hover:bg-white/[0.02]">
-                      <td className={`py-1.5 pr-3 font-mono font-semibold ${d.driver === activeDriver ? 'text-[#ff1e2d]' : 'text-white'}`}>
+                      <td className={`py-1.5 pr-3 font-mono font-semibold ${d.driver === activeDriver ? 'text-[#E10600]' : 'text-white'}`}>
                         {d.driver}
                       </td>
                       <td className="py-1.5 pr-3 font-mono tabular-nums text-slate-300">{d.min.toFixed(2)}s</td>
@@ -506,7 +506,7 @@ export function PerformanceIntelligence() {
                   if (!active || !payload?.length) return null;
                   const p = payload[0].payload;
                   return (
-                    <div className="rounded-xl border border-white/[0.12] bg-[#12151e]/95 p-2.5 text-xs shadow-2xl">
+                    <div className="rounded-xl border border-white/[0.12] bg-[#101722]/95 p-2.5 text-xs shadow-2xl">
                       <div className="font-semibold text-white">
                         {p.driver} — {p.name}
                       </div>

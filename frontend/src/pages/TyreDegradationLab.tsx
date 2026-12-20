@@ -204,9 +204,9 @@ export function TyreDegradationLab() {
                 type="checkbox"
                 checked={excludeOutliers}
                 onChange={(e) => onToggleExcludeOutliers(e.target.checked)}
-                className="accent-[#ff1e2d] h-3.5 w-3.5"
+                className="accent-[#E10600] h-3.5 w-3.5"
               />
-              <Filter className="h-3.5 w-3.5 text-[#ff1e2d]" />
+              <Filter className="h-3.5 w-3.5 text-[#E10600]" />
               <span>Exclude pit, SC &amp; traffic outliers</span>
             </label>
 
@@ -261,11 +261,11 @@ export function TyreDegradationLab() {
                 if (!active || !payload?.length) return null;
                 const d = payload[0].payload;
                 return (
-                  <div className="rounded-xl border border-white/[0.12] bg-[#12151e]/95 backdrop-blur p-2.5 text-xs space-y-1 shadow-2xl">
+                  <div className="rounded-xl border border-white/[0.12] bg-[#101722]/95 backdrop-blur p-2.5 text-xs space-y-1 shadow-2xl">
                     <div className="font-semibold text-white">
                       Lap {d.lap} · Age {d.tyre_age} · {d.compound} (Stint {d.stint})
                     </div>
-                    <div className="font-mono text-[#ff1e2d] font-semibold">Measured: {d.measured_lap_time.toFixed(3)}s</div>
+                    <div className="font-mono text-[#E10600] font-semibold">Measured: {d.measured_lap_time.toFixed(3)}s</div>
                     <div className="font-mono text-cyan-400">Model-Estimated (Linear): {d.linear_pred.toFixed(3)}s</div>
                     <div className="font-mono text-slate-400">
                       95% Band: [{d.linear_band_low.toFixed(2)}s, {d.linear_band_high.toFixed(2)}s]
@@ -544,13 +544,13 @@ export function TyreDegradationLab() {
 
       {/* Forward Tyre-Age OLS Projection (+5 Laps, Model-Estimated) */}
       {degradation?.compound_forecasts && Object.keys(degradation.compound_forecasts).length > 0 && (
-        <div className="telemetry-panel rounded-xl p-4 sm:p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div className="telemetry-panel rounded-xl p-4 sm:p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="font-display text-sm font-semibold text-white">
-                Forward Tyre-Age Forecast (+5 Laps Beyond Observed Stint)
+                Tyre Life Horizon &amp; Forward Forecast (+5 Laps Beyond Observed Stint)
               </h2>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-[#9BA5B4]">
                 Model-Estimated extrapolation T = T0 + kL with widening 95% Student-t prediction intervals
               </p>
             </div>
@@ -558,11 +558,50 @@ export function TyreDegradationLab() {
               MODEL-ESTIMATED EXTRAPOLATION
             </span>
           </div>
+
+          {/* Tyre Life & Pace-Loss Horizon Summary per Compound */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            {Object.entries(degradation.per_compound_linear).map(([comp, fit]) => {
+              const obsAges = (degradation.series || [])
+                .filter((s) => s.compound === comp)
+                .map((s) => s.tyre_age);
+              const maxObsAge = obsAges.length ? Math.max(...obsAges) : null;
+              const horizon1s = fit.k > 0.005 ? Math.round(1.0 / fit.k) : null;
+              return (
+                <div key={`life-${comp}`} className="pitwall-subcard rounded-lg p-3 space-y-1.5 text-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono font-bold" style={{ color: COMPOUND_COLORS[comp] || '#F2F4F7' }}>
+                      {comp} Tyre Life
+                    </span>
+                    <span className="font-mono text-[10.5px] text-[#9BA5B4]">R² {fit.r2.toFixed(2)}</span>
+                  </div>
+                  <div className="flex justify-between text-[11px]">
+                    <span className="text-[#9BA5B4]">Pace loss / 10 laps:</span>
+                    <span className="font-mono text-[#F2F4F7]">
+                      {fit.k >= 0 ? '+' : ''}
+                      {(fit.k * 10).toFixed(2)}s
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-[11px]">
+                    <span className="text-[#9BA5B4]">Observed max age:</span>
+                    <span className="font-mono text-[#F2F4F7]">{maxObsAge !== null ? `${maxObsAge} laps` : 'Unavailable'}</span>
+                  </div>
+                  <div className="flex justify-between text-[11px]">
+                    <span className="text-[#9BA5B4]">Est. +1.0s loss horizon:</span>
+                    <span className="font-mono text-cyan-300">
+                      {horizon1s !== null ? `~${horizon1s} laps` : 'Flat / Negative k'}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {Object.entries(degradation.compound_forecasts).map(([comp, rows]) => (
               <div key={comp} className="pitwall-subcard rounded-lg p-3">
                 <div className="text-xs font-mono font-semibold mb-2" style={{ color: COMPOUND_COLORS[comp] || '#fff' }}>
-                  {comp} Compound
+                  {comp} Compound (+5 Laps)
                 </div>
                 <table className="w-full text-left text-[11px]">
                   <thead className="border-b border-white/[0.08] text-slate-400">
@@ -603,12 +642,12 @@ export function TyreDegradationLab() {
             loading={loading}
             empty={!loading && residualsData.length === 0}
             action={
-              <div className="inline-flex rounded-lg border border-white/[0.08] bg-[#12151e] p-0.5 text-[11px]">
+              <div className="inline-flex rounded-lg border border-white/[0.08] bg-[#101722] p-0.5 text-[11px]">
                 <button
                   type="button"
                   onClick={() => setResidualModel('linear')}
                   className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
-                    residualModel === 'linear' ? 'bg-[#ff1e2d]/18 text-white border border-[#ff1e2d]/45' : 'text-slate-400 border border-transparent hover:text-white'
+                    residualModel === 'linear' ? 'bg-[#E10600]/18 text-white border border-[#E10600]/45' : 'text-slate-400 border border-transparent hover:text-white'
                   }`}
                 >
                   Linear (T0 + kL)
@@ -619,7 +658,7 @@ export function TyreDegradationLab() {
                   title={degradation?.advanced.insufficient_samples ? 'Requires at least 6 clean laps' : undefined}
                   onClick={() => setResidualModel('advanced')}
                   className={`rounded-md px-2.5 py-1 font-medium disabled:opacity-40 disabled:cursor-not-allowed transition-colors ${
-                    residualModel === 'advanced' ? 'bg-[#ff1e2d]/18 text-white border border-[#ff1e2d]/45' : 'text-slate-400 border border-transparent hover:text-white'
+                    residualModel === 'advanced' ? 'bg-[#E10600]/18 text-white border border-[#E10600]/45' : 'text-slate-400 border border-transparent hover:text-white'
                   }`}
                 >
                   Multivariate
@@ -648,11 +687,11 @@ export function TyreDegradationLab() {
                     if (!active || !payload?.length) return null;
                     const p = payload[0].payload;
                     return (
-                      <div className="rounded-xl border border-white/[0.12] bg-[#12151e]/95 backdrop-blur p-2.5 text-xs space-y-0.5 shadow-2xl">
+                      <div className="rounded-xl border border-white/[0.12] bg-[#101722]/95 backdrop-blur p-2.5 text-xs space-y-0.5 shadow-2xl">
                         <div className="font-semibold text-white">Lap {p.lap} ({p.compound} · Stint {p.stint})</div>
                         <div className="font-mono text-slate-300">Measured: {p.measured.toFixed(3)}s</div>
                         <div className="font-mono text-cyan-400">Model-Estimated: {p.predicted.toFixed(3)}s</div>
-                        <div className="font-mono text-[#ff1e2d] font-semibold">
+                        <div className="font-mono text-[#E10600] font-semibold">
                           Residual: {p.residual >= 0 ? '+' : ''}{p.residual.toFixed(3)}s
                         </div>
                       </div>
@@ -695,7 +734,7 @@ export function TyreDegradationLab() {
               type="checkbox"
               checked={showOutliersOnly}
               onChange={(e) => setShowOutliersOnly(e.target.checked)}
-              className="accent-[#ff1e2d]"
+              className="accent-[#E10600]"
             />
             <span>Show flagged outliers only ({degradation?.n_outliers ?? 0})</span>
           </label>
@@ -706,7 +745,7 @@ export function TyreDegradationLab() {
         ) : (
           <div className="overflow-x-auto max-h-96 overflow-y-auto rounded-lg border border-white/[0.06]">
             <table className="w-full text-left text-xs">
-              <thead className="sticky top-0 bg-[#171b26] border-b border-white/[0.08] text-slate-400">
+              <thead className="sticky top-0 bg-[#151E2A] border-b border-white/[0.08] text-slate-400">
                 <tr>
                   <th className="py-2.5 px-3 font-semibold">Lap</th>
                   <th className="py-2.5 pr-4 font-semibold">Tyre Age</th>
@@ -718,7 +757,7 @@ export function TyreDegradationLab() {
               </thead>
               <tbody className="divide-y divide-white/[0.05]">
                 {lapTableRows.map((row) => (
-                  <tr key={row.lap} className={`hover:bg-white/[0.025] transition-colors ${row.is_outlier ? 'bg-[#ff1e2d]/[0.06]' : ''}`}>
+                  <tr key={row.lap} className={`hover:bg-white/[0.025] transition-colors ${row.is_outlier ? 'bg-[#E10600]/[0.06]' : ''}`}>
                     <td className="py-2 px-3 font-mono tabular-nums text-slate-300">{row.lap}</td>
                     <td className="py-2 pr-4 font-mono tabular-nums text-slate-300">{row.tyre_age}</td>
                     <td className="py-2 pr-4 font-mono tabular-nums font-medium text-white">{row.lap_time.toFixed(3)}s</td>

@@ -428,7 +428,7 @@ export function StrategySimulator() {
                   />
                   <span
                     className={`rounded px-2 py-0.5 text-[11px] font-mono font-medium shrink-0 ${
-                      valid ? 'bg-emerald-500/15 text-emerald-300' : 'bg-[#ff1e2d]/20 text-rose-300'
+                      valid ? 'bg-emerald-500/15 text-emerald-300' : 'bg-[#E10600]/20 text-rose-300'
                     }`}
                   >
                     {sum} / {raceLaps} laps
@@ -454,7 +454,7 @@ export function StrategySimulator() {
                         width: `${Math.max(4, (st.laps / Math.max(1, sum)) * 100)}%`,
                         backgroundColor: COMPOUND_COLORS[st.compound] || '#94a3b8',
                       }}
-                      className="h-full border-r border-[#090b0f] last:border-r-0"
+                      className="h-full border-r border-[#080B10] last:border-r-0"
                       title={`Stint ${idx + 1}: ${st.compound} (${st.laps} laps)`}
                     />
                   ))}
@@ -468,10 +468,10 @@ export function StrategySimulator() {
                     onChange={(e) => setStrategyStops(sIdx, Number(e.target.value))}
                     className="pitwall-input px-2.5 py-1 text-xs"
                   >
-                    <option value={0} className="bg-[#12151e]">0 Stops (1 Stint)</option>
-                    <option value={1} className="bg-[#12151e]">1 Stop (2 Stints)</option>
-                    <option value={2} className="bg-[#12151e]">2 Stops (3 Stints)</option>
-                    <option value={3} className="bg-[#12151e]">3 Stops (4 Stints)</option>
+                    <option value={0} className="bg-[#101722]">0 Stops (1 Stint)</option>
+                    <option value={1} className="bg-[#101722]">1 Stop (2 Stints)</option>
+                    <option value={2} className="bg-[#101722]">2 Stops (3 Stints)</option>
+                    <option value={3} className="bg-[#101722]">3 Stops (4 Stints)</option>
                   </select>
                 </label>
 
@@ -485,9 +485,9 @@ export function StrategySimulator() {
                         onChange={(e) => updateStint(sIdx, stIdx, { compound: e.target.value as Compound })}
                         className="pitwall-input px-2 py-1 text-xs font-mono flex-1"
                       >
-                        <option value="SOFT" className="bg-[#12151e]">SOFT</option>
-                        <option value="MEDIUM" className="bg-[#12151e]">MEDIUM</option>
-                        <option value="HARD" className="bg-[#12151e]">HARD</option>
+                        <option value="SOFT" className="bg-[#101722]">SOFT</option>
+                        <option value="MEDIUM" className="bg-[#101722]">MEDIUM</option>
+                        <option value="HARD" className="bg-[#101722]">HARD</option>
                       </select>
                       <input
                         aria-label={`${strat.name} Stint ${stIdx + 1} Laps`}

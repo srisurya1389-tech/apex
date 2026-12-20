@@ -212,7 +212,7 @@ export function ReportsExports() {
       <SectionHeader
         eyebrow="PIT WALL · REPRODUCIBLE ARCHIVES & PDF EXPORTS"
         title="Reports & Exports"
-        badge={<FileText className="h-4 w-4 text-[#ff1e2d]" />}
+        badge={<FileText className="h-4 w-4 text-[#E10600]" />}
         subtitle="Generate styled ReportLab engineering PDFs, combined laps & degradation CSVs, or manage persistent snapshots"
         actions={
           <>
@@ -289,7 +289,7 @@ export function ReportsExports() {
                     type="checkbox"
                     checked={selectedSections.includes(opt.id)}
                     onChange={() => toggleSection(opt.id)}
-                    className="accent-[#ff1e2d]"
+                    className="accent-[#E10600]"
                   />
                   <span>{opt.label}</span>
                 </label>
@@ -397,7 +397,7 @@ function ReportRow({
   formatDate: (iso: string) => string;
 }) {
   const kindColors: Record<string, string> = {
-    degradation: '#ff1e2d',
+    degradation: '#E10600',
     strategy: '#22d3ee',
     pca: '#10b981',
     telemetry: '#f59e0b',
@@ -461,7 +461,7 @@ function ReportRow({
       </div>
 
       {isExpanded && (
-        <div className="border-t border-white/[0.06] bg-[#0c0e14] p-4">
+        <div className="border-t border-white/[0.06] bg-[#0B1018] p-4">
           <pre className="font-mono text-[11px] text-slate-300 overflow-auto max-h-64">
             {JSON.stringify(report.payload, null, 2)}
           </pre>

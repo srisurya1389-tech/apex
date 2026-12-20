@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { ArrowRight, Disc } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import {
+  Area,
   CartesianGrid,
   ComposedChart,
   Legend,
@@ -43,6 +44,7 @@ interface CompoundLapRow {
   HARD?: number;
   OTHER?: number;
   trend?: number;
+  bandRange?: [number, number];
 }
 
 function CustomLapTooltip({
@@ -70,6 +72,11 @@ function CustomLapTooltip({
           OLS Trend (T0 + kL): {row.trend.toFixed(3)}s
         </div>
       )}
+      {row.bandRange && (
+        <div className="font-mono text-[#9BA5B4] tabular-nums">
+          95% CI: [{row.bandRange[0].toFixed(2)}s, {row.bandRange[1].toFixed(2)}s]
+        </div>
+      )}
     </div>
   );
 }
@@ -86,16 +93,21 @@ export function TyreDegradationChart({
   fallback,
 }: TyreDegradationChartProps) {
   const rows = useMemo<CompoundLapRow[]>(() => {
-    const trendByLap = new Map((degradation?.series || []).map((s) => [s.lap, s.linear_pred]));
+    const regByLap = new Map((degradation?.series || []).map((s) => [s.lap, s]));
     return laps.map((l) => {
       const compUpper = (l.compound || 'UNKNOWN').toUpperCase();
+      const reg = regByLap.get(l.lap);
       const row: CompoundLapRow = {
         lap: l.lap,
         tyre_age: l.tyre_age,
         stint: l.stint,
         compound: compUpper,
         lap_time: l.lap_time,
-        trend: trendByLap.get(l.lap),
+        trend: reg?.linear_pred,
+        bandRange:
+          reg && Number.isFinite(reg.linear_band_low) && Number.isFinite(reg.linear_band_high)
+            ? [reg.linear_band_low, reg.linear_band_high]
+            : undefined,
       };
       if (compUpper === 'SOFT') row.SOFT = l.lap_time;
       else if (compUpper === 'MEDIUM') row.MEDIUM = l.lap_time;
@@ -207,6 +219,15 @@ export function TyreDegradationChart({
             content={<CustomLapTooltip />}
           />
           <Legend wrapperStyle={{ fontSize: 11 }} />
+          <Area
+            type="monotone"
+            dataKey="bandRange"
+            name="95% Student-t CI"
+            stroke="none"
+            fill={CHART_COLORS.cyan}
+            fillOpacity={0.14}
+            isAnimationActive={false}
+          />
           {hasSoft && (
             <Line
               type="monotone"

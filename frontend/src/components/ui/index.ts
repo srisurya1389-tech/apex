@@ -7,6 +7,8 @@ export type { ChartCardProps } from './ChartCard';
 export { SectionHeader } from './SectionHeader';
 export type { SectionHeaderProps } from './SectionHeader';
 
+export { CinematicBackdrop } from './CinematicBackdrop';
+
 export { AnimatedNumber } from './AnimatedNumber';
 
 export { LoadingSkeleton } from './LoadingSkeleton';

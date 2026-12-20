@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sidebar } from '../components/layout/Sidebar';
 import { TopBar } from '../components/layout/TopBar';
+import { CinematicBackdrop } from '../components/ui';
 import {
   useCircuits,
   useDrivers,
@@ -134,10 +135,11 @@ export function MainLayout() {
   const isCommandCenter = location.pathname === '/command' || location.pathname === '/';
 
   return (
-    <div className="min-h-screen bg-[#080B10] text-[#F2F4F7] flex overflow-x-hidden">
+    <div className="relative min-h-screen bg-[#080B10] text-[#F2F4F7] flex overflow-x-hidden">
+      <CinematicBackdrop />
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} sourceMode={sourceMode} statusState={statusState} />
 
-      <div className="flex-1 lg:pl-[212px] min-w-0 w-full flex flex-col overflow-x-hidden">
+      <div className="relative z-10 flex-1 lg:pl-[212px] min-w-0 w-full flex flex-col overflow-x-hidden">
         {!isCommandCenter && (
           <TopBar
             sourceMode={sourceMode}

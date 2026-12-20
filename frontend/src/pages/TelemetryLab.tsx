@@ -4,6 +4,7 @@ import {
   CartesianGrid,
   Line,
   LineChart,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -21,6 +22,7 @@ import {
   SectionHeader,
 } from '../components/ui';
 import { ErrorState } from '../components/StateCards';
+import { TelemetryCarVisualizer } from '../components/telemetry/TelemetryCarVisualizer';
 import type {
   DataSourceMode,
   OpenF1SessionInsights,
@@ -77,6 +79,7 @@ export function TelemetryLab() {
   const [loading, setLoading] = useState(true);
   const [compareLoading, setCompareLoading] = useState(false);
   const [error, setError] = useState('');
+  const [telemetrySampleIdx, setTelemetrySampleIdx] = useState(0);
 
   const availableCompareDrivers = useMemo(
     () => drivers.filter((d) => d !== driver),
@@ -298,7 +301,7 @@ export function TelemetryLab() {
               : primary?.label || 'Loading telemetry...'
         }
         actions={
-          <div className="flex flex-wrap items-center gap-1 rounded-lg border border-white/[0.08] bg-[#12151e] p-1">
+          <div className="flex flex-wrap items-center gap-1 rounded-lg border border-white/[0.08] bg-[#101722] p-1">
             {(Object.entries(CHANNEL_CONFIG) as Array<[Channel, { label: string; unit: string; color: string }]>).map(
               ([key, cfg]) => {
                 const active = channel === key;
@@ -309,7 +312,7 @@ export function TelemetryLab() {
                     onClick={() => setChannel(key)}
                     className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-all ${
                       active
-                        ? 'bg-[#1e2331] text-white border border-white/[0.16] shadow-sm'
+                        ? 'bg-[#1b2636] text-white border border-white/[0.16] shadow-sm'
                         : 'text-slate-400 border border-transparent hover:text-white'
                     }`}
                   >
@@ -335,7 +338,7 @@ export function TelemetryLab() {
               className="pitwall-input px-2.5 py-1 text-xs font-mono"
             >
               {stintsData?.laps.map((l) => (
-                <option key={l.lap} value={l.lap} className="bg-[#12151e]">
+                <option key={l.lap} value={l.lap} className="bg-[#101722]">
                   Lap {l.lap} ({l.compound}, age {l.tyre_age}, {l.lap_time.toFixed(3)}s)
                 </option>
               ))}
@@ -347,7 +350,7 @@ export function TelemetryLab() {
               type="checkbox"
               checked={showCompare}
               onChange={(e) => setShowCompare(e.target.checked)}
-              className="accent-[#ff1e2d] h-3.5 w-3.5"
+              className="accent-[#E10600] h-3.5 w-3.5"
             />
             <span>Compare Driver</span>
           </label>
@@ -362,9 +365,9 @@ export function TelemetryLab() {
                   onChange={(e) => setCompareDriver(e.target.value)}
                   className="pitwall-input px-2 py-1 text-xs font-mono"
                 >
-                  <option value="" className="bg-[#12151e]">Select driver</option>
+                  <option value="" className="bg-[#101722]">Select driver</option>
                   {availableCompareDrivers.map((code) => (
-                    <option key={code} value={code} className="bg-[#12151e]">
+                    <option key={code} value={code} className="bg-[#101722]">
                       {code}
                     </option>
                   ))}
@@ -513,6 +516,13 @@ export function TelemetryLab() {
                 isAnimationActive={false}
               />
             )}
+            {primary && primary.distance[telemetrySampleIdx] !== undefined && (
+              <ReferenceLine
+                x={primary.distance[telemetrySampleIdx]}
+                stroke="#FF3030"
+                strokeDasharray="3 3"
+              />
+            )}
           </LineChart>
         </ResponsiveContainer>
 
@@ -530,7 +540,7 @@ export function TelemetryLab() {
           )}
           {delta && channel !== 'rpm' && channel !== 'gear' && (
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-0.5 w-5 bg-[#ff1e2d]" />
+              <span className="h-0.5 w-5 bg-[#E10600]" />
               Delta (Compare − Primary)
             </span>
           )}
@@ -551,6 +561,15 @@ export function TelemetryLab() {
           />
         ))}
       </div>
+
+      {/* Optional Interactive 3D Open-Wheel Car Telemetry Visualizer */}
+      <TelemetryCarVisualizer
+        telemetry={primary}
+        driver={driver}
+        lap={selectedLap}
+        selectedIndex={telemetrySampleIdx}
+        onChangeIndex={setTelemetrySampleIdx}
+      />
         </>
       )}
 
@@ -646,7 +665,7 @@ function MiniChannelChart({
         type="button"
         onClick={onClick}
         className={`rounded-xl border p-2.5 h-24 flex flex-col justify-between transition-all ${
-          active ? 'border-[#ff1e2d]/75 bg-[#ff1e2d]/10' : 'border-white/[0.08] bg-[#12151e]'
+          active ? 'border-[#E10600]/75 bg-[#E10600]/10' : 'border-white/[0.08] bg-[#101722]'
         }`}
       >
         <div className="flex items-center justify-between w-full">
@@ -675,8 +694,8 @@ function MiniChannelChart({
       onClick={onClick}
       className={`rounded-xl border p-2.5 h-24 flex flex-col justify-between transition-all ${
         active
-          ? 'border-[#ff1e2d]/75 bg-[#ff1e2d]/10 shadow-[0_0_0_1px_rgba(255,30,45,0.2)]'
-          : 'border-white/[0.08] bg-[#12151e] hover:border-white/[0.16]'
+          ? 'border-[#E10600]/75 bg-[#E10600]/10 shadow-[0_0_0_1px_rgba(255,30,45,0.2)]'
+          : 'border-white/[0.08] bg-[#101722] hover:border-white/[0.16]'
       }`}
       style={{ cursor: 'pointer' }}
     >

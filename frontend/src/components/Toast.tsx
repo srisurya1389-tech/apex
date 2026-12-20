@@ -49,7 +49,7 @@ function ToastContainer() {
 
   const accentClasses = {
     success: 'border-emerald-500/40 text-emerald-400',
-    error: 'border-[#ff1e2d]/50 text-rose-400',
+    error: 'border-[#E10600]/50 text-rose-400',
     warning: 'border-amber-500/40 text-amber-400',
     info: 'border-cyan-500/35 text-cyan-400',
   };
@@ -71,7 +71,7 @@ function ToastContainer() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 8 }}
               transition={{ duration: 0.16 }}
-              className={`pointer-events-auto flex items-center gap-2.5 rounded-lg border bg-[#12151e]/95 backdrop-blur px-3.5 py-2.5 shadow-xl text-xs ${accent}`}
+              className={`pointer-events-auto flex items-center gap-2.5 rounded-lg border bg-[#101722]/95 backdrop-blur px-3.5 py-2.5 shadow-xl text-xs ${accent}`}
             >
               <Icon className="h-4 w-4 shrink-0" />
               <span className="text-gray-100 flex-1">{toast.message}</span>

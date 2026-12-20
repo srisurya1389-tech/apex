@@ -53,7 +53,7 @@ export function VectorRowInput({ label, values, onChange, prefix = 'v' }: Vector
       <div className="text-[11px] font-medium text-slate-400">{label}</div>
       <div className="flex flex-wrap gap-2">
         {values.map((val, idx) => (
-          <label key={idx} className="pitwall-subcard flex items-center gap-1.5 rounded-md px-2 py-1 focus-within:border-[#ff1e2d]/60">
+          <label key={idx} className="pitwall-subcard flex items-center gap-1.5 rounded-md px-2 py-1 focus-within:border-[#E10600]/60">
             <span className="text-[10px] font-mono text-slate-400">
               {prefix}
               <sub>{idx + 1}</sub>
@@ -96,7 +96,7 @@ export function MatrixGridInput({
   return (
     <div className="space-y-1.5">
       <div className="text-[11px] font-medium text-slate-400">{label}</div>
-      <div className="inline-block rounded-lg border border-white/[0.08] bg-[#12151e] p-2.5 overflow-x-auto max-w-full">
+      <div className="inline-block rounded-lg border border-white/[0.08] bg-[#101722] p-2.5 overflow-x-auto max-w-full">
         <div className="space-y-1.5">
           {matrix.map((row, rIdx) => (
             <div key={rIdx} className="flex items-center gap-1.5">
@@ -117,7 +117,7 @@ export function MatrixGridInput({
               ))}
               {rhsVector && onRhsChange && (
                 <>
-                  <span className="px-1 font-mono text-xs text-[#ff1e2d]">|</span>
+                  <span className="px-1 font-mono text-xs text-[#E10600]">|</span>
                   <input
                     type="number"
                     step="any"
@@ -156,7 +156,7 @@ export function CoeffRowInput({ label = 'Coefficients (highest power to constant
           const power = deg - idx;
           const powerLabel = power === 0 ? 'const' : power === 1 ? 'x' : `x^${power}`;
           return (
-            <label key={idx} className="pitwall-subcard flex items-center gap-1.5 rounded-md px-2 py-1 focus-within:border-[#ff1e2d]/60">
+            <label key={idx} className="pitwall-subcard flex items-center gap-1.5 rounded-md px-2 py-1 focus-within:border-[#E10600]/60">
               <span className="text-[10px] font-mono text-slate-400">{powerLabel}</span>
               <input
                 type="number"
@@ -190,7 +190,7 @@ export function MatrixDisplay({
   const maxAbs = Math.max(...flatNums, 1);
 
   return (
-    <div className="rounded-lg border border-white/[0.08] bg-[#0e1118] p-2.5 overflow-x-auto">
+    <div className="rounded-lg border border-white/[0.08] bg-[#0B1018] p-2.5 overflow-x-auto">
       <div className="text-[11px] font-medium text-slate-400 mb-1.5">{title}</div>
       <table className="border-collapse font-mono text-[11px]">
         <tbody>
@@ -224,9 +224,9 @@ export function MatrixDisplay({
 
 export function ResultStat({ label, value, accent = false }: { label: string; value: string; accent?: boolean }) {
   return (
-    <div className="rounded-lg border border-white/[0.08] bg-[#0e1118] px-3 py-2">
+    <div className="rounded-lg border border-white/[0.08] bg-[#0B1018] px-3 py-2">
       <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400">{label}</div>
-      <div className={`mt-0.5 font-mono text-sm font-semibold ${accent ? 'text-[#ff1e2d]' : 'text-white'} break-all`}>
+      <div className={`mt-0.5 font-mono text-sm font-semibold ${accent ? 'text-[#E10600]' : 'text-white'} break-all`}>
         {value}
       </div>
     </div>
@@ -257,7 +257,7 @@ export function Vector2DPlot({ vectors, title }: { vectors: PlotVectorItem[]; ti
   ];
 
   return (
-    <div className="rounded-lg border border-[#232838] bg-[#0b0d12] p-3">
+    <div className="rounded-lg border border-[#232838] bg-[#0B1018] p-3">
       <div className="text-[11px] font-medium text-[#8b909c] mb-2">{title}</div>
       <div className="flex flex-col sm:flex-row items-center gap-4">
         <svg viewBox={`0 0 ${size} ${size}`} className="w-56 h-56 shrink-0 rounded bg-[#080a0f] border border-[#1a1e2b]">
@@ -343,7 +343,7 @@ export function PolynomialCurveChart({
 }) {
   if (!points || points.length === 0) return null;
   return (
-    <div className="rounded-lg border border-white/[0.08] bg-[#0e1118] p-3">
+    <div className="rounded-lg border border-white/[0.08] bg-[#0B1018] p-3">
       <div className="text-[11px] font-medium text-slate-400 mb-2">{title}</div>
       <div className="h-56 w-full">
         <ResponsiveContainer width="100%" height="100%">
@@ -432,7 +432,7 @@ export function ModuleSectionShell({
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-white/[0.08] pb-3">
         <div>
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center justify-center rounded bg-[#ff1e2d]/16 border border-[#ff1e2d]/40 px-2 py-0.5 font-mono text-[10.5px] font-semibold text-[#ff1e2d]">
+            <span className="inline-flex items-center justify-center rounded bg-[#E10600]/16 border border-[#E10600]/40 px-2 py-0.5 font-mono text-[10.5px] font-semibold text-[#E10600]">
               MODULE {number}
             </span>
             <h2 className="font-display text-base font-semibold text-white">{title}</h2>
@@ -478,8 +478,8 @@ export function ModuleSectionShell({
           <p className="mt-1.5 text-xs leading-relaxed text-slate-300">{definition}</p>
         </div>
         <div className="pitwall-subcard rounded-lg p-3">
-          <div className="text-[10.5px] font-mono font-semibold uppercase tracking-wider text-[#ff1e2d]">Formula</div>
-          <div className="mt-1.5 rounded bg-[#0e1118] border border-white/[0.06] px-2.5 py-2 font-mono text-xs text-slate-100 whitespace-pre-wrap">
+          <div className="text-[10.5px] font-mono font-semibold uppercase tracking-wider text-[#E10600]">Formula</div>
+          <div className="mt-1.5 rounded bg-[#0B1018] border border-white/[0.06] px-2.5 py-2 font-mono text-xs text-slate-100 whitespace-pre-wrap">
             {formula}
           </div>
         </div>
@@ -502,7 +502,7 @@ export function ModuleSectionShell({
         <div className="pitwall-subcard rounded-lg p-4 space-y-3">
           <div className="text-[10.5px] font-mono font-semibold uppercase tracking-wider text-slate-400">Final Result</div>
           {error ? (
-            <div className="rounded-lg border border-[#ff1e2d]/35 bg-[#ff1e2d]/10 p-3 text-xs text-rose-200">
+            <div className="rounded-lg border border-[#E10600]/35 bg-[#E10600]/10 p-3 text-xs text-rose-200">
               {error}
             </div>
           ) : (

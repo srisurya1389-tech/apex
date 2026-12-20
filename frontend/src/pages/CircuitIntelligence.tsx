@@ -248,10 +248,10 @@ export function CircuitIntelligence() {
             className="pitwall-input px-3 py-1.5 text-xs font-medium"
           >
             {!circuitInfo && activeEvent && (
-              <option value={activeEvent} className="bg-[#12151e]">{activeEvent}</option>
+              <option value={activeEvent} className="bg-[#101722]">{activeEvent}</option>
             )}
             {circuits.map((c) => (
-              <option key={c.event} value={c.event} className="bg-[#12151e]">
+              <option key={c.event} value={c.event} className="bg-[#101722]">
                 {c.event}
               </option>
             ))}
@@ -396,7 +396,7 @@ export function CircuitIntelligence() {
                           cx={trackData.x[carIndex % trackData.x.length]}
                           cy={trackData.y[carIndex % trackData.x.length]}
                           r="0.024"
-                          fill="#ff1e2d"
+                          fill="#E10600"
                           fillOpacity="0.28"
                         />
                         <circle
@@ -404,7 +404,7 @@ export function CircuitIntelligence() {
                           cy={trackData.y[carIndex % trackData.x.length]}
                           r="0.012"
                           fill="#ffffff"
-                          stroke="#ff1e2d"
+                          stroke="#E10600"
                           strokeWidth="0.005"
                         />
                       </g>
@@ -506,6 +506,68 @@ export function CircuitIntelligence() {
           </div>
         </div>
       </div>
+
+      {/* Multi-Circuit Comparison Matrix */}
+      {circuits.length > 0 && (
+        <section className="telemetry-panel rounded-xl p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 className="font-display text-sm font-semibold text-[#F2F4F7]">
+                Supported Grand Prix Circuit Comparison Matrix
+              </h2>
+              <p className="text-xs text-[#9BA5B4]">
+                Click any Grand Prix row to load its GeoJSON geometry, turns, DRS zones, and degradation baseline
+              </p>
+            </div>
+            <span className="pitwall-subcard rounded-md px-2.5 py-1 text-[11px] font-mono text-[#9BA5B4]">
+              {circuits.length} circuits
+            </span>
+          </div>
+          <div className="overflow-x-auto max-h-80 overflow-y-auto rounded-lg border border-white/10">
+            <table className="w-full text-left text-xs">
+              <thead className="sticky top-0 bg-[#151E2A] border-b border-white/10 text-[#9BA5B4]">
+                <tr>
+                  <th className="py-2.5 px-3 font-semibold">Grand Prix</th>
+                  <th className="py-2.5 pr-3 font-semibold">Circuit</th>
+                  <th className="py-2.5 pr-3 font-semibold">Length</th>
+                  <th className="py-2.5 pr-3 font-semibold">Laps</th>
+                  <th className="py-2.5 pr-3 font-semibold">Turns</th>
+                  <th className="py-2.5 pr-3 font-semibold">DRS</th>
+                  <th className="py-2.5 pr-3 font-semibold">Pit Loss</th>
+                  <th className="py-2.5 pr-3 font-semibold">Downforce</th>
+                  <th className="py-2.5 pr-3 font-semibold">Deg ×</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/[0.05]">
+                {circuits.map((c) => {
+                  const isActive = c.event === activeEvent;
+                  return (
+                    <tr
+                      key={c.event}
+                      onClick={() => handleCircuitSelect(c.event)}
+                      className={`cursor-pointer transition-colors ${
+                        isActive ? 'bg-[#E10600]/15' : 'hover:bg-white/[0.03]'
+                      }`}
+                    >
+                      <td className={`py-2 px-3 font-semibold whitespace-nowrap ${isActive ? 'text-[#FF3030]' : 'text-[#F2F4F7]'}`}>
+                        {c.event}
+                      </td>
+                      <td className="py-2 pr-3 text-[#9BA5B4] whitespace-nowrap">{c.circuit}</td>
+                      <td className="py-2 pr-3 font-mono tabular-nums text-[#F2F4F7]">{c.length_km} km</td>
+                      <td className="py-2 pr-3 font-mono tabular-nums text-[#9BA5B4]">{c.race_laps}</td>
+                      <td className="py-2 pr-3 font-mono tabular-nums text-[#F2F4F7]">{c.turns ?? 'Unavailable'}</td>
+                      <td className="py-2 pr-3 font-mono tabular-nums text-[#F2F4F7]">{c.drs_zones ?? 'Unavailable'}</td>
+                      <td className="py-2 pr-3 font-mono tabular-nums text-[#9BA5B4]">~{c.pit_loss_s}s</td>
+                      <td className="py-2 pr-3 text-[#9BA5B4] whitespace-nowrap">{c.downforce}</td>
+                      <td className="py-2 pr-3 font-mono tabular-nums text-cyan-300">×{c.deg_multiplier}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
     </div>
   );
 }
@@ -540,7 +602,7 @@ function TransformControl({
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="w-full h-1.5 appearance-none rounded-full bg-white/[0.08] accent-[#ff1e2d]"
+        className="w-full h-1.5 appearance-none rounded-full bg-white/[0.08] accent-[#E10600]"
       />
     </div>
   );
@@ -642,7 +704,7 @@ function SectorMarkers({
               cy={y[closestIdx]}
               r={0.012}
               fill={color}
-              stroke="#0d0f15"
+              stroke="#151E2A"
               strokeWidth={0.002}
             />
             <text
@@ -685,7 +747,7 @@ function TrackTooltip({
         height={0.18}
       >
         <div
-          className="rounded-xl border border-white/[0.12] bg-[#12151e]/95 px-3 py-2 text-[11px] shadow-2xl"
+          className="rounded-xl border border-white/[0.12] bg-[#101722]/95 px-3 py-2 text-[11px] shadow-2xl"
           style={{ fontFamily: 'inherit', lineHeight: 1.5 }}
         >
           <div className="font-semibold text-white mb-1">Track Point</div>

@@ -1,6 +1,9 @@
 import { Sigma } from 'lucide-react';
 import { useState } from 'react';
+import { useOutletContext } from 'react-router-dom';
 import { SectionHeader } from '../components/ui';
+import { AppliedMathExplorer } from '../components/math/AppliedMathExplorer';
+import type { DataSourceMode, DegradationAnalysis } from '../types';
 import {
   LinearSystemsSection,
   LinearTransformationsSection,
@@ -29,7 +32,17 @@ const SYLLABUS_INDEX = [
   { id: 'module-10', num: '10', name: 'SVD' },
 ];
 
+interface MathOutletContext {
+  sourceMode: DataSourceMode;
+  season: number;
+  event: string;
+  session: string;
+  driver: string;
+  degradation: DegradationAnalysis | null;
+}
+
 export function MathematicsEngine() {
+  const outlet = useOutletContext<MathOutletContext | undefined>();
   const [selectedId, setSelectedId] = useState<string>('all');
 
   const handleJump = (id: string) => {
@@ -50,7 +63,7 @@ export function MathematicsEngine() {
       <SectionHeader
         eyebrow="NUMERICAL WORKBENCH · 10 APPLIED ALGEBRA MODULES"
         title="Mathematics Engine — 10 Syllabus Modules"
-        badge={<Sigma className="h-4 w-4 text-[#ff1e2d]" />}
+        badge={<Sigma className="h-4 w-4 text-[#E10600]" />}
         subtitle="Interactive linear algebra, numerical methods, and standalone polynomial experiments with step-by-step proofs"
         actions={
           <>
@@ -59,8 +72,8 @@ export function MathematicsEngine() {
               onClick={() => setSelectedId('all')}
               className={`rounded-lg px-2.5 py-1.5 text-[11px] font-medium border transition-all ${
                 selectedId === 'all'
-                  ? 'border-[#ff1e2d]/70 bg-[#ff1e2d]/16 text-white'
-                  : 'border-white/[0.08] bg-[#171b26] text-slate-400 hover:border-white/[0.16] hover:text-white'
+                  ? 'border-[#E10600]/70 bg-[#E10600]/16 text-white'
+                  : 'border-white/[0.08] bg-[#151E2A] text-slate-400 hover:border-white/[0.16] hover:text-white'
               }`}
             >
               Show All 10 Sections
@@ -85,17 +98,26 @@ export function MathematicsEngine() {
                 onClick={() => handleJump(item.id)}
                 className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-left text-[11px] transition-all ${
                   active
-                    ? 'border-[#ff1e2d]/70 bg-[#ff1e2d]/16 text-white font-semibold'
-                    : 'border-white/[0.08] bg-[#171b26] text-slate-300 hover:border-[#ff1e2d]/45 hover:text-white'
+                    ? 'border-[#E10600]/70 bg-[#E10600]/16 text-white font-semibold'
+                    : 'border-white/[0.08] bg-[#151E2A] text-slate-300 hover:border-[#E10600]/45 hover:text-white'
                 }`}
               >
-                <span className="font-mono text-[#ff1e2d]">{item.num}</span>
+                <span className="font-mono text-[#E10600]">{item.num}</span>
                 <span className="truncate">{item.name}</span>
               </button>
             );
           })}
         </div>
       </SectionHeader>
+
+      <AppliedMathExplorer
+        sourceMode={outlet?.sourceMode ?? 'simulated'}
+        season={outlet?.season ?? 2024}
+        event={outlet?.event ?? 'British Grand Prix'}
+        session={outlet?.session ?? 'R'}
+        driver={outlet?.driver ?? 'VER'}
+        degradation={outlet?.degradation ?? null}
+      />
 
       {show('module-1') && <VectorsSection />}
       {show('module-2') && <VectorSpacesSection />}
