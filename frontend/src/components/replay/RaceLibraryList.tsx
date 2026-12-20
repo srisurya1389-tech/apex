@@ -105,11 +105,11 @@ export function RaceLibraryList({
   }, [items, seasonFilter, attachedRecordings]);
 
   return (
-    <div className="flex flex-col flex-1 min-h-0 border-t border-white/[0.06] pt-2.5">
+    <div className="flex flex-col flex-1 min-h-0 border-t border-white/10 pt-2.5">
       <div className="flex items-center justify-between gap-2 px-0.5 mb-2">
-        <div className="flex items-center gap-1.5 text-[10.5px] font-mono uppercase tracking-wider text-white font-semibold">
-          <Layers className="h-3 w-3 text-[#e10600]" />
-          <span>Race Library</span>
+        <div className="flex items-center gap-1.5 text-[10.5px] font-mono uppercase tracking-wider text-[#F2F4F7] font-semibold">
+          <Layers className="h-3 w-3 text-[#E10600]" />
+          <span>Race Library ({mergedItems.length})</span>
         </div>
 
         <div className="flex items-center gap-1">
@@ -117,7 +117,7 @@ export function RaceLibraryList({
             aria-label="Filter race library by season"
             value={seasonFilter}
             onChange={(e) => setSeasonFilter(e.target.value === 'ALL' ? 'ALL' : Number(e.target.value))}
-            className="rounded border border-[#242938] bg-[#11141d] px-1.5 py-0.5 text-[10px] font-mono text-gray-200 focus:outline-none"
+            className="rounded-md border border-white/10 bg-[#151E2A] px-1.5 py-0.5 text-[10px] font-mono text-[#F2F4F7] focus:outline-none"
           >
             <option value="ALL">All yrs</option>
             {seasons.map((yr) => (
@@ -132,7 +132,7 @@ export function RaceLibraryList({
             onClick={() => setAttachOpen((v) => !v)}
             title="Attach authorized footage source for active race"
             aria-label="Attach authorized footage source"
-            className="rounded border border-[#242938] bg-[#11141d] p-1 text-[#94a3b8] hover:text-white hover:border-[#e10600]/50"
+            className="rounded-md border border-white/10 bg-[#151E2A] p-1 text-[#9BA5B4] hover:text-[#F2F4F7] hover:border-[#E10600]/60 transition-colors"
           >
             <FolderPlus className="h-3 w-3" />
           </button>
@@ -208,15 +208,15 @@ export function RaceLibraryList({
         </form>
       )}
 
-      <div className="flex-1 min-h-0 overflow-y-auto space-y-1.5 pr-1">
+      <div className="flex-1 min-h-0 max-h-[185px] overflow-y-auto space-y-1.5 pr-1">
         {loading ? (
           <div className="space-y-1.5">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-12 animate-pulse rounded-md bg-[#12151f] border border-white/[0.04]" />
+              <div key={i} className="h-11 animate-pulse rounded-lg bg-[#151E2A] border border-white/10" />
             ))}
           </div>
         ) : mergedItems.length === 0 ? (
-          <div className="rounded-md border border-[#1f2330] bg-[#0b0d14] p-2.5 text-[10.5px] text-[#8b909c]">
+          <div className="rounded-lg border border-white/10 bg-[#151E2A] p-2.5 text-[10.5px] text-[#9BA5B4]">
             No library recordings match this filter.
           </div>
         ) : (
@@ -230,18 +230,18 @@ export function RaceLibraryList({
                 onClick={() => onSelectRace(item)}
                 className={`w-full text-left rounded-lg border px-2.5 py-2 transition-colors ${
                   isSelected
-                    ? 'border-[#e10600]/80 border-l-[3px] border-l-[#e10600] bg-[#210a0e]'
-                    : 'border-[#1d2230] bg-[#0d1017] hover:border-[#2e354a] hover:bg-[#121622]'
+                    ? 'border-[#E10600]/80 border-l-[3px] border-l-[#E10600] bg-[#E10600]/12'
+                    : 'border-white/10 bg-[#151E2A]/85 hover:border-white/20 hover:bg-[#1b2636]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-1.5">
-                  <span className="text-[11px] font-semibold text-white truncate">{item.event}</span>
-                  <span className="shrink-0 font-mono text-[9.5px] text-[#94a3b8]">
+                  <span className="text-[11px] font-semibold text-[#F2F4F7] truncate">{item.event}</span>
+                  <span className="shrink-0 font-mono text-[9.5px] text-[#9BA5B4]">
                     {item.season} · {item.session} · {activeDriver}
                   </span>
                 </div>
 
-                <div className="mt-1.5 flex flex-wrap items-center justify-between gap-1">
+                <div className="mt-1 flex flex-wrap items-center justify-between gap-1">
                   <span className={`rounded border px-1.5 py-0.5 text-[9px] font-mono font-semibold ${badge.cls}`}>
                     {badge.label}
                   </span>
@@ -251,13 +251,13 @@ export function RaceLibraryList({
                       item.available_cameras.map((cam) => (
                         <span
                           key={cam}
-                          className="rounded border border-white/10 bg-white/[0.04] px-1 py-0.5 text-gray-200"
+                          className="rounded border border-white/10 bg-white/[0.04] px-1 py-0.5 text-[#F2F4F7]"
                         >
                           {CAM_TAG[cam]}
                         </span>
                       ))
                     ) : (
-                      <span className="text-[#6d7485]">No footage</span>
+                      <span className="text-[#6e7b8f]">No footage</span>
                     )}
                   </div>
                 </div>

@@ -63,7 +63,7 @@ export function Sidebar({
       </AnimatePresence>
 
       <aside
-        className={`no-print fixed inset-y-0 left-0 z-50 w-[205px] flex flex-col justify-between border-r border-white/10 bg-[#0B1018] transition-transform duration-200 lg:translate-x-0 ${
+        className={`no-print fixed inset-y-0 left-0 z-50 w-[212px] flex flex-col justify-between border-r border-white/10 bg-[#0B1018] transition-transform duration-200 lg:translate-x-0 ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
         aria-label="Primary Sidebar"
@@ -86,7 +86,7 @@ export function Sidebar({
           </div>
 
           {/* Primary Navigation */}
-          <nav className="px-2.5 py-4 flex flex-col gap-1 overflow-y-auto">
+          <nav className="px-2 py-4 flex flex-col gap-1 overflow-y-auto">
             {NAV_SECTIONS.map((item) => {
               const Icon = item.icon;
               const active = location.pathname === item.path;
@@ -97,7 +97,7 @@ export function Sidebar({
                   onClick={onClose}
                   end
                   className={({ isActive }: { isActive: boolean }) =>
-                    `group relative w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[12px] font-medium transition-all duration-150 ${
+                    `group relative w-full flex items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[11.5px] font-medium transition-all duration-150 ${
                       isActive
                         ? 'bg-[#E10600] text-white shadow-[0_6px_18px_-6px_rgba(225,6,0,0.65)]'
                         : 'text-[#9BA5B4] hover:bg-[#151E2A] hover:text-[#F2F4F7]'

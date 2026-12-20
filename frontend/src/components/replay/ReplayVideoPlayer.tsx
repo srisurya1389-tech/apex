@@ -142,37 +142,37 @@ export function ReplayVideoPlayer({
   return (
     <div ref={containerRef} className="flex flex-col gap-2">
       {/* Strict 16:9 Motorsport Broadcast Monitor Frame */}
-      <div className="relative aspect-video w-full overflow-hidden rounded-lg border border-white/[0.08] bg-[#07090d]">
+      <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-white/10 bg-[#080B10]">
         {!activeRecording || !activeRecording.video_source || videoError ? (
           <div className="flex h-full w-full flex-col justify-between p-3">
-            <div className="flex items-center justify-between gap-2 text-[9.5px] font-mono text-slate-400">
-              <span className="inline-flex items-center gap-1 text-slate-300 shrink-0">
-                <Film className="h-3 w-3 text-[#ff1e2d]" />
+            <div className="flex items-center justify-between gap-2 text-[9.5px] font-mono text-[#9BA5B4]">
+              <span className="inline-flex items-center gap-1 text-[#F2F4F7] shrink-0">
+                <Film className="h-3 w-3 text-[#E10600]" />
                 <span>MONITOR STANDBY</span>
               </span>
               <span className="truncate">{season} · {event} · {driver}</span>
             </div>
 
             <div className="my-auto flex flex-col items-center text-center gap-1.5 px-2">
-              <div className="flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.1] bg-[#171b26] text-amber-300">
+              <div className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-[#151E2A] text-amber-300">
                 <VideoOff className="h-4 w-4" />
               </div>
-              <div className="font-display text-[11.5px] font-semibold text-white">
+              <div className="font-display text-[11.5px] font-semibold text-[#F2F4F7]">
                 {videoError ? 'Video File Missing or Unreadable' : 'Recorded Footage Unavailable'}
               </div>
-              <p className="text-[10px] leading-relaxed text-slate-400 max-w-[235px]">
+              <p className="text-[10px] leading-relaxed text-[#9BA5B4] max-w-[235px]">
                 {videoError ||
                   footage?.reason ||
                   'Attach an authorized local or stream recording below, or inspect reconstructed track motion in 3D Replay mode.'}
               </p>
             </div>
 
-            <div className="flex items-center justify-between border-t border-white/[0.06] pt-1.5 text-[9.5px] font-mono">
-              <span className="text-slate-500">16:9 BROADCAST READY</span>
+            <div className="flex items-center justify-between border-t border-white/10 pt-1.5 text-[9.5px] font-mono">
+              <span className="text-[#6e7b8f]">16:9 BROADCAST READY</span>
               <button
                 type="button"
                 onClick={onSwitchTo3D}
-                className="text-[#ff1e2d] hover:text-rose-400 font-semibold transition-colors"
+                className="text-[#FF3030] hover:text-white font-semibold transition-colors"
               >
                 Open 3D Replay →
               </button>
@@ -237,15 +237,15 @@ export function ReplayVideoPlayer({
       </div>
 
       {/* Physical Camera Angle Selector (Strict: ONLY displays available camera streams) */}
-      <div className="rounded-lg border border-white/[0.08] bg-[#12151e] px-2.5 py-1.5">
+      <div className="rounded-lg border border-white/10 bg-[#151E2A] px-2.5 py-1.5">
         {availableAngles.length === 0 ? (
-          <div className="flex items-center justify-between text-[9.5px] font-mono text-slate-400">
+          <div className="flex items-center justify-between text-[9.5px] font-mono text-[#9BA5B4]">
             <span>CAMERA FEEDS</span>
             <span>None supplied for {driver}</span>
           </div>
         ) : (
           <div className="space-y-1">
-            <div className="flex items-center justify-between text-[9.5px] font-mono text-slate-400">
+            <div className="flex items-center justify-between text-[9.5px] font-mono text-[#9BA5B4]">
               <span>CAMERA FEED</span>
               <span>
                 {availableAngles.length === 1
@@ -265,8 +265,8 @@ export function ReplayVideoPlayer({
                     onClick={() => setSelectedCamera(ang)}
                     className={`flex-1 min-w-[74px] inline-flex items-center justify-center gap-1 rounded border py-1 px-2 text-[10px] font-medium transition-colors ${
                       active
-                        ? 'border-[#ff1e2d] bg-[#ff1e2d]/16 text-white'
-                        : 'border-white/[0.08] bg-[#171b26] text-slate-400 hover:text-white'
+                        ? 'border-[#E10600] bg-[#E10600]/20 text-white'
+                        : 'border-white/10 bg-[#101722] text-[#9BA5B4] hover:text-[#F2F4F7]'
                     }`}
                   >
                     <Icon className="h-3 w-3" />
@@ -280,7 +280,7 @@ export function ReplayVideoPlayer({
       </div>
 
       {/* Video Player Transport Controls (Play/Pause, Seek, Volume, Speed, Fullscreen) */}
-      <div className="rounded-lg border border-white/[0.08] bg-[#12151e] px-2.5 py-2 space-y-1.5">
+      <div className="rounded-lg border border-white/10 bg-[#151E2A] px-2.5 py-2 space-y-1.5">
         <input
           type="range"
           min={0}
@@ -290,7 +290,7 @@ export function ReplayVideoPlayer({
           disabled={!activeRecording?.video_source}
           onChange={(e) => handleSeek(Number(e.target.value))}
           aria-label="Seek recorded footage timeline"
-          className="w-full accent-[#ff1e2d] h-1 cursor-pointer disabled:opacity-40 block"
+          className="w-full accent-[#E10600] h-1 cursor-pointer disabled:opacity-40 block"
         />
         <div className="flex items-center justify-between gap-1 text-[10px] font-mono">
           <div className="flex items-center gap-1.5">

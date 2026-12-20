@@ -137,7 +137,7 @@ export function MainLayout() {
     <div className="min-h-screen bg-[#080B10] text-[#F2F4F7] flex overflow-x-hidden">
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} sourceMode={sourceMode} statusState={statusState} />
 
-      <div className="flex-1 lg:pl-[205px] min-w-0 w-full flex flex-col overflow-x-hidden">
+      <div className="flex-1 lg:pl-[212px] min-w-0 w-full flex flex-col overflow-x-hidden">
         {!isCommandCenter && (
           <TopBar
             sourceMode={sourceMode}

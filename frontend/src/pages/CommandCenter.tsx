@@ -333,8 +333,8 @@ export function CommandCenter() {
       />
 
       {/* Main Dashboard Grid: Left/Middle Charts (8 cols) + Right Live Race View (4 cols) */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
-        <div className="xl:col-span-8 space-y-4 min-w-0">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+        <div className="xl:col-span-8 flex flex-col gap-4 min-w-0">
           <TyreDegradationChart
             degradation={degradation}
             laps={filteredLaps}
@@ -357,7 +357,7 @@ export function CommandCenter() {
           />
         </div>
 
-        <div className="xl:col-span-4 min-w-0">
+        <div className="xl:col-span-4 min-w-0 flex flex-col">
           <ReplayPanel
             sourceMode={sourceMode}
             season={season}
@@ -366,6 +366,7 @@ export function CommandCenter() {
             driver={driver}
             compound={compound}
             onSelectLibraryRace={onSelectLibraryRace}
+            className="h-full"
           />
         </div>
       </div>
