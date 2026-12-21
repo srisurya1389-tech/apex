@@ -56,6 +56,7 @@ interface SimResultItem {
   track_time: number;
   pit_loss_total: number;
   total_time: number;
+  sc_pit_used?: boolean;
   label: string;
 }
 
@@ -64,6 +65,8 @@ interface SimResponse {
   results: SimResultItem[];
   fastest: string;
   gaps: Record<string, number>;
+  crossover_series?: Array<Record<string, number>>;
+  safety_car_lap?: number | null;
   explanation: string;
   deg_used: Record<string, number>;
   base_pace_used: number;
@@ -131,6 +134,9 @@ export function StrategySimulator() {
     HARD: 0.045,
   });
   const [degSourceNote, setDegSourceNote] = useState<string>('Pre-filled from circuit / Tyre Lab baseline');
+  const [useSafetyCar, setUseSafetyCar] = useState<boolean>(false);
+  const [safetyCarLap, setSafetyCarLap] = useState<number>(Math.max(5, Math.floor((circuit?.race_laps || 52) * 0.45)));
+  const [safetyCarPitLoss, setSafetyCarPitLoss] = useState<number>(11.5);
   const [strategies, setStrategies] = useState<StrategyInput[]>(() => buildDefaultStrategies(circuit?.race_laps || 52));
   const [result, setResult] = useState<SimResponse | null>(null);
   const [loading, setLoading] = useState(false);
@@ -226,6 +232,8 @@ export function StrategySimulator() {
           base_pace: basePace,
           deg_slopes: degSlopes,
           event,
+          safety_car_lap: useSafetyCar ? Math.min(raceLaps, Math.max(1, safetyCarLap)) : null,
+          safety_car_pit_loss: useSafetyCar ? safetyCarPitLoss : null,
           strategies,
         }),
       });
@@ -404,6 +412,45 @@ export function StrategySimulator() {
                 className="pitwall-input px-2.5 py-1.5 text-xs font-mono"
               />
             </label>
+          </div>
+
+          <div className="pt-2 border-t border-white/[0.06] flex flex-wrap items-center gap-3 text-xs">
+            <label className="inline-flex items-center gap-2 text-[#F2F4F7] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={useSafetyCar}
+                onChange={(e) => setUseSafetyCar(e.target.checked)}
+                className="accent-[#E10600] h-3.5 w-3.5"
+              />
+              <span className="font-medium">Safety Car Window (SIMULATION)</span>
+            </label>
+
+            {useSafetyCar && (
+              <>
+                <label className="inline-flex items-center gap-1.5 text-[11px] text-[#9BA5B4]">
+                  <span>SC Lap:</span>
+                  <input
+                    type="number"
+                    min={1}
+                    max={raceLaps}
+                    value={safetyCarLap}
+                    onChange={(e) => setSafetyCarLap(Math.max(1, Math.min(raceLaps, Number(e.target.value) || 1)))}
+                    className="pitwall-input px-2 py-1 text-xs font-mono w-16"
+                  />
+                </label>
+                <label className="inline-flex items-center gap-1.5 text-[11px] text-[#9BA5B4]">
+                  <span>SC Pit Loss (s):</span>
+                  <input
+                    type="number"
+                    step="0.5"
+                    min={0}
+                    value={safetyCarPitLoss}
+                    onChange={(e) => setSafetyCarPitLoss(Math.max(0, Number(e.target.value) || 0))}
+                    className="pitwall-input px-2 py-1 text-xs font-mono w-16"
+                  />
+                </label>
+              </>
+            )}
           </div>
         </div>
 
@@ -659,6 +706,54 @@ export function StrategySimulator() {
               </ResponsiveContainer>
             </ChartCard>
           </div>
+
+          {result.crossover_series && result.crossover_series.length > 0 && result.results.length >= 2 && (
+            <ChartCard
+              title={`SIMULATION — Undercut / Overcut Crossover Delta vs ${result.results[0].name}`}
+              subtitle="SIMULATION ONLY — Negative values indicate faster cumulative race time than baseline Strategy A"
+              loading={loading}
+            >
+              <ResponsiveContainer width="100%" height={240}>
+                <LineChart data={result.crossover_series} margin={{ top: 8, right: 18, left: 6, bottom: 14 }}>
+                  <CartesianGrid {...CHART_GRID_PROPS} />
+                  <XAxis dataKey="lap" stroke={CHART_COLORS.axis} tick={CHART_AXIS_TICK} />
+                  <YAxis
+                    domain={['auto', 'auto']}
+                    stroke={CHART_COLORS.axis}
+                    tick={CHART_AXIS_TICK}
+                    tickFormatter={(v: number) => `${v >= 0 ? '+' : ''}${v.toFixed(1)}s`}
+                  />
+                  <ReferenceLine y={0} stroke="#9BA5B4" strokeDasharray="4 4" />
+                  {result.safety_car_lap && (
+                    <ReferenceLine
+                      x={result.safety_car_lap}
+                      stroke="#f59e0b"
+                      strokeDasharray="3 3"
+                      label={{ value: `SC L${result.safety_car_lap}`, fill: '#fbbf24', fontSize: 10, position: 'top' }}
+                    />
+                  )}
+                  <Tooltip
+                    isAnimationActive={false}
+                    cursor={{ stroke: 'rgba(255,255,255,0.16)', strokeWidth: 1, strokeDasharray: '3 3' }}
+                    wrapperStyle={{ outline: 'none', zIndex: 30, pointerEvents: 'none' }}
+                    contentStyle={CHART_TOOLTIP_STYLE}
+                  />
+                  <Legend />
+                  {result.results.slice(1).map((r, idx) => (
+                    <Line
+                      key={r.name}
+                      type="monotone"
+                      dataKey={r.name}
+                      stroke={LINE_COLORS[(idx + 1) % LINE_COLORS.length]}
+                      strokeWidth={2}
+                      dot={false}
+                      isAnimationActive={false}
+                    />
+                  ))}
+                </LineChart>
+              </ResponsiveContainer>
+            </ChartCard>
+          )}
 
           {/* Stint Breakdown Table */}
           <div className="telemetry-panel rounded-xl p-4 sm:p-5">

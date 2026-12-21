@@ -189,6 +189,7 @@ def load_telemetry(season: int, event: str, session: str, driver: str, lap: int)
     brake = tel["Brake"].values if "Brake" in tel.columns else None
     rpm = tel["RPM"].values if "RPM" in tel.columns else None
     gear = tel["nGear"].values if "nGear" in tel.columns else None
+    drs_raw = tel["DRS"].values if "DRS" in tel.columns else None
 
     # Resample to ~100 points for consistent output
     target_n = 100
@@ -216,6 +217,8 @@ def load_telemetry(season: int, event: str, session: str, driver: str, lap: int)
     brake_out = _resample_float(brake)
     rpm_out = _resample_float(rpm)
     gear_out = _resample_int(gear)
+    drs_resampled = _resample_int(drs_raw)
+    drs_out = [1 if (v is not None and v >= 10) else (0 if v is not None else None) for v in drs_resampled] if drs_resampled is not None else None
 
     available_channels = [
         name
@@ -225,6 +228,7 @@ def load_telemetry(season: int, event: str, session: str, driver: str, lap: int)
             ("brake_pct", brake_out),
             ("rpm", rpm_out),
             ("gear", gear_out),
+            ("drs", drs_out),
         )
         if vals is not None
     ]
@@ -241,6 +245,7 @@ def load_telemetry(season: int, event: str, session: str, driver: str, lap: int)
             "brake_pct": brake_out,
             "rpm": rpm_out,
             "gear": gear_out,
+            "drs": drs_out,
             "available_channels": available_channels,
             "lap_time": float(lap_data.LapTime.total_seconds()) if pd.notna(lap_data.LapTime) else None,
             "compound": str(lap_data.Compound) if pd.notna(lap_data.Compound) else None,

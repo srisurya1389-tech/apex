@@ -26,7 +26,7 @@ import {
   SectionHeader,
 } from '../components/ui';
 import { ErrorState } from '../components/StateCards';
-import type { DataSourceMode, PcaResponse } from '../types';
+import type { DataSourceMode, JolpicaRaceSummary, PcaResponse } from '../types';
 
 interface PerformanceOutletContext {
   sourceMode: DataSourceMode;
@@ -75,8 +75,34 @@ export function PerformanceIntelligence() {
   ]);
   const [distMode, setDistMode] = useState<'drivers' | 'compounds'>('drivers');
   const [pca, setPca] = useState<PcaResponse | null>(null);
+  const [jolpica, setJolpica] = useState<JolpicaRaceSummary | null>(null);
+  const [jolpicaLoading, setJolpicaLoading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!event) return;
+    let cancelled = false;
+    setJolpicaLoading(true);
+    const q = new URLSearchParams({ source: sourceMode, season: String(season), event });
+    fetch('/api/jolpica/race-summary?' + q.toString())
+      .then((r) => (r.ok ? r.json() : null))
+      .then((res: JolpicaRaceSummary | null) => {
+        if (!cancelled) {
+          setJolpica(res);
+          setJolpicaLoading(false);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setJolpica(null);
+          setJolpicaLoading(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [sourceMode, season, event]);
 
   useEffect(() => {
     if (!event) return;
@@ -584,6 +610,92 @@ export function PerformanceIntelligence() {
             </>
           )}
         </div>
+      </div>
+
+      {/* Official Ergast / Jolpica Race Classification & Driver Standings */}
+      <div className="telemetry-panel rounded-xl p-4 sm:p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="font-display text-sm font-semibold text-[#F2F4F7]">
+              Official FIA Classification &amp; Driver Standings (Jolpica / Ergast)
+            </h2>
+            <p className="text-xs text-[#9BA5B4]">
+              {jolpica?.message || 'Switch to FastF1 mode when online to fetch Ergast-compatible classification & points.'}
+            </p>
+          </div>
+          <span
+            className={`rounded-full px-2.5 py-0.5 text-[10.5px] font-mono font-semibold border ${
+              jolpica?.available
+                ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-300'
+                : 'border-white/10 bg-[#151E2A] text-[#9BA5B4]'
+            }`}
+          >
+            {jolpica?.available ? `JOLPICA · ROUND ${jolpica.round ?? '—'}` : 'HISTORICAL META STANDBY'}
+          </span>
+        </div>
+
+        {jolpicaLoading ? (
+          <LoadingSkeleton variant="table" rows={4} />
+        ) : jolpica?.available && jolpica.classification.length > 0 ? (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div className="lg:col-span-7 overflow-x-auto max-h-72 overflow-y-auto rounded-lg border border-white/10">
+              <table className="w-full text-left text-xs">
+                <thead className="sticky top-0 bg-[#151E2A] border-b border-white/10 text-[#9BA5B4]">
+                  <tr>
+                    <th className="py-2 px-3">Pos</th>
+                    <th className="py-2 pr-3">Driver</th>
+                    <th className="py-2 pr-3">Constructor</th>
+                    <th className="py-2 pr-3">Grid</th>
+                    <th className="py-2 pr-3">Status</th>
+                    <th className="py-2 pr-3">Pts</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/[0.05]">
+                  {jolpica.classification.map((row) => (
+                    <tr key={`${row.position}-${row.driver}`} className={row.driver === activeDriver ? 'bg-[#E10600]/15' : 'hover:bg-white/[0.02]'}>
+                      <td className="py-1.5 px-3 font-mono font-bold text-[#F2F4F7]">{row.position}</td>
+                      <td className="py-1.5 pr-3 font-mono font-semibold text-[#F2F4F7]">{row.driver}</td>
+                      <td className="py-1.5 pr-3 text-[#9BA5B4] whitespace-nowrap">{row.constructor}</td>
+                      <td className="py-1.5 pr-3 font-mono text-[#9BA5B4]">P{row.grid}</td>
+                      <td className="py-1.5 pr-3 text-[#9BA5B4] whitespace-nowrap">{row.status}</td>
+                      <td className="py-1.5 pr-3 font-mono text-cyan-300">{row.points}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="lg:col-span-5 overflow-x-auto max-h-72 overflow-y-auto rounded-lg border border-white/10">
+              <table className="w-full text-left text-xs">
+                <thead className="sticky top-0 bg-[#151E2A] border-b border-white/10 text-[#9BA5B4]">
+                  <tr>
+                    <th className="py-2 px-3">#</th>
+                    <th className="py-2 pr-3">Championship Top 10</th>
+                    <th className="py-2 pr-3">Wins</th>
+                    <th className="py-2 pr-3">Pts</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/[0.05]">
+                  {jolpica.driver_standings.map((st) => (
+                    <tr key={st.driver} className={st.driver === activeDriver ? 'bg-[#E10600]/15' : 'hover:bg-white/[0.02]'}>
+                      <td className="py-1.5 px-3 font-mono text-[#9BA5B4]">{st.position}</td>
+                      <td className="py-1.5 pr-3 font-medium text-[#F2F4F7] whitespace-nowrap">
+                        <span className="font-mono font-semibold mr-1.5">{st.driver}</span>
+                        <span className="text-[#9BA5B4] text-[11px]">{st.constructor}</span>
+                      </td>
+                      <td className="py-1.5 pr-3 font-mono text-[#9BA5B4]">{st.wins}</td>
+                      <td className="py-1.5 pr-3 font-mono font-semibold text-emerald-400">{st.points}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ) : (
+          <div className="pitwall-subcard rounded-lg px-3.5 py-2.5 text-xs text-[#9BA5B4]">
+            No fabricated classification rows shown. Switch Data Mode to <strong className="text-[#F2F4F7]">FastF1</strong> when online to query official Jolpica race results and WDC standings.
+          </div>
+        )}
       </div>
     </div>
   );

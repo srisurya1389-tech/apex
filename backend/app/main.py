@@ -7,8 +7,10 @@ from pydantic import BaseModel, Field
 
 from app import db
 from app.data.fastf1_source import InvalidSessionError, MissingDataError, OfflineNetworkError, load_circuit_position_data, load_telemetry
+from app.data.jolpica_source import JolpicaUnavailableError, fetch_jolpica_race_summary, unavailable_jolpica_summary
 from app.data.openf1_source import OpenF1UnavailableError, fetch_openf1_session_insights, simulated_openf1_insights
 from app.data.simulated import DEG, simulate_circuit_position, simulate_telemetry
+from app.data.validation import compute_telemetry_physics
 from app.mathematics import core
 from app.services import degradation, intelligence, replay, reporting, session_loader, storage, strategy as strat
 from app.services.circuits import DRIVERS, get_circuit, list_circuits
@@ -97,6 +99,29 @@ def openf1_session_insights(
             session=session,
             driver=driver,
             reason=f"OpenF1 unavailable ({exc}); showing simulated fallback.",
+        )
+
+
+@app.get("/api/jolpica/race-summary")
+def jolpica_race_summary(
+    source: Src = "simulated",
+    season: int = 2024,
+    event: str = "British Grand Prix",
+):
+    """Fetch Ergast-compatible FIA race classification and driver standings from Jolpica F1 API."""
+    if source == "simulated":
+        return unavailable_jolpica_summary(
+            season=season,
+            event=event,
+            reason="Simulated mode active; switch to FastF1 mode to query official Jolpica classification & standings.",
+        )
+    try:
+        return fetch_jolpica_race_summary(season=season, event=event)
+    except JolpicaUnavailableError as exc:
+        return unavailable_jolpica_summary(
+            season=season,
+            event=event,
+            reason=f"Jolpica F1 API unavailable ({exc}).",
         )
 
 
@@ -342,7 +367,16 @@ def telemetry_lap(
         if actual_source == "simulated"
         else "Real telemetry via FastF1"
     )
-    return {"source": actual_source, "fallback": fallback, "message": message, "label": label, **data}
+    circ = get_circuit(event)
+    physics = compute_telemetry_physics(data, length_km=float(circ.get("length_km", 5.0)))
+    return {
+        "source": actual_source,
+        "fallback": fallback,
+        "message": message,
+        "label": label,
+        "physics": physics,
+        **data,
+    }
 
 
 @app.get("/api/telemetry/compare")
@@ -501,6 +535,8 @@ class SimReq(BaseModel):
     deg_slopes: Optional[dict[str, float]] = None
     compound_offsets: Optional[dict[str, float]] = None
     event: Optional[str] = None
+    safety_car_lap: Optional[int] = Field(None, ge=1)
+    safety_car_pit_loss: Optional[float] = Field(None, ge=0)
     strategies: list[Strat] = Field(min_length=1)
 
 
@@ -509,6 +545,8 @@ def simulate(r: SimReq):
     for s in r.strategies:
         if sum(x.laps for x in s.stints) != r.race_laps:
             raise HTTPException(422, f"'{s.name}' stints must sum to {r.race_laps} laps")
+    if r.safety_car_lap is not None and r.safety_car_lap > r.race_laps:
+        raise HTTPException(422, f"Safety car lap {r.safety_car_lap} exceeds race length {r.race_laps}")
     mult = r.deg_multiplier
     base = r.base_pace
     if r.event:
@@ -519,7 +557,16 @@ def simulate(r: SimReq):
             mult = circ["deg_multiplier"]
     deg = {k: (r.deg_slopes[k] if r.deg_slopes and k in r.deg_slopes else v * mult) for k, v in DEG.items()}
     res = [
-        strat.simulate(s.model_dump(), r.race_laps, r.pit_loss, base=base, deg=deg, offsets=r.compound_offsets)
+        strat.simulate(
+            s.model_dump(),
+            r.race_laps,
+            r.pit_loss,
+            base=base,
+            deg=deg,
+            offsets=r.compound_offsets,
+            safety_car_lap=r.safety_car_lap,
+            safety_car_pit_loss=r.safety_car_pit_loss,
+        )
         for s in r.strategies
     ]
     best = min(res, key=lambda x: x["total_time"])
@@ -528,7 +575,9 @@ def simulate(r: SimReq):
         results=res,
         fastest=best["name"],
         gaps={x["name"]: x["total_time"] - best["total_time"] for x in res},
-        explanation=strat.explain_comparison(res, r.pit_loss),
+        crossover_series=strat.compute_crossover_deltas(res),
+        safety_car_lap=r.safety_car_lap,
+        explanation=strat.explain_comparison(res, r.pit_loss, safety_car_lap=r.safety_car_lap),
         deg_used=deg,
         base_pace_used=base,
     )

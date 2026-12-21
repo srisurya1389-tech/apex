@@ -1577,3 +1577,150 @@ def test_footage_manifest_multi_camera_and_availability(tmp_path, monkeypatch):
 
 
 
+
+
+def test_jolpica_race_summary_simulated_and_mocked_live(monkeypatch):
+    from app.data import jolpica_source
+
+    jolpica_source._JOLPICA_CACHE.clear()
+
+    # 1. Simulated mode returns available=False honestly without fabricating standings
+    sim_res = main.jolpica_race_summary(source="simulated", season=2024, event="British Grand Prix")
+    assert sim_res["available"] is False
+    assert sim_res["classification"] == []
+    assert sim_res["driver_standings"] == []
+
+    # 2. Mocked live Jolpica REST endpoints
+    class _FakeResp:
+        def __init__(self, payload):
+            self._payload = payload
+            self.status_code = 200
+
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return self._payload
+
+    class _FakeJolpicaClient:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def get(self, url):
+            if url.endswith("/2024.json"):
+                return _FakeResp({"MRData": {"RaceTable": {"Races": [{"round": "12", "raceName": "British Grand Prix"}]}}})
+            if url.endswith("/2024/12/results.json"):
+                return _FakeResp({
+                    "MRData": {
+                        "RaceTable": {
+                            "Races": [{
+                                "Results": [{
+                                    "position": "1",
+                                    "grid": "4",
+                                    "laps": "52",
+                                    "status": "Finished",
+                                    "points": "25",
+                                    "Driver": {"code": "HAM", "givenName": "Lewis", "familyName": "Hamilton"},
+                                    "Constructor": {"name": "Mercedes"},
+                                    "FastestLap": {"Time": {"time": "1:29.438"}},
+                                }]
+                            }]
+                        }
+                    }
+                })
+            if url.endswith("/2024/driverStandings.json"):
+                return _FakeResp({
+                    "MRData": {
+                        "StandingsTable": {
+                            "StandingsLists": [{
+                                "DriverStandings": [{
+                                    "position": "1",
+                                    "points": "255",
+                                    "wins": "7",
+                                    "Driver": {"code": "VER", "givenName": "Max", "familyName": "Verstappen"},
+                                    "Constructors": [{"name": "Red Bull"}],
+                                }]
+                            }]
+                        }
+                    }
+                })
+            return _FakeResp({})
+
+    monkeypatch.setattr(jolpica_source.httpx, "Client", _FakeJolpicaClient)
+    live = main.jolpica_race_summary(source="fastf1", season=2024, event="British Grand Prix")
+    assert live["available"] is True
+    assert live["source"] == "jolpica"
+    assert live["round"] == 12
+    assert live["classification"][0]["driver"] == "HAM"
+    assert live["driver_standings"][0]["driver"] == "VER"
+
+    # 3. Network failure falls back cleanly to available=False (never fabricates rows)
+    jolpica_source._JOLPICA_CACHE.clear()
+    class _BrokenJolpicaClient(_FakeJolpicaClient):
+        def get(self, url):
+            raise ConnectionError("Jolpica unreachable")
+
+    monkeypatch.setattr(jolpica_source.httpx, "Client", _BrokenJolpicaClient)
+    fb = main.jolpica_race_summary(source="fastf1", season=2024, event="British Grand Prix")
+    assert fb["available"] is False
+    assert fb["classification"] == []
+
+
+def test_telemetry_drs_and_physics_diagnostics():
+    from app.data.validation import compute_telemetry_physics
+
+    lap_sim = main.telemetry_lap(source="simulated", season=2024, event="British Grand Prix", session="R", driver="VER", lap=1)
+    assert "drs" in lap_sim
+    assert isinstance(lap_sim["drs"], list) and len(lap_sim["drs"]) == len(lap_sim["distance"])
+    assert "drs" in lap_sim["available_channels"]
+    phys = lap_sim["physics"]
+    assert phys["max_speed_kmh"] > phys["min_corner_speed_kmh"]
+    assert phys["peak_braking_g"] is not None and phys["peak_braking_g"] > 0
+    assert phys["longest_braking_distance_m"] is not None and phys["longest_braking_distance_m"] > 0
+    assert phys["drs_active_pct"] is not None and 0.0 <= phys["drs_active_pct"] <= 100.0
+
+    # Missing DRS channel preserves None (does not fabricate 0%)
+    no_drs_phys = compute_telemetry_physics(
+        {"distance": [0.0, 0.5, 1.0], "speed_kmh": [300.0, 120.0, 260.0], "brake_pct": [0.0, 90.0, 0.0], "drs": None},
+        length_km=5.0,
+    )
+    assert no_drs_phys["drs_active_pct"] is None
+    assert no_drs_phys["peak_braking_g"] is not None and no_drs_phys["peak_braking_g"] > 0
+
+
+def test_openf1_race_control_events(monkeypatch):
+    from app.data import openf1_source
+
+    openf1_source._OPENF1_CACHE.clear()
+    sim_ins = main.openf1_session_insights(source="simulated", season=2024, event="British Grand Prix", session="R", driver="VER")
+    assert "race_control" in sim_ins and len(sim_ins["race_control"]) >= 1
+    assert any("SAFETY CAR" in e["message"].upper() for e in sim_ins["race_control"])
+
+
+def test_strategy_safety_car_pit_discount_and_crossover():
+    req = main.SimReq(
+        race_laps=20,
+        pit_loss=22.0,
+        base_pace=90.0,
+        safety_car_lap=8,
+        safety_car_pit_loss=11.0,
+        strategies=[
+            main.Strat(name="Undercut SC", stints=[main.Stint(compound="SOFT", laps=8), main.Stint(compound="HARD", laps=12)]),
+            main.Strat(name="Normal Stop", stints=[main.Stint(compound="MEDIUM", laps=12), main.Stint(compound="HARD", laps=8)]),
+        ],
+    )
+    out = main.simulate(req)
+    assert out["safety_car_lap"] == 8
+    assert len(out["crossover_series"]) == 20
+    sc_res = next(r for r in out["results"] if r["name"] == "Undercut SC")
+    norm_res = next(r for r in out["results"] if r["name"] == "Normal Stop")
+    assert sc_res["sc_pit_used"] is True
+    assert sc_res["pit_loss_total"] == pytest.approx(11.0)
+    assert norm_res["sc_pit_used"] is False
+    assert norm_res["pit_loss_total"] == pytest.approx(22.0)

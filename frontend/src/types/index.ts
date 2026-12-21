@@ -180,6 +180,14 @@ export interface TelemetryResponse {
   laps: LapRecord[];
 }
 
+export interface TelemetryPhysics {
+  max_speed_kmh: number | null;
+  min_corner_speed_kmh: number | null;
+  peak_braking_g: number | null;
+  longest_braking_distance_m: number | null;
+  drs_active_pct: number | null;
+}
+
 export interface TelemetryLapData {
   source: string;
   fallback?: boolean;
@@ -190,6 +198,8 @@ export interface TelemetryLapData {
   brake_pct: Array<number | null> | null;
   rpm: Array<number | null> | null;
   gear: Array<number | null> | null;
+  drs?: Array<number | null> | null;
+  physics?: TelemetryPhysics | null;
   available_channels?: string[];
   lap_time: number | null;
   compound: string | null;
@@ -209,6 +219,7 @@ export interface TelemetryCompareData {
     brake_pct: Array<number | null> | null;
     rpm: Array<number | null> | null;
     gear: Array<number | null> | null;
+    drs?: Array<number | null> | null;
     available_channels?: string[];
     lap_time: number | null;
     compound: string | null;
@@ -223,6 +234,7 @@ export interface TelemetryCompareData {
     brake_pct: Array<number | null> | null;
     rpm: Array<number | null> | null;
     gear: Array<number | null> | null;
+    drs?: Array<number | null> | null;
     available_channels?: string[];
     lap_time: number | null;
     compound: string | null;
@@ -314,6 +326,42 @@ export interface OpenF1SessionInsights {
     i2_speed: number | null;
     st_speed: number | null;
     is_pit_out: boolean;
+  }>;
+  race_control?: Array<{
+    lap: number | null;
+    category: string;
+    flag: string;
+    message: string;
+  }>;
+  message: string;
+}
+
+export interface JolpicaRaceSummary {
+  available: boolean;
+  source: string;
+  fallback: boolean;
+  cached?: boolean;
+  season: number;
+  round: number | null;
+  race_name: string;
+  classification: Array<{
+    position: number;
+    grid: number;
+    driver: string;
+    full_name: string;
+    constructor: string;
+    laps: number;
+    status: string;
+    points: number;
+    fastest_lap_time: string | null;
+  }>;
+  driver_standings: Array<{
+    position: number;
+    driver: string;
+    full_name: string;
+    constructor: string;
+    points: number;
+    wins: number;
   }>;
   message: string;
 }

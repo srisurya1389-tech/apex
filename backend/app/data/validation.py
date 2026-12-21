@@ -180,6 +180,7 @@ def validate_telemetry_payload(payload: dict[str, Any]) -> dict[str, Any]:
         "brake_pct": (0.0, 100.0, False),
         "rpm": (0.0, 20000.0, False),
         "gear": (0.0, 8.0, True),
+        "drs": (0.0, 14.0, True),
     }
 
     cleaned = dict(payload)
@@ -218,6 +219,76 @@ def validate_telemetry_payload(payload: dict[str, Any]) -> dict[str, Any]:
     if cleaned.get("compound") is not None:
         cleaned["compound"] = normalize_compound(cleaned["compound"], allow_unknown=True)
     return cleaned
+
+
+def compute_telemetry_physics(payload: dict[str, Any], length_km: float = 5.0) -> dict[str, Any]:
+    """
+    Compute longitudinal kinematics and aero/braking metrics directly from validated telemetry arrays:
+    a = v * dv / ds (m/s^2) -> peak braking G, longest continuous braking zone (m), min apex speed, DRS usage %.
+    Returns None for any metric whose required channel is unavailable.
+    """
+    dist = payload.get("distance") or []
+    speeds = payload.get("speed_kmh")
+    brakes = payload.get("brake_pct")
+    drs = payload.get("drs")
+
+    track_m = max(1000.0, float(length_km) * 1000.0)
+    valid_speeds = [float(v) for v in (speeds or []) if v is not None and np.isfinite(v)]
+    max_speed = round(max(valid_speeds), 1) if valid_speeds else None
+    min_corner_speed = round(min(valid_speeds), 1) if valid_speeds else None
+
+    peak_braking_g: float | None = None
+    if isinstance(speeds, list) and len(speeds) == len(dist) and len(dist) >= 2:
+        decel_gs: list[float] = []
+        for i in range(1, len(dist)):
+            v0, v1 = speeds[i - 1], speeds[i]
+            d0, d1 = dist[i - 1], dist[i]
+            if v0 is None or v1 is None or d0 is None or d1 is None:
+                continue
+            ds_m = (float(d1) - float(d0)) * track_m
+            if ds_m <= 1.0:
+                continue
+            v0_ms = float(v0) / 3.6
+            v1_ms = float(v1) / 3.6
+            if v1_ms < v0_ms:
+                v_avg = 0.5 * (v0_ms + v1_ms)
+                accel = ((v1_ms - v0_ms) / ds_m) * v_avg
+                g_val = abs(accel) / 9.80665
+                if 0.0 < g_val <= 8.5:
+                    decel_gs.append(g_val)
+        if decel_gs:
+            peak_braking_g = round(max(decel_gs), 2)
+
+    longest_brake_m: float | None = None
+    if isinstance(brakes, list) and len(brakes) == len(dist) and len(dist) >= 2:
+        max_zone = 0.0
+        cur_start: float | None = None
+        for idx, b in enumerate(brakes):
+            d_m = float(dist[idx]) * track_m
+            active = b is not None and float(b) >= 25.0
+            if active and cur_start is None:
+                cur_start = d_m
+            elif not active and cur_start is not None:
+                max_zone = max(max_zone, d_m - cur_start)
+                cur_start = None
+        if cur_start is not None:
+            max_zone = max(max_zone, track_m - cur_start)
+        longest_brake_m = round(max_zone, 1)
+
+    drs_active_pct: float | None = None
+    if isinstance(drs, list) and drs:
+        valid_drs = [int(v) for v in drs if v is not None]
+        if valid_drs:
+            open_cnt = sum(1 for v in valid_drs if v == 1 or v >= 10)
+            drs_active_pct = round((open_cnt / len(valid_drs)) * 100.0, 1)
+
+    return {
+        "max_speed_kmh": max_speed,
+        "min_corner_speed_kmh": min_corner_speed,
+        "peak_braking_g": peak_braking_g,
+        "longest_braking_distance_m": longest_brake_m,
+        "drs_active_pct": drs_active_pct,
+    }
 
 
 def validate_openf1_records(

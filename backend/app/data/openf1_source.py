@@ -157,6 +157,10 @@ def fetch_openf1_session_insights(
                 weather_raw = _get_json(client, "weather", {"session_key": sk})
             except Exception:
                 weather_raw = []
+            try:
+                rc_raw = _get_json(client, "race_control", {"session_key": sk})
+            except Exception:
+                rc_raw = []
     except OpenF1UnavailableError:
         raise
     except Exception as exc:
@@ -169,6 +173,24 @@ def fetch_openf1_session_insights(
         pits_raw=pits_raw,
         weather_latest=weather_latest,
     )
+
+    race_control = []
+    for ev in rc_raw:
+        cat = str(ev.get("category") or "").strip()
+        flg = str(ev.get("flag") or "").strip()
+        msg = str(ev.get("message") or "").strip()
+        if not msg and not flg:
+            continue
+        if cat in ("SafetyCar", "Flag", "Other") or flg in ("YELLOW", "DOUBLE YELLOW", "RED", "GREEN", "CLEAR") or "SAFETY CAR" in msg.upper():
+            race_control.append(
+                {
+                    "lap": int(ev["lap_number"]) if ev.get("lap_number") is not None else None,
+                    "category": cat or "Flag",
+                    "flag": flg or "INFO",
+                    "message": msg[:160],
+                }
+            )
+    race_control = race_control[-12:]
 
     payload = {
         "source": "openf1",
@@ -200,7 +222,8 @@ def fetch_openf1_session_insights(
         "pit_stops": validated["pit_stops"],
         "weather": validated["weather"],
         "laps": validated["laps"],
-        "message": f"Live OpenF1 timing & pit telemetry (session_key={sk})",
+        "race_control": race_control,
+        "message": f"Live OpenF1 timing, pit & race control telemetry (session_key={sk})",
     }
     if len(_OPENF1_CACHE) >= _MAX_CACHE_ENTRIES:
         oldest_key = min(_OPENF1_CACHE, key=lambda k: _OPENF1_CACHE[k][0])
@@ -287,5 +310,18 @@ def simulated_openf1_insights(
             "wind_speed": 2.8,
         },
         "laps": sim_laps,
+        "race_control": (
+            [
+                {"lap": 1, "category": "Flag", "flag": "GREEN", "message": "GREEN LIGHT - PIT EXIT OPEN (SIMULATED)"},
+                {
+                    "lap": int(df["lap"].max() // 2 + 3),
+                    "category": "SafetyCar",
+                    "flag": "YELLOW",
+                    "message": "SAFETY CAR DEPLOYED (SIMULATED)",
+                },
+            ]
+            if not df.empty and int(df["lap"].max()) >= 30
+            else [{"lap": 1, "category": "Flag", "flag": "GREEN", "message": "GREEN LIGHT - PIT EXIT OPEN (SIMULATED)"}]
+        ),
         "message": reason or "Simulated OpenF1-compatible stint, pit & sector summary",
     }

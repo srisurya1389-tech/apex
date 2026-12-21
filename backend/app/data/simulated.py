@@ -356,6 +356,12 @@ def simulate_telemetry(
     gear_profile = np.clip(1 + (speed_profile / max_speed) * 7 + rng.normal(0, 0.3, n_points), 1, 8)
     gear_profile = np.round(gear_profile).astype(int)
 
+    # Simulated DRS activation on high-speed low-brake straights
+    drs_profile = [
+        1 if (float(s) >= max_speed * 0.86 and float(b) < 12.0) else 0
+        for s, b in zip(speed_profile, brake_profile)
+    ]
+
     # Lap time estimate
     lap_time = profile["length_km"] * 3600 / np.mean(speed_profile)  # Rough estimate
 
@@ -366,7 +372,8 @@ def simulate_telemetry(
         "brake_pct": [float(v) for v in brake_profile],
         "rpm": [float(v) for v in rpm_profile],
         "gear": [int(v) for v in gear_profile],
-        "available_channels": ["speed_kmh", "throttle_pct", "brake_pct", "rpm", "gear"],
+        "drs": drs_profile,
+        "available_channels": ["speed_kmh", "throttle_pct", "brake_pct", "rpm", "gear", "drs"],
         "lap_time": float(lap_time),
         "compound": "MEDIUM",  # Default
         "tyre_age": lap,

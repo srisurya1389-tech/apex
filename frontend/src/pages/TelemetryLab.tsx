@@ -43,7 +43,7 @@ interface TelemetryOutletContext {
   onFallbackToSimulated: () => void;
 }
 
-type Channel = 'speed_kmh' | 'throttle_pct' | 'brake_pct' | 'rpm' | 'gear';
+type Channel = 'speed_kmh' | 'throttle_pct' | 'brake_pct' | 'rpm' | 'gear' | 'drs';
 
 const CHANNEL_CONFIG: Record<Channel, { label: string; unit: string; color: string; domain?: [number, number] }> = {
   speed_kmh: { label: 'Speed', unit: 'km/h', color: CHART_COLORS.cyan, domain: [0, 380] },
@@ -51,6 +51,7 @@ const CHANNEL_CONFIG: Record<Channel, { label: string; unit: string; color: stri
   brake_pct: { label: 'Brake', unit: '%', color: CHART_COLORS.crimson, domain: [0, 105] },
   rpm: { label: 'RPM', unit: '', color: CHART_COLORS.amber, domain: [0, 13000] },
   gear: { label: 'Gear', unit: '', color: CHART_COLORS.violet, domain: [0.5, 8.5] },
+  drs: { label: 'DRS', unit: 'active', color: '#38bdf8', domain: [-0.1, 1.2] },
 };
 
 export function TelemetryLab() {
@@ -482,7 +483,7 @@ export function TelemetryLab() {
               }}
             />
             {/* Delta line (only for speed, throttle, brake) */}
-            {delta && channel !== 'rpm' && channel !== 'gear' && (
+            {delta && channel !== 'rpm' && channel !== 'gear' && channel !== 'drs' && (
               <Line
                 type="monotone"
                 dataKey="delta"
@@ -538,7 +539,7 @@ export function TelemetryLab() {
               Compare ({secondary.driver} Lap {compareLap})
             </span>
           )}
-          {delta && channel !== 'rpm' && channel !== 'gear' && (
+          {delta && channel !== 'rpm' && channel !== 'gear' && channel !== 'drs' && (
             <span className="inline-flex items-center gap-1.5">
               <span className="h-0.5 w-5 bg-[#E10600]" />
               Delta (Compare − Primary)
@@ -547,8 +548,59 @@ export function TelemetryLab() {
         </div>
       </ChartCard>
 
+      {/* Braking & Cornering Physics Diagnostics */}
+      {primary?.physics && (
+        <div className="telemetry-panel rounded-xl p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 className="font-display text-sm font-semibold text-[#F2F4F7]">
+                Braking &amp; Longitudinal Physics Diagnostics
+              </h2>
+              <p className="text-[11px] text-[#9BA5B4]">
+                Derived from distance-normalized speed, brake &amp; DRS channels (a = v·dv/ds)
+              </p>
+            </div>
+            <span className="rounded border border-white/10 bg-[#151E2A] px-2 py-0.5 text-[10px] font-mono text-[#9BA5B4]">
+              LAP {selectedLap} KINEMATICS
+            </span>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
+            <div className="pitwall-subcard rounded-lg p-3">
+              <div className="text-[10px] font-mono text-[#9BA5B4]">Peak Straight</div>
+              <div className="mt-1 font-mono text-sm font-bold text-cyan-300 tabular-nums">
+                {primary.physics.max_speed_kmh != null ? `${primary.physics.max_speed_kmh} km/h` : 'Unavailable'}
+              </div>
+            </div>
+            <div className="pitwall-subcard rounded-lg p-3">
+              <div className="text-[10px] font-mono text-[#9BA5B4]">Min Apex Speed</div>
+              <div className="mt-1 font-mono text-sm font-bold text-[#F2F4F7] tabular-nums">
+                {primary.physics.min_corner_speed_kmh != null ? `${primary.physics.min_corner_speed_kmh} km/h` : 'Unavailable'}
+              </div>
+            </div>
+            <div className="pitwall-subcard rounded-lg p-3">
+              <div className="text-[10px] font-mono text-[#9BA5B4]">Peak Braking Load</div>
+              <div className="mt-1 font-mono text-sm font-bold text-[#FF3030] tabular-nums">
+                {primary.physics.peak_braking_g != null ? `${primary.physics.peak_braking_g.toFixed(2)} G` : 'Unavailable'}
+              </div>
+            </div>
+            <div className="pitwall-subcard rounded-lg p-3">
+              <div className="text-[10px] font-mono text-[#9BA5B4]">Max Braking Zone</div>
+              <div className="mt-1 font-mono text-sm font-bold text-amber-300 tabular-nums">
+                {primary.physics.longest_braking_distance_m != null ? `${primary.physics.longest_braking_distance_m} m` : 'Unavailable'}
+              </div>
+            </div>
+            <div className="pitwall-subcard rounded-lg p-3">
+              <div className="text-[10px] font-mono text-[#9BA5B4]">DRS Active Share</div>
+              <div className="mt-1 font-mono text-sm font-bold text-emerald-400 tabular-nums">
+                {primary.physics.drs_active_pct != null ? `${primary.physics.drs_active_pct}%` : 'Absent in source'}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Multi-channel overview */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         {(Object.keys(CHANNEL_CONFIG) as Channel[]).map((ch) => (
           <MiniChannelChart
             key={ch}
@@ -634,6 +686,28 @@ export function TelemetryLab() {
                   {ss.avg_lap_time !== null ? `avg ${ss.avg_lap_time.toFixed(3)}s / best ${ss.best_lap_time?.toFixed(3)}s` : 'no clean laps'}
                 </span>
               ))}
+            </div>
+          )}
+
+          {openF1Data.race_control && openF1Data.race_control.length > 0 && (
+            <div className="pt-2 border-t border-white/[0.06] space-y-1.5">
+              <div className="text-[10.5px] font-mono uppercase tracking-wider text-[#9BA5B4]">
+                Race Control &amp; Track Status Events
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {openF1Data.race_control.map((rc, i) => (
+                  <span
+                    key={i}
+                    className={`rounded-md border px-2 py-0.5 text-[10.5px] font-mono ${
+                      rc.category === 'SafetyCar' || rc.flag === 'YELLOW' || rc.flag === 'RED'
+                        ? 'border-amber-400/40 bg-amber-500/12 text-amber-200'
+                        : 'border-white/10 bg-[#151E2A] text-[#9BA5B4]'
+                    }`}
+                  >
+                    {rc.lap ? `L${rc.lap} · ` : ''}{rc.message}
+                  </span>
+                ))}
+              </div>
             </div>
           )}
         </div>
