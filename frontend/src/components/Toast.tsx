@@ -74,12 +74,12 @@ function ToastContainer() {
               className={`pointer-events-auto flex items-center gap-2.5 rounded-lg border bg-[#101722]/95 backdrop-blur px-3.5 py-2.5 shadow-xl text-xs ${accent}`}
             >
               <Icon className="h-4 w-4 shrink-0" />
-              <span className="text-gray-100 flex-1">{toast.message}</span>
+              <span className="text-[#F2F4F7] flex-1">{toast.message}</span>
               <button
                 type="button"
                 onClick={() => dismiss(toast.id)}
                 aria-label="Dismiss notification"
-                className="text-gray-400 hover:text-white"
+                className="text-[#9BA5B4] hover:text-white"
               >
                 <X className="h-3.5 w-3.5" />
               </button>

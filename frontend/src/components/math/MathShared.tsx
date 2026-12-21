@@ -50,11 +50,11 @@ interface VectorRowInputProps {
 export function VectorRowInput({ label, values, onChange, prefix = 'v' }: VectorRowInputProps) {
   return (
     <div className="space-y-1.5">
-      <div className="text-[11px] font-medium text-slate-400">{label}</div>
+      <div className="text-[11px] font-medium text-[#9BA5B4]">{label}</div>
       <div className="flex flex-wrap gap-2">
         {values.map((val, idx) => (
           <label key={idx} className="pitwall-subcard flex items-center gap-1.5 rounded-md px-2 py-1 focus-within:border-[#E10600]/60">
-            <span className="text-[10px] font-mono text-slate-400">
+            <span className="text-[10px] font-mono text-[#9BA5B4]">
               {prefix}
               <sub>{idx + 1}</sub>
             </span>
@@ -95,8 +95,8 @@ export function MatrixGridInput({
 }: MatrixGridInputProps) {
   return (
     <div className="space-y-1.5">
-      <div className="text-[11px] font-medium text-slate-400">{label}</div>
-      <div className="inline-block rounded-lg border border-white/[0.08] bg-[#101722] p-2.5 overflow-x-auto max-w-full">
+      <div className="text-[11px] font-medium text-[#9BA5B4]">{label}</div>
+      <div className="inline-block rounded-lg border border-white/10 bg-[#101722] p-2.5 overflow-x-auto max-w-full">
         <div className="space-y-1.5">
           {matrix.map((row, rIdx) => (
             <div key={rIdx} className="flex items-center gap-1.5">
@@ -150,14 +150,14 @@ export function CoeffRowInput({ label = 'Coefficients (highest power to constant
   const deg = coeffs.length - 1;
   return (
     <div className="space-y-1.5">
-      <div className="text-[11px] font-medium text-slate-400">{label}</div>
+      <div className="text-[11px] font-medium text-[#9BA5B4]">{label}</div>
       <div className="flex flex-wrap gap-2">
         {coeffs.map((val, idx) => {
           const power = deg - idx;
           const powerLabel = power === 0 ? 'const' : power === 1 ? 'x' : `x^${power}`;
           return (
             <label key={idx} className="pitwall-subcard flex items-center gap-1.5 rounded-md px-2 py-1 focus-within:border-[#E10600]/60">
-              <span className="text-[10px] font-mono text-slate-400">{powerLabel}</span>
+              <span className="text-[10px] font-mono text-[#9BA5B4]">{powerLabel}</span>
               <input
                 type="number"
                 step="any"
@@ -190,8 +190,8 @@ export function MatrixDisplay({
   const maxAbs = Math.max(...flatNums, 1);
 
   return (
-    <div className="rounded-lg border border-white/[0.08] bg-[#0B1018] p-2.5 overflow-x-auto">
-      <div className="text-[11px] font-medium text-slate-400 mb-1.5">{title}</div>
+    <div className="rounded-lg border border-white/10 bg-[#0B1018] p-2.5 overflow-x-auto">
+      <div className="text-[11px] font-medium text-[#9BA5B4] mb-1.5">{title}</div>
       <table className="border-collapse font-mono text-[11px]">
         <tbody>
           {matrix.map((row, ri) => (
@@ -208,7 +208,7 @@ export function MatrixDisplay({
                   <td
                     key={ci}
                     style={bg ? { backgroundColor: bg } : undefined}
-                    className="border border-white/[0.07] px-2 py-1 text-right text-slate-200 whitespace-nowrap"
+                    className="border border-white/[0.07] px-2 py-1 text-right text-[#E2E8F0] whitespace-nowrap"
                   >
                     {fmtNum(val, 3)}
                   </td>
@@ -224,8 +224,8 @@ export function MatrixDisplay({
 
 export function ResultStat({ label, value, accent = false }: { label: string; value: string; accent?: boolean }) {
   return (
-    <div className="rounded-lg border border-white/[0.08] bg-[#0B1018] px-3 py-2">
-      <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400">{label}</div>
+    <div className="rounded-lg border border-white/10 bg-[#0B1018] px-3 py-2">
+      <div className="text-[10px] font-mono uppercase tracking-wider text-[#9BA5B4]">{label}</div>
       <div className={`mt-0.5 font-mono text-sm font-semibold ${accent ? 'text-[#E10600]' : 'text-white'} break-all`}>
         {value}
       </div>
@@ -258,7 +258,7 @@ export function Vector2DPlot({ vectors, title }: { vectors: PlotVectorItem[]; ti
 
   return (
     <div className="rounded-lg border border-[#232838] bg-[#0B1018] p-3">
-      <div className="text-[11px] font-medium text-[#8b909c] mb-2">{title}</div>
+      <div className="text-[11px] font-medium text-[#9BA5B4] mb-2">{title}</div>
       <div className="flex flex-col sm:flex-row items-center gap-4">
         <svg viewBox={`0 0 ${size} ${size}`} className="w-56 h-56 shrink-0 rounded bg-[#080a0f] border border-[#1a1e2b]">
           <defs>
@@ -279,7 +279,7 @@ export function Vector2DPlot({ vectors, title }: { vectors: PlotVectorItem[]; ti
           {/* Grid & Axes */}
           <line x1={12} y1={half} x2={size - 12} y2={half} stroke="#2a3142" strokeWidth="1" />
           <line x1={half} y1={12} x2={half} y2={size - 12} stroke="#2a3142" strokeWidth="1" />
-          <circle cx={half} cy={half} r={2.5} fill="#8b909c" />
+          <circle cx={half} cy={half} r={2.5} fill="#9BA5B4" />
 
           {valid.map((item, idx) => {
             const [x2, y2] = toSvg(item.vec[0], item.vec[1]);
@@ -312,10 +312,10 @@ export function Vector2DPlot({ vectors, title }: { vectors: PlotVectorItem[]; ti
 
         <div className="space-y-1.5 text-xs">
           {valid.map((item, idx) => (
-            <div key={idx} className="flex items-center gap-2 font-mono text-gray-300">
+            <div key={idx} className="flex items-center gap-2 font-mono text-[#CBD5E1]">
               <span className="h-2.5 w-2.5 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
               <span className="text-white">{item.label}:</span>
-              <span className="text-[#8b909c]">
+              <span className="text-[#9BA5B4]">
                 ({fmtNum(item.vec[0], 3)}, {fmtNum(item.vec[1], 3)})
               </span>
             </div>
@@ -343,8 +343,8 @@ export function PolynomialCurveChart({
 }) {
   if (!points || points.length === 0) return null;
   return (
-    <div className="rounded-lg border border-white/[0.08] bg-[#0B1018] p-3">
-      <div className="text-[11px] font-medium text-slate-400 mb-2">{title}</div>
+    <div className="rounded-lg border border-white/10 bg-[#0B1018] p-3">
+      <div className="text-[11px] font-medium text-[#9BA5B4] mb-2">{title}</div>
       <div className="h-56 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={points} margin={{ top: 8, right: 16, left: 0, bottom: 8 }}>
@@ -429,7 +429,7 @@ export function ModuleSectionShell({
       className="scroll-mt-4 telemetry-panel rounded-xl p-4 sm:p-5 space-y-4"
     >
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-white/[0.08] pb-3">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-white/10 pb-3">
         <div>
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center justify-center rounded bg-[#E10600]/16 border border-[#E10600]/40 px-2 py-0.5 font-mono text-[10.5px] font-semibold text-[#E10600]">
@@ -437,7 +437,7 @@ export function ModuleSectionShell({
             </span>
             <h2 className="font-display text-base font-semibold text-white">{title}</h2>
           </div>
-          <p className="mt-1 text-xs text-slate-400">{subtitle}</p>
+          <p className="mt-1 text-xs text-[#9BA5B4]">{subtitle}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -475,11 +475,11 @@ export function ModuleSectionShell({
             <BookOpen className="h-3.5 w-3.5" />
             <span>Definition</span>
           </div>
-          <p className="mt-1.5 text-xs leading-relaxed text-slate-300">{definition}</p>
+          <p className="mt-1.5 text-xs leading-relaxed text-[#CBD5E1]">{definition}</p>
         </div>
         <div className="pitwall-subcard rounded-lg p-3">
           <div className="text-[10.5px] font-mono font-semibold uppercase tracking-wider text-[#E10600]">Formula</div>
-          <div className="mt-1.5 rounded bg-[#0B1018] border border-white/[0.06] px-2.5 py-2 font-mono text-xs text-slate-100 whitespace-pre-wrap">
+          <div className="mt-1.5 rounded bg-[#0B1018] border border-white/10 px-2.5 py-2 font-mono text-xs text-slate-100 whitespace-pre-wrap">
             {formula}
           </div>
         </div>
@@ -488,19 +488,19 @@ export function ModuleSectionShell({
             <Flag className="h-3.5 w-3.5" />
             <span>F1 Example — {f1ExampleTitle}</span>
           </div>
-          <p className="mt-1.5 text-xs leading-relaxed text-slate-300">{f1ExampleText}</p>
+          <p className="mt-1.5 text-xs leading-relaxed text-[#CBD5E1]">{f1ExampleText}</p>
         </div>
       </div>
 
       {/* Inputs & Final Result */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="pitwall-subcard rounded-lg p-4 space-y-3">
-          <div className="text-[10.5px] font-mono font-semibold uppercase tracking-wider text-slate-400">Interactive Inputs</div>
+          <div className="text-[10.5px] font-mono font-semibold uppercase tracking-wider text-[#9BA5B4]">Interactive Inputs</div>
           {inputsNode}
         </div>
 
         <div className="pitwall-subcard rounded-lg p-4 space-y-3">
-          <div className="text-[10.5px] font-mono font-semibold uppercase tracking-wider text-slate-400">Final Result</div>
+          <div className="text-[10.5px] font-mono font-semibold uppercase tracking-wider text-[#9BA5B4]">Final Result</div>
           {error ? (
             <div className="rounded-lg border border-[#E10600]/35 bg-[#E10600]/10 p-3 text-xs text-rose-200">
               {error}
@@ -522,7 +522,7 @@ export function ModuleSectionShell({
             <span>Step-by-Step Solution</span>
           </div>
           {steps && steps.length > 0 ? (
-            <ol className="space-y-1.5 font-mono text-[11px] text-slate-300">
+            <ol className="space-y-1.5 font-mono text-[11px] text-[#CBD5E1]">
               {steps.map((step, i) => (
                 <li key={i} className="leading-relaxed">
                   <span className="text-slate-500 mr-1.5">{i + 1}.</span>
@@ -531,7 +531,7 @@ export function ModuleSectionShell({
               ))}
             </ol>
           ) : (
-            <p className="text-xs text-slate-400">Click Calculate to view the derivation steps.</p>
+            <p className="text-xs text-[#9BA5B4]">Click Calculate to view the derivation steps.</p>
           )}
         </div>
 
@@ -540,7 +540,7 @@ export function ModuleSectionShell({
             <Lightbulb className="h-3.5 w-3.5" />
             <span>Plain-English Explanation</span>
           </div>
-          <p className="text-xs leading-relaxed text-slate-200">
+          <p className="text-xs leading-relaxed text-[#E2E8F0]">
             {explanation || 'Click Calculate to generate a plain-English interpretation of the result.'}
           </p>
         </div>

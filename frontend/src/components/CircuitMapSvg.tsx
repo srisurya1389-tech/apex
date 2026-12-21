@@ -242,7 +242,7 @@ export function CircuitMapSvg({ event }: CircuitMapSvgProps) {
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-gray-300 px-0.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-[#CBD5E1] px-0.5">
         <div className="flex items-center gap-2.5">
           <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-emerald-500" />S1</span>
           <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-blue-500" />S2</span>
@@ -255,7 +255,7 @@ export function CircuitMapSvg({ event }: CircuitMapSvgProps) {
         )}
       </div>
       {track?.geojson_id && (
-        <div className="text-[9.5px] font-mono text-[#7c8496] truncate px-0.5">
+        <div className="text-[9.5px] font-mono text-[#6e7b8f] truncate px-0.5">
           {track.geometry_source || 'GeoJSON'} ({track.geojson_id}) · {track.physical_length_m ? `${track.physical_length_m} m` : 'simulated'}
         </div>
       )}

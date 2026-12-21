@@ -139,7 +139,7 @@ export function EigenvaluesSection() {
       explanation={res?.explanation}
       inputsNode={
         <div className="space-y-3">
-          <label className="text-xs text-[#8b909c] flex items-center gap-2">
+          <label className="text-xs text-[#9BA5B4] flex items-center gap-2">
             <span>Square Matrix Size</span>
             <select
               value={size}
@@ -178,7 +178,7 @@ export function EigenvaluesSection() {
             <MatrixDisplay title="Eigenvector Matrix V (columns = eigenvectors)" matrix={res.eigenvectors} />
           </div>
         ) : (
-          <div className="text-xs text-[#8b909c]">Click Calculate to compute eigenvalues & eigenvectors.</div>
+          <div className="text-xs text-[#9BA5B4]">Click Calculate to compute eigenvalues & eigenvectors.</div>
         )
       }
       visualNode={
@@ -188,13 +188,13 @@ export function EigenvaluesSection() {
         ) : (
           res.real_eigenvalues.length > 0 && (
             <div className="rounded-lg border border-[#232838] bg-[#0B1018] p-3">
-              <div className="text-[11px] font-medium text-[#8b909c] mb-2">Real Eigenvalue Spectrum</div>
+              <div className="text-[11px] font-medium text-[#9BA5B4] mb-2">Real Eigenvalue Spectrum</div>
               <div className="h-44 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={res.real_eigenvalues.map((val, idx) => ({ eig: `λ${idx + 1}`, value: val }))}>
                     <CartesianGrid stroke="#1d2230" strokeDasharray="3 3" />
-                    <XAxis dataKey="eig" stroke="#8b909c" tick={{ fontSize: 10 }} />
-                    <YAxis stroke="#8b909c" tick={{ fontSize: 10 }} />
+                    <XAxis dataKey="eig" stroke="#9BA5B4" tick={{ fontSize: 10 }} />
+                    <YAxis stroke="#9BA5B4" tick={{ fontSize: 10 }} />
                     <Tooltip contentStyle={{ backgroundColor: '#101722', borderColor: '#2a3142', fontSize: 11 }} />
                     <Bar dataKey="value" name="λ" fill="#E10600" />
                   </BarChart>
@@ -295,7 +295,7 @@ export function TheoryEq1Section() {
       inputsNode={
         <div className="space-y-3">
           <div className="flex flex-wrap gap-3 items-center">
-            <label className="text-xs text-[#8b909c] flex items-center gap-2">
+            <label className="text-xs text-[#9BA5B4] flex items-center gap-2">
               <span>Degree</span>
               <select
                 value={degree}
@@ -311,7 +311,7 @@ export function TheoryEq1Section() {
                 ))}
               </select>
             </label>
-            <label className="text-xs text-[#8b909c] flex items-center gap-2">
+            <label className="text-xs text-[#9BA5B4] flex items-center gap-2">
               <span>Evaluate P(x) at x =</span>
               <input
                 type="number"
@@ -327,7 +327,7 @@ export function TheoryEq1Section() {
           <div className="text-[11px] font-mono text-sky-300">P(x) = {formatPolyString(coeffs)}</div>
 
           <div className="flex flex-wrap gap-3 items-center pt-1 border-t border-[#1f2330]">
-            <label className="text-xs text-[#8b909c] flex items-center gap-2">
+            <label className="text-xs text-[#9BA5B4] flex items-center gap-2">
               <span>Equation Transform</span>
               <select
                 value={transformType}
@@ -342,7 +342,7 @@ export function TheoryEq1Section() {
               </select>
             </label>
             {transformType === 'translate' && (
-              <label className="text-xs text-[#8b909c] flex items-center gap-2">
+              <label className="text-xs text-[#9BA5B4] flex items-center gap-2">
                 <span>Shift h</span>
                 <input
                   type="number"
@@ -354,7 +354,7 @@ export function TheoryEq1Section() {
               </label>
             )}
             {transformType === 'scale' && (
-              <label className="text-xs text-[#8b909c] flex items-center gap-2">
+              <label className="text-xs text-[#9BA5B4] flex items-center gap-2">
                 <span>Scale k</span>
                 <input
                   type="number"
@@ -378,11 +378,11 @@ export function TheoryEq1Section() {
             </div>
 
             <div className="rounded-lg border border-[#232838] bg-[#0B1018] overflow-x-auto">
-              <div className="px-3 py-1.5 border-b border-[#1f2330] text-[11px] font-medium text-[#8b909c]">
+              <div className="px-3 py-1.5 border-b border-[#1f2330] text-[11px] font-medium text-[#9BA5B4]">
                 Vieta&apos;s Elementary Symmetric Relations
               </div>
               <table className="w-full text-left font-mono text-[11px]">
-                <thead className="text-[#8b909c] border-b border-[#1f2330]">
+                <thead className="text-[#9BA5B4] border-b border-[#1f2330]">
                   <tr>
                     <th className="px-2.5 py-1.5">Relation</th>
                     <th className="px-2.5 py-1.5">Formula</th>
@@ -410,7 +410,7 @@ export function TheoryEq1Section() {
                   Q(y) = {formatPolyString(res.transformed_coeffs).replace(/x/g, 'y')}
                 </div>
                 {res.transformed_roots && (
-                  <div className="font-mono text-[11px] text-[#8b909c]">
+                  <div className="font-mono text-[11px] text-[#9BA5B4]">
                     New roots: {res.transformed_roots.map((r) => fmtNum(r, 4)).join(', ')}
                   </div>
                 )}
@@ -418,7 +418,7 @@ export function TheoryEq1Section() {
             )}
           </div>
         ) : (
-          <div className="text-xs text-[#8b909c]">Click Calculate to solve roots, Vieta relations & transforms.</div>
+          <div className="text-xs text-[#9BA5B4]">Click Calculate to solve roots, Vieta relations & transforms.</div>
         )
       }
       visualNode={
@@ -521,7 +521,7 @@ export function TheoryEq2Section() {
       inputsNode={
         <div className="space-y-3">
           <div className="flex flex-wrap gap-3 items-center">
-            <label className="text-xs text-[#8b909c] flex items-center gap-2">
+            <label className="text-xs text-[#9BA5B4] flex items-center gap-2">
               <span>Degree</span>
               <select
                 value={degree}
@@ -537,7 +537,7 @@ export function TheoryEq2Section() {
                 ))}
               </select>
             </label>
-            <label className="text-xs text-[#8b909c] flex items-center gap-2">
+            <label className="text-xs text-[#9BA5B4] flex items-center gap-2">
               <span>Focus Mode</span>
               <select
                 value={method}
@@ -555,7 +555,7 @@ export function TheoryEq2Section() {
           <div className="text-[11px] font-mono text-sky-300">P(x) = {formatPolyString(coeffs)}</div>
 
           <div className="pt-1 border-t border-[#1f2330] space-y-2">
-            <label className="flex items-center gap-2 text-xs text-gray-300 cursor-pointer">
+            <label className="flex items-center gap-2 text-xs text-[#CBD5E1] cursor-pointer">
               <input
                 type="checkbox"
                 checked={useInterval}
@@ -566,7 +566,7 @@ export function TheoryEq2Section() {
             </label>
             {useInterval && (
               <div className="flex flex-wrap gap-3">
-                <label className="text-xs text-[#8b909c] flex items-center gap-2">
+                <label className="text-xs text-[#9BA5B4] flex items-center gap-2">
                   <span>Lower a</span>
                   <input
                     type="number"
@@ -576,7 +576,7 @@ export function TheoryEq2Section() {
                     className="w-20 rounded border border-[rgba(255,255,255,0.09)] bg-[#101722] px-2 py-1 font-mono text-xs text-white"
                   />
                 </label>
-                <label className="text-xs text-[#8b909c] flex items-center gap-2">
+                <label className="text-xs text-[#9BA5B4] flex items-center gap-2">
                   <span>Upper b</span>
                   <input
                     type="number"
@@ -607,7 +607,7 @@ export function TheoryEq2Section() {
             />
           </div>
         ) : (
-          <div className="text-xs text-[#8b909c]">Click Calculate to evaluate bounds & Sturm counts.</div>
+          <div className="text-xs text-[#9BA5B4]">Click Calculate to evaluate bounds & Sturm counts.</div>
         )
       }
       visualNode={
@@ -717,7 +717,7 @@ export function ReciprocalSection() {
       inputsNode={
         <div className="space-y-3">
           <div className="flex flex-wrap gap-2 items-center">
-            <label className="text-xs text-[#8b909c] flex items-center gap-2">
+            <label className="text-xs text-[#9BA5B4] flex items-center gap-2">
               <span>Degree</span>
               <select
                 value={degree}
@@ -753,7 +753,7 @@ export function ReciprocalSection() {
           <div className="text-[11px] font-mono text-sky-300">{formatPolyString(coeffs)} = 0</div>
 
           <div className="pt-1 border-t border-[#1f2330] space-y-2">
-            <label className="flex items-center gap-2 text-xs text-gray-300 cursor-pointer">
+            <label className="flex items-center gap-2 text-xs text-[#CBD5E1] cursor-pointer">
               <input
                 type="checkbox"
                 checked={includeSpeed}
@@ -764,7 +764,7 @@ export function ReciprocalSection() {
             </label>
             {includeSpeed && (
               <div className="flex flex-wrap gap-3">
-                <label className="text-xs text-[#8b909c] flex items-center gap-2">
+                <label className="text-xs text-[#9BA5B4] flex items-center gap-2">
                   <span>Lap Distance (km)</span>
                   <input
                     type="number"
@@ -774,7 +774,7 @@ export function ReciprocalSection() {
                     className="w-24 rounded border border-[rgba(255,255,255,0.09)] bg-[#101722] px-2 py-1 font-mono text-xs text-white"
                   />
                 </label>
-                <label className="text-xs text-[#8b909c] flex items-center gap-2">
+                <label className="text-xs text-[#9BA5B4] flex items-center gap-2">
                   <span>Lap Times (s)</span>
                   <input
                     type="text"
@@ -807,11 +807,11 @@ export function ReciprocalSection() {
 
             {res.reciprocal_pairs && res.reciprocal_pairs.length > 0 && (
               <div className="rounded-lg border border-[#232838] bg-[#0B1018] overflow-x-auto">
-                <div className="px-3 py-1.5 border-b border-[#1f2330] text-[11px] font-medium text-[#8b909c]">
+                <div className="px-3 py-1.5 border-b border-[#1f2330] text-[11px] font-medium text-[#9BA5B4]">
                   Reciprocal Root Pairs (r, 1/r)
                 </div>
                 <table className="w-full text-left font-mono text-[11px]">
-                  <thead className="text-[#8b909c] border-b border-[#1f2330]">
+                  <thead className="text-[#9BA5B4] border-b border-[#1f2330]">
                     <tr>
                       <th className="px-3 py-1.5">Root r</th>
                       <th className="px-3 py-1.5">Reciprocal 1/r</th>
@@ -830,7 +830,7 @@ export function ReciprocalSection() {
             )}
           </div>
         ) : (
-          <div className="text-xs text-[#8b909c]">Click Calculate to classify & solve the reciprocal equation.</div>
+          <div className="text-xs text-[#9BA5B4]">Click Calculate to classify & solve the reciprocal equation.</div>
         )
       }
       visualNode={
@@ -936,7 +936,7 @@ export function SvdSection() {
       inputsNode={
         <div className="space-y-3">
           <div className="flex flex-wrap gap-3 items-center">
-            <label className="text-xs text-[#8b909c] flex items-center gap-2">
+            <label className="text-xs text-[#9BA5B4] flex items-center gap-2">
               <span>Matrix Shape</span>
               <select
                 value={shape}
@@ -949,7 +949,7 @@ export function SvdSection() {
                 <option value="4x3">4 × 3</option>
               </select>
             </label>
-            <label className="text-xs text-[#8b909c] flex items-center gap-2">
+            <label className="text-xs text-[#9BA5B4] flex items-center gap-2">
               <span>Rank k ({k}/{maxRank})</span>
               <input
                 type="range"
@@ -980,13 +980,13 @@ export function SvdSection() {
             </div>
           </div>
         ) : (
-          <div className="text-xs text-[#8b909c]">Click Calculate to compute SVD factors.</div>
+          <div className="text-xs text-[#9BA5B4]">Click Calculate to compute SVD factors.</div>
         )
       }
       visualNode={
         res && (
           <div className="rounded-lg border border-[#232838] bg-[#0B1018] p-3">
-            <div className="text-[11px] font-medium text-[#8b909c] mb-2">
+            <div className="text-[11px] font-medium text-[#9BA5B4] mb-2">
               Singular Value Spectrum &amp; Cumulative Frobenius Energy (%)
             </div>
             <div className="h-48 w-full">
@@ -999,7 +999,7 @@ export function SvdSection() {
                   }))}
                 >
                   <CartesianGrid stroke="#1d2230" strokeDasharray="3 3" />
-                  <XAxis dataKey="mode" stroke="#8b909c" tick={{ fontSize: 10 }} />
+                  <XAxis dataKey="mode" stroke="#9BA5B4" tick={{ fontSize: 10 }} />
                   <YAxis yAxisId="left" stroke="#E10600" tick={{ fontSize: 10 }} />
                   <YAxis yAxisId="right" orientation="right" domain={[0, 100]} stroke="#22d3ee" tick={{ fontSize: 10 }} />
                   <Tooltip contentStyle={{ backgroundColor: '#101722', borderColor: '#2a3142', fontSize: 11 }} />

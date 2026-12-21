@@ -247,30 +247,30 @@ export function ReportsExports() {
         }
       >
         {/* Active Context Summary & PDF Section Selector */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 pt-1 border-t border-white/[0.06]">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 pt-1 border-t border-white/10">
           <div className="pitwall-subcard rounded-lg p-3.5 space-y-2">
-            <div className="text-[10.5px] font-mono font-semibold uppercase tracking-wider text-slate-400">
+            <div className="text-[10.5px] font-mono font-semibold uppercase tracking-wider text-[#9BA5B4]">
               Active Report Scope
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
               <div>
-                <span className="text-slate-400">Session: </span>
+                <span className="text-[#9BA5B4]">Session: </span>
                 <span className="text-white font-medium">{season} {event} ({session})</span>
               </div>
               <div>
-                <span className="text-slate-400">Driver: </span>
+                <span className="text-[#9BA5B4]">Driver: </span>
                 <span className="text-white font-mono">{driver}</span>
               </div>
               <div>
-                <span className="text-slate-400">Filters: </span>
+                <span className="text-[#9BA5B4]">Filters: </span>
                 <span className="text-white">{compound} / {stint === 'ALL' ? 'All Stints' : `Stint ${stint}`}</span>
               </div>
               <div>
-                <span className="text-slate-400">Outliers: </span>
+                <span className="text-[#9BA5B4]">Outliers: </span>
                 <span className="text-white">{excludeOutliers ? 'Excluded' : 'Included'}</span>
               </div>
               <div>
-                <span className="text-slate-400">Source: </span>
+                <span className="text-[#9BA5B4]">Source: </span>
                 <span className={degradation?.source === 'fastf1' ? 'text-emerald-400 font-mono font-semibold' : 'text-amber-300 font-mono font-semibold'}>
                   {(degradation?.source || sourceMode).toUpperCase()}
                 </span>
@@ -279,12 +279,12 @@ export function ReportsExports() {
           </div>
 
           <div className="pitwall-subcard rounded-lg p-3.5 space-y-2">
-            <div className="text-[10.5px] font-mono font-semibold uppercase tracking-wider text-slate-400">
+            <div className="text-[10.5px] font-mono font-semibold uppercase tracking-wider text-[#9BA5B4]">
               PDF Report Sections (ReportLab)
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
               {PDF_SECTION_OPTIONS.map((opt) => (
-                <label key={opt.id} className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+                <label key={opt.id} className="flex items-center gap-2 text-xs text-[#CBD5E1] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={selectedSections.includes(opt.id)}
@@ -303,7 +303,7 @@ export function ReportsExports() {
       <div className="telemetry-panel rounded-xl p-4 sm:p-5">
         <div className="flex items-center justify-between mb-3">
           <h2 className="font-display text-sm font-semibold text-white">Saved Analysis History</h2>
-          <span className="text-xs font-mono text-slate-400">{reports.length} saved item(s)</span>
+          <span className="text-xs font-mono text-[#9BA5B4]">{reports.length} saved item(s)</span>
         </div>
 
         {reports.length === 0 ? (
@@ -420,28 +420,28 @@ function ReportRow({
         <div className="flex items-center gap-3 min-w-0 flex-1">
           <span
             className="h-2.5 w-2.5 rounded-full shrink-0"
-            style={{ backgroundColor: kindColors[report.kind] || '#94a3b8' }}
+            style={{ backgroundColor: kindColors[report.kind] || '#9BA5B4' }}
           />
           <div className="min-w-0">
             <div className="flex items-center gap-2 text-sm font-medium text-white truncate">
               <span className="truncate">{report.title}</span>
-              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/10 text-slate-300">{report.kind}</span>
-              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/10 text-slate-300">{report.source}</span>
+              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/10 text-[#CBD5E1]">{report.kind}</span>
+              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/10 text-[#CBD5E1]">{report.source}</span>
             </div>
-            <div className="text-xs text-slate-400 truncate">
+            <div className="text-xs text-[#9BA5B4] truncate">
               {report.driver} · {report.event} · {report.season}
             </div>
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <span className="text-xs font-mono text-slate-400">{formatDate(report.created_at)}</span>
+          <span className="text-xs font-mono text-[#9BA5B4]">{formatDate(report.created_at)}</span>
           <button
             type="button"
             onClick={(e) => {
               e.stopPropagation();
               onDownload(report);
             }}
-            className="p-1.5 rounded hover:bg-white/5 text-slate-400 hover:text-white transition-colors"
+            className="p-1.5 rounded hover:bg-white/5 text-[#9BA5B4] hover:text-white transition-colors"
             aria-label="Download report"
           >
             <Download className="h-3.5 w-3.5" />
@@ -452,7 +452,7 @@ function ReportRow({
               e.stopPropagation();
               onDelete(report.id);
             }}
-            className="p-1.5 rounded hover:bg-white/5 text-slate-400 hover:text-rose-400 transition-colors"
+            className="p-1.5 rounded hover:bg-white/5 text-[#9BA5B4] hover:text-rose-400 transition-colors"
             aria-label="Delete report"
           >
             <Trash2 className="h-3.5 w-3.5" />
@@ -461,8 +461,8 @@ function ReportRow({
       </div>
 
       {isExpanded && (
-        <div className="border-t border-white/[0.06] bg-[#0B1018] p-4">
-          <pre className="font-mono text-[11px] text-slate-300 overflow-auto max-h-64">
+        <div className="border-t border-white/10 bg-[#0B1018] p-4">
+          <pre className="font-mono text-[11px] text-[#CBD5E1] overflow-auto max-h-64">
             {JSON.stringify(report.payload, null, 2)}
           </pre>
         </div>
@@ -486,7 +486,7 @@ function ExportCard({
     <div className="pitwall-subcard rounded-lg p-4">
       <div className="mb-2">{icon}</div>
       <h3 className="font-display text-sm font-semibold text-white">{title}</h3>
-      <p className="mt-1 text-xs text-slate-400 mb-3">{description}</p>
+      <p className="mt-1 text-xs text-[#9BA5B4] mb-3">{description}</p>
       <div>{action}</div>
     </div>
   );

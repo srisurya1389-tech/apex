@@ -124,7 +124,7 @@ export function VectorsSection() {
       inputsNode={
         <div className="space-y-3">
           <div className="flex flex-wrap gap-3 items-center">
-            <label className="text-xs text-[#8b909c] flex items-center gap-2">
+            <label className="text-xs text-[#9BA5B4] flex items-center gap-2">
               <span>Dimension</span>
               <select
                 value={dim}
@@ -141,7 +141,7 @@ export function VectorsSection() {
                 <option value={4}>4D (R⁴)</option>
               </select>
             </label>
-            <label className="text-xs text-[#8b909c] flex items-center gap-2">
+            <label className="text-xs text-[#9BA5B4] flex items-center gap-2">
               <span>Scalar s</span>
               <input
                 type="number"
@@ -179,7 +179,7 @@ export function VectorsSection() {
             )}
           </div>
         ) : (
-          <div className="text-xs text-[#8b909c]">Click Calculate to compute vector metrics.</div>
+          <div className="text-xs text-[#9BA5B4]">Click Calculate to compute vector metrics.</div>
         )
       }
       visualNode={
@@ -188,7 +188,7 @@ export function VectorsSection() {
           <Vector2DPlot vectors={plotVecs} title="2D Vector Geometry (a, b, a+b, and Orthogonal Projection)" />
         ) : (
           <div className="rounded-lg border border-[#232838] bg-[#0B1018] p-3">
-            <div className="text-[11px] font-medium text-[#8b909c] mb-2">Component Comparison</div>
+            <div className="text-[11px] font-medium text-[#9BA5B4] mb-2">Component Comparison</div>
             <div className="h-44 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
@@ -200,8 +200,8 @@ export function VectorsSection() {
                   }))}
                 >
                   <CartesianGrid stroke="#1d2230" strokeDasharray="3 3" />
-                  <XAxis dataKey="comp" stroke="#8b909c" tick={{ fontSize: 10 }} />
-                  <YAxis stroke="#8b909c" tick={{ fontSize: 10 }} />
+                  <XAxis dataKey="comp" stroke="#9BA5B4" tick={{ fontSize: 10 }} />
+                  <YAxis stroke="#9BA5B4" tick={{ fontSize: 10 }} />
                   <Tooltip contentStyle={{ backgroundColor: '#101722', borderColor: '#2a3142', fontSize: 11 }} />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
                   <Bar dataKey="a" fill="#E10600" />
@@ -286,7 +286,7 @@ export function VectorSpacesSection() {
           ...vectors.map((v, i) => ({
             label: res.basis_indices.includes(i) ? `v${i + 1} (basis)` : `v${i + 1}`,
             vec: [v[0], v[1]] as [number, number],
-            color: res.basis_indices.includes(i) ? '#E10600' : '#8b909c',
+            color: res.basis_indices.includes(i) ? '#E10600' : '#9BA5B4',
             dashed: !res.basis_indices.includes(i),
           })),
           ...(res.target
@@ -315,7 +315,7 @@ export function VectorSpacesSection() {
       inputsNode={
         <div className="space-y-3">
           <div className="flex flex-wrap gap-3 items-center">
-            <label className="text-xs text-[#8b909c] flex items-center gap-2">
+            <label className="text-xs text-[#9BA5B4] flex items-center gap-2">
               <span>Vectors (m)</span>
               <select
                 value={count}
@@ -331,7 +331,7 @@ export function VectorSpacesSection() {
                 <option value={4}>4 vectors</option>
               </select>
             </label>
-            <label className="text-xs text-[#8b909c] flex items-center gap-2">
+            <label className="text-xs text-[#9BA5B4] flex items-center gap-2">
               <span>Dimension (R^d)</span>
               <select
                 value={dim}
@@ -367,7 +367,7 @@ export function VectorSpacesSection() {
           </div>
 
           <div className="pt-1 border-t border-[#1f2330] space-y-2">
-            <label className="flex items-center gap-2 text-xs text-gray-300 cursor-pointer">
+            <label className="flex items-center gap-2 text-xs text-[#CBD5E1] cursor-pointer">
               <input
                 type="checkbox"
                 checked={checkTarget}
@@ -401,7 +401,7 @@ export function VectorSpacesSection() {
             {res.basis.length > 0 && <MatrixDisplay title="Extracted Basis Vectors (rows)" matrix={res.basis} />}
           </div>
         ) : (
-          <div className="text-xs text-[#8b909c]">Click Calculate to analyse basis and span.</div>
+          <div className="text-xs text-[#9BA5B4]">Click Calculate to analyse basis and span.</div>
         )
       }
       visualNode={
@@ -410,13 +410,13 @@ export function VectorSpacesSection() {
           <Vector2DPlot vectors={plotVecs} title="2D Basis Vectors vs. Redundant Combinations & Target Vector" />
         ) : (
           <div className="rounded-lg border border-[#232838] bg-[#0B1018] p-3">
-            <div className="text-[11px] font-medium text-[#8b909c] mb-2">Singular Value Spectrum (Non-zero bars = Rank)</div>
+            <div className="text-[11px] font-medium text-[#9BA5B4] mb-2">Singular Value Spectrum (Non-zero bars = Rank)</div>
             <div className="h-44 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={res.singular_values.map((s, idx) => ({ mode: `σ${idx + 1}`, value: s }))}>
                   <CartesianGrid stroke="#1d2230" strokeDasharray="3 3" />
-                  <XAxis dataKey="mode" stroke="#8b909c" tick={{ fontSize: 10 }} />
-                  <YAxis stroke="#8b909c" tick={{ fontSize: 10 }} />
+                  <XAxis dataKey="mode" stroke="#9BA5B4" tick={{ fontSize: 10 }} />
+                  <YAxis stroke="#9BA5B4" tick={{ fontSize: 10 }} />
                   <Tooltip contentStyle={{ backgroundColor: '#101722', borderColor: '#2a3142', fontSize: 11 }} />
                   <Bar dataKey="value" name="Singular Value" fill="#E10600" />
                 </BarChart>
@@ -521,7 +521,7 @@ export function MatricesSection() {
       inputsNode={
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-3">
-            <label className="text-xs text-[#8b909c] flex items-center gap-2">
+            <label className="text-xs text-[#9BA5B4] flex items-center gap-2">
               <span>Shape</span>
               <select
                 value={size}
@@ -533,7 +533,7 @@ export function MatricesSection() {
                 <option value="3x2">3 × 2 (Rectangular)</option>
               </select>
             </label>
-            <label className="flex items-center gap-2 text-xs text-gray-300 cursor-pointer">
+            <label className="flex items-center gap-2 text-xs text-[#CBD5E1] cursor-pointer">
               <input
                 type="checkbox"
                 checked={useB}
@@ -560,7 +560,7 @@ export function MatricesSection() {
             <ResultStat label="Invertible" value={res.inverse ? 'Yes' : 'No'} />
           </div>
         ) : (
-          <div className="text-xs text-[#8b909c]">Click Calculate to inspect matrix properties.</div>
+          <div className="text-xs text-[#9BA5B4]">Click Calculate to inspect matrix properties.</div>
         )
       }
       visualNode={
@@ -658,7 +658,7 @@ export function LinearTransformationsSection() {
   const plotVecs: PlotVectorItem[] =
     res?.basis_images
       ? [
-          { label: 'e1 (1,0)', vec: [1, 0], color: '#8b909c', dashed: true },
+          { label: 'e1 (1,0)', vec: [1, 0], color: '#9BA5B4', dashed: true },
           { label: 'T(e1)', vec: [res.basis_images.e1_transformed[0], res.basis_images.e1_transformed[1]], color: '#E10600' },
           { label: 'e2 (0,1)', vec: [0, 1], color: '#64748b', dashed: true },
           { label: 'T(e2)', vec: [res.basis_images.e2_transformed[0], res.basis_images.e2_transformed[1]], color: '#22d3ee' },
@@ -691,7 +691,7 @@ export function LinearTransformationsSection() {
       inputsNode={
         <div className="space-y-3">
           <div className="flex flex-wrap gap-3 items-center">
-            <label className="text-xs text-[#8b909c] flex items-center gap-2">
+            <label className="text-xs text-[#9BA5B4] flex items-center gap-2">
               <span>Map Shape</span>
               <select
                 value={dimMode}
@@ -703,7 +703,7 @@ export function LinearTransformationsSection() {
                 <option value="3x3">R³ → R³ (3×3)</option>
               </select>
             </label>
-            <label className="text-xs text-[#8b909c] flex items-center gap-2">
+            <label className="text-xs text-[#9BA5B4] flex items-center gap-2">
               <span>Operation</span>
               <select
                 value={operation}
@@ -758,7 +758,7 @@ export function LinearTransformationsSection() {
             {res.inverse && operation === 'inverse' && <MatrixDisplay title="Inverse T^(-1)" matrix={res.inverse} heatmap />}
           </div>
         ) : (
-          <div className="text-xs text-[#8b909c]">Click Calculate to analyse the linear transformation.</div>
+          <div className="text-xs text-[#9BA5B4]">Click Calculate to analyse the linear transformation.</div>
         )
       }
       visualNode={
@@ -767,13 +767,13 @@ export function LinearTransformationsSection() {
           <Vector2DPlot vectors={plotVecs} title="2D Basis Deformation: e1, e2 and v Mapped to T(e1), T(e2), T(v)" />
         ) : (
           <div className="rounded-lg border border-[#232838] bg-[#0B1018] p-3">
-            <div className="text-[11px] font-medium text-[#8b909c] mb-2">Rank-Nullity Split (dim(Im) + dim(Ker) = {res.domain_dim})</div>
+            <div className="text-[11px] font-medium text-[#9BA5B4] mb-2">Rank-Nullity Split (dim(Im) + dim(Ker) = {res.domain_dim})</div>
             <div className="h-36 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={[{ space: 'Domain R^n', Image: res.rank, Kernel: res.nullity }]} layout="vertical">
                   <CartesianGrid stroke="#1d2230" strokeDasharray="3 3" />
-                  <XAxis type="number" domain={[0, res.domain_dim]} stroke="#8b909c" tick={{ fontSize: 10 }} />
-                  <YAxis type="category" dataKey="space" stroke="#8b909c" tick={{ fontSize: 10 }} width={90} />
+                  <XAxis type="number" domain={[0, res.domain_dim]} stroke="#9BA5B4" tick={{ fontSize: 10 }} />
+                  <YAxis type="category" dataKey="space" stroke="#9BA5B4" tick={{ fontSize: 10 }} width={90} />
                   <Tooltip contentStyle={{ backgroundColor: '#101722', borderColor: '#2a3142', fontSize: 11 }} />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
                   <Bar dataKey="Image" stackId="a" fill="#E10600" />
@@ -892,7 +892,7 @@ export function LinearSystemsSection() {
       inputsNode={
         <div className="space-y-3">
           <div className="flex flex-wrap gap-3 items-center">
-            <label className="text-xs text-[#8b909c] flex items-center gap-2">
+            <label className="text-xs text-[#9BA5B4] flex items-center gap-2">
               <span>Method</span>
               <select
                 value={method}
@@ -906,7 +906,7 @@ export function LinearSystemsSection() {
                 <option value="gauss-seidel">Gauss-Seidel Iterative</option>
               </select>
             </label>
-            <label className="text-xs text-[#8b909c] flex items-center gap-2">
+            <label className="text-xs text-[#9BA5B4] flex items-center gap-2">
               <span>Size</span>
               <select
                 value={size}
@@ -926,7 +926,7 @@ export function LinearSystemsSection() {
           </div>
           {(method === 'jacobi' || method === 'gauss-seidel') && (
             <div className="flex flex-wrap gap-3">
-              <label className="text-xs text-[#8b909c] flex items-center gap-2">
+              <label className="text-xs text-[#9BA5B4] flex items-center gap-2">
                 <span>Tolerance</span>
                 <input
                   type="number"
@@ -936,7 +936,7 @@ export function LinearSystemsSection() {
                   className="w-24 rounded border border-[rgba(255,255,255,0.09)] bg-[#101722] px-2 py-1 font-mono text-xs text-white"
                 />
               </label>
-              <label className="text-xs text-[#8b909c] flex items-center gap-2">
+              <label className="text-xs text-[#9BA5B4] flex items-center gap-2">
                 <span>Max Iterations</span>
                 <input
                   type="number"
@@ -977,20 +977,20 @@ export function LinearSystemsSection() {
             )}
           </div>
         ) : (
-          <div className="text-xs text-[#8b909c]">Click Calculate to solve Ax = b.</div>
+          <div className="text-xs text-[#9BA5B4]">Click Calculate to solve Ax = b.</div>
         )
       }
       visualNode={
         res &&
         (res.error_history && res.error_history.length > 0 ? (
           <div className="rounded-lg border border-[#232838] bg-[#0B1018] p-3">
-            <div className="text-[11px] font-medium text-[#8b909c] mb-2">Iterative Convergence Curve (Step Difference vs Residual)</div>
+            <div className="text-[11px] font-medium text-[#9BA5B4] mb-2">Iterative Convergence Curve (Step Difference vs Residual)</div>
             <div className="h-48 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={res.error_history}>
                   <CartesianGrid stroke="#1d2230" strokeDasharray="3 3" />
-                  <XAxis dataKey="iteration" stroke="#8b909c" tick={{ fontSize: 10 }} />
-                  <YAxis stroke="#8b909c" tick={{ fontSize: 10 }} />
+                  <XAxis dataKey="iteration" stroke="#9BA5B4" tick={{ fontSize: 10 }} />
+                  <YAxis stroke="#9BA5B4" tick={{ fontSize: 10 }} />
                   <Tooltip contentStyle={{ backgroundColor: '#101722', borderColor: '#2a3142', fontSize: 11 }} />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
                   <Line type="monotone" dataKey="residual" name="||Ax - b||" stroke="#E10600" strokeWidth={2} dot={{ r: 2 }} />
@@ -1001,13 +1001,13 @@ export function LinearSystemsSection() {
           </div>
         ) : (
           <div className="rounded-lg border border-[#232838] bg-[#0B1018] p-3">
-            <div className="text-[11px] font-medium text-[#8b909c] mb-2">Solved Unknowns x₁..xₙ</div>
+            <div className="text-[11px] font-medium text-[#9BA5B4] mb-2">Solved Unknowns x₁..xₙ</div>
             <div className="h-40 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={res.solution.map((val, idx) => ({ var: `x${idx + 1}`, value: val }))}>
                   <CartesianGrid stroke="#1d2230" strokeDasharray="3 3" />
-                  <XAxis dataKey="var" stroke="#8b909c" tick={{ fontSize: 10 }} />
-                  <YAxis stroke="#8b909c" tick={{ fontSize: 10 }} />
+                  <XAxis dataKey="var" stroke="#9BA5B4" tick={{ fontSize: 10 }} />
+                  <YAxis stroke="#9BA5B4" tick={{ fontSize: 10 }} />
                   <Tooltip contentStyle={{ backgroundColor: '#101722', borderColor: '#2a3142', fontSize: 11 }} />
                   <Bar dataKey="value" name="Value" fill="#E10600" />
                 </BarChart>

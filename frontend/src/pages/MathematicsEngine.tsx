@@ -73,7 +73,7 @@ export function MathematicsEngine() {
               className={`rounded-lg px-2.5 py-1.5 text-[11px] font-medium border transition-all ${
                 selectedId === 'all'
                   ? 'border-[#E10600]/70 bg-[#E10600]/16 text-white'
-                  : 'border-white/[0.08] bg-[#151E2A] text-slate-400 hover:border-white/[0.16] hover:text-white'
+                  : 'border-white/10 bg-[#151E2A] text-[#9BA5B4] hover:border-white/[0.16] hover:text-white'
               }`}
             >
               Show All 10 Sections
@@ -88,7 +88,7 @@ export function MathematicsEngine() {
           </>
         }
       >
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 pt-1 border-t border-white/[0.06]" role="navigation" aria-label="Mathematics syllabus index">
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 pt-1 border-t border-white/10" role="navigation" aria-label="Mathematics syllabus index">
           {SYLLABUS_INDEX.map((item) => {
             const active = selectedId === item.id;
             return (
@@ -99,7 +99,7 @@ export function MathematicsEngine() {
                 className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-left text-[11px] transition-all ${
                   active
                     ? 'border-[#E10600]/70 bg-[#E10600]/16 text-white font-semibold'
-                    : 'border-white/[0.08] bg-[#151E2A] text-slate-300 hover:border-[#E10600]/45 hover:text-white'
+                    : 'border-white/10 bg-[#151E2A] text-[#CBD5E1] hover:border-[#E10600]/45 hover:text-white'
                 }`}
               >
                 <span className="font-mono text-[#E10600]">{item.num}</span>

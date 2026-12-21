@@ -302,7 +302,7 @@ export function TelemetryLab() {
               : primary?.label || 'Loading telemetry...'
         }
         actions={
-          <div className="flex flex-wrap items-center gap-1 rounded-lg border border-white/[0.08] bg-[#101722] p-1">
+          <div className="flex flex-wrap items-center gap-1 rounded-lg border border-white/10 bg-[#101722] p-1">
             {(Object.entries(CHANNEL_CONFIG) as Array<[Channel, { label: string; unit: string; color: string }]>).map(
               ([key, cfg]) => {
                 const active = channel === key;
@@ -314,7 +314,7 @@ export function TelemetryLab() {
                     className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-all ${
                       active
                         ? 'bg-[#1b2636] text-white border border-white/[0.16] shadow-sm'
-                        : 'text-slate-400 border border-transparent hover:text-white'
+                        : 'text-[#9BA5B4] border border-transparent hover:text-white'
                     }`}
                   >
                     <span
@@ -329,9 +329,9 @@ export function TelemetryLab() {
           </div>
         }
       >
-        <div className="flex flex-wrap items-center gap-3 pt-1 border-t border-white/[0.06] text-xs">
+        <div className="flex flex-wrap items-center gap-3 pt-1 border-t border-white/10 text-xs">
           <div className="flex items-center gap-2">
-            <span className="font-mono text-[11px] text-slate-400">Primary Lap:</span>
+            <span className="font-mono text-[11px] text-[#9BA5B4]">Primary Lap:</span>
             <select
               value={selectedLap}
               onChange={(e) => setSelectedLap(Number(e.target.value))}
@@ -346,7 +346,7 @@ export function TelemetryLab() {
             </select>
           </div>
 
-          <label className="pitwall-subcard inline-flex items-center gap-2 rounded-lg px-2.5 py-1 text-slate-200 cursor-pointer hover:border-white/[0.16] transition-colors">
+          <label className="pitwall-subcard inline-flex items-center gap-2 rounded-lg px-2.5 py-1 text-[#E2E8F0] cursor-pointer hover:border-white/[0.16] transition-colors">
             <input
               type="checkbox"
               checked={showCompare}
@@ -359,7 +359,7 @@ export function TelemetryLab() {
           {showCompare && (
             <div className="flex flex-wrap items-center gap-2.5">
               <div className="flex items-center gap-1.5">
-                <span className="font-mono text-[11px] text-slate-400">Driver:</span>
+                <span className="font-mono text-[11px] text-[#9BA5B4]">Driver:</span>
                 <select
                   aria-label="Compare Driver"
                   value={compareDriver}
@@ -375,7 +375,7 @@ export function TelemetryLab() {
                 </select>
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="font-mono text-[11px] text-slate-400">Lap:</span>
+                <span className="font-mono text-[11px] text-[#9BA5B4]">Lap:</span>
                 <input
                   type="number"
                   value={compareLap}
@@ -395,11 +395,11 @@ export function TelemetryLab() {
         <div className="telemetry-panel rounded-xl p-4 sm:p-5">
           <div className="mb-2.5 flex items-center justify-between">
             <h2 className="font-display text-sm font-semibold text-white">Stint Pace Summary</h2>
-            <span className="text-[11px] font-mono text-slate-400">{stintsData.stints.length} stints</span>
+            <span className="text-[11px] font-mono text-[#9BA5B4]">{stintsData.stints.length} stints</span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-white/[0.08] text-slate-400">
+              <thead className="border-b border-white/10 text-[#9BA5B4]">
                 <tr>
                   <th className="py-2 pr-4 font-semibold">Stint</th>
                   <th className="py-2 pr-4 font-semibold">Compound</th>
@@ -413,17 +413,17 @@ export function TelemetryLab() {
               <tbody className="divide-y divide-white/[0.05]">
                 {stintsData.stints.map((s) => (
                   <tr key={s.stint} className="hover:bg-white/[0.02] transition-colors">
-                    <td className="py-2.5 pr-4 font-mono text-slate-300">Stint {s.stint}</td>
+                    <td className="py-2.5 pr-4 font-mono text-[#CBD5E1]">Stint {s.stint}</td>
                     <td className="py-2.5 pr-4 font-mono font-semibold" style={{ color: COMPOUND_COLORS[s.compound] || '#f8fafc' }}>
                       {s.compound}
                     </td>
-                    <td className="py-2.5 pr-4 font-mono tabular-nums text-slate-300">{s.laps}</td>
+                    <td className="py-2.5 pr-4 font-mono tabular-nums text-[#CBD5E1]">{s.laps}</td>
                     <td className="py-2.5 pr-4 font-mono tabular-nums text-white">{s.avg_lap_time.toFixed(3)}s</td>
                     <td className="py-2.5 pr-4 font-mono tabular-nums text-emerald-300">{s.best_lap_time.toFixed(3)}s</td>
-                    <td className="py-2.5 pr-4 font-mono tabular-nums text-slate-200">
+                    <td className="py-2.5 pr-4 font-mono tabular-nums text-[#E2E8F0]">
                       {s.max_speed_kmh != null ? `${s.max_speed_kmh} km/h` : '—'}
                     </td>
-                    <td className="py-2.5 font-mono tabular-nums text-slate-300">
+                    <td className="py-2.5 font-mono tabular-nums text-[#CBD5E1]">
                       {s.avg_track_temp != null ? `${s.avg_track_temp}°C` : '—'}
                     </td>
                   </tr>
@@ -509,11 +509,11 @@ export function TelemetryLab() {
               <Line
                 type="monotone"
                 dataKey="secondary"
-                stroke="#94a3b8"
+                stroke="#9BA5B4"
                 strokeWidth={1.5}
                 strokeDasharray="6 4"
                 dot={{ r: 0 }}
-                activeDot={{ r: 4, fill: '#94a3b8', stroke: '#ffffff', strokeWidth: 1.5 }}
+                activeDot={{ r: 4, fill: '#9BA5B4', stroke: '#ffffff', strokeWidth: 1.5 }}
                 isAnimationActive={false}
               />
             )}
@@ -528,14 +528,14 @@ export function TelemetryLab() {
         </ResponsiveContainer>
 
         {/* Legend */}
-        <div className="flex flex-wrap items-center gap-4 mt-3 text-xs text-slate-400">
+        <div className="flex flex-wrap items-center gap-4 mt-3 text-xs text-[#9BA5B4]">
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full" style={{ backgroundColor: config.color }} />
             Primary ({driver} Lap {selectedLap})
           </span>
           {secondary && (
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-slate-400" />
+              <span className="h-2 w-2 rounded-full bg-[#9BA5B4]" />
               Compare ({secondary.driver} Lap {compareLap})
             </span>
           )}
@@ -633,7 +633,7 @@ export function TelemetryLab() {
               <h2 className="font-display text-sm font-semibold text-white">
                 OpenF1 Pit Stops, Stints &amp; Weather — {openF1Data.driver.full_name} ({openF1Data.driver.team})
               </h2>
-              <p className="text-xs text-slate-400">{openF1Data.message}</p>
+              <p className="text-xs text-[#9BA5B4]">{openF1Data.message}</p>
             </div>
             <span
               className={`rounded-full px-2.5 py-0.5 text-[10.5px] font-mono font-semibold border ${
@@ -648,19 +648,19 @@ export function TelemetryLab() {
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
             <div className="pitwall-subcard rounded-lg p-2.5">
-              <div className="text-[10px] font-mono text-slate-400">Track / Air Temp</div>
+              <div className="text-[10px] font-mono text-[#9BA5B4]">Track / Air Temp</div>
               <div className="mt-0.5 font-mono text-white font-semibold">
                 {openF1Data.weather.track_temp ?? '—'}°C / {openF1Data.weather.air_temp ?? '—'}°C
               </div>
             </div>
             <div className="pitwall-subcard rounded-lg p-2.5">
-              <div className="text-[10px] font-mono text-slate-400">Humidity / Wind</div>
+              <div className="text-[10px] font-mono text-[#9BA5B4]">Humidity / Wind</div>
               <div className="mt-0.5 font-mono text-white font-semibold">
                 {openF1Data.weather.humidity ?? '—'}% / {openF1Data.weather.wind_speed ?? '—'} m/s
               </div>
             </div>
             <div className="pitwall-subcard rounded-lg p-2.5">
-              <div className="text-[10px] font-mono text-slate-400">Pit Stops Recorded</div>
+              <div className="text-[10px] font-mono text-[#9BA5B4]">Pit Stops Recorded</div>
               <div className="mt-0.5 font-mono text-white font-semibold">
                 {openF1Data.pit_stops.length > 0
                   ? openF1Data.pit_stops.map((p) => `L${p.lap} (${p.pit_duration ?? p.lane_duration ?? '—'}s)`).join(', ')
@@ -668,7 +668,7 @@ export function TelemetryLab() {
               </div>
             </div>
             <div className="pitwall-subcard rounded-lg p-2.5">
-              <div className="text-[10px] font-mono text-slate-400">Stint Sequence</div>
+              <div className="text-[10px] font-mono text-[#9BA5B4]">Stint Sequence</div>
               <div className="mt-0.5 font-mono text-white font-semibold">
                 {openF1Data.stints.map((s) => `${s.compound[0]}(L${s.lap_start}-${s.lap_end})`).join(' → ') || '—'}
               </div>
@@ -680,7 +680,7 @@ export function TelemetryLab() {
               {openF1Data.stint_summary.map((ss) => (
                 <span
                   key={ss.stint}
-                  className="pitwall-subcard rounded-md px-2.5 py-1 text-[11px] font-mono text-slate-200"
+                  className="pitwall-subcard rounded-md px-2.5 py-1 text-[11px] font-mono text-[#E2E8F0]"
                 >
                   S{ss.stint} {ss.compound} (L{ss.lap_start}–{ss.lap_end}):{' '}
                   {ss.avg_lap_time !== null ? `avg ${ss.avg_lap_time.toFixed(3)}s / best ${ss.best_lap_time?.toFixed(3)}s` : 'no clean laps'}
@@ -690,7 +690,7 @@ export function TelemetryLab() {
           )}
 
           {openF1Data.race_control && openF1Data.race_control.length > 0 && (
-            <div className="pt-2 border-t border-white/[0.06] space-y-1.5">
+            <div className="pt-2 border-t border-white/10 space-y-1.5">
               <div className="text-[10.5px] font-mono uppercase tracking-wider text-[#9BA5B4]">
                 Race Control &amp; Track Status Events
               </div>
@@ -739,14 +739,14 @@ function MiniChannelChart({
         type="button"
         onClick={onClick}
         className={`rounded-xl border p-2.5 h-24 flex flex-col justify-between transition-all ${
-          active ? 'border-[#E10600]/75 bg-[#E10600]/10' : 'border-white/[0.08] bg-[#101722]'
+          active ? 'border-[#E10600]/75 bg-[#E10600]/10' : 'border-white/10 bg-[#101722]'
         }`}
       >
         <div className="flex items-center justify-between w-full">
           <span className="text-[10px] font-medium text-white">{config.label}</span>
-          <span className="text-[10px] font-mono text-slate-400">{config.unit}</span>
+          <span className="text-[10px] font-mono text-[#9BA5B4]">{config.unit}</span>
         </div>
-        <div className="text-[10px] text-slate-400">Channel unavailable</div>
+        <div className="text-[10px] text-[#9BA5B4]">Channel unavailable</div>
       </button>
     );
   }
@@ -769,16 +769,16 @@ function MiniChannelChart({
       className={`rounded-xl border p-2.5 h-24 flex flex-col justify-between transition-all ${
         active
           ? 'border-[#E10600]/75 bg-[#E10600]/10 shadow-[0_0_0_1px_rgba(255,30,45,0.2)]'
-          : 'border-white/[0.08] bg-[#101722] hover:border-white/[0.16]'
+          : 'border-white/10 bg-[#101722] hover:border-white/[0.16]'
       }`}
       style={{ cursor: 'pointer' }}
     >
       <div className="flex items-center justify-between w-full">
         <span className="text-[10.5px] font-semibold text-white">{config.label}</span>
-        <span className="text-[10px] font-mono text-slate-400">{config.unit}</span>
+        <span className="text-[10px] font-mono text-[#9BA5B4]">{config.unit}</span>
       </div>
       {validNums.length === 0 ? (
-        <div className="text-[10px] text-[#8b909c] my-auto">Channel unavailable</div>
+        <div className="text-[10px] text-[#9BA5B4] my-auto">Channel unavailable</div>
       ) : (
         <>
           <ResponsiveContainer width="100%" height={60}>
@@ -806,7 +806,7 @@ function MiniChannelChart({
               )}
             </LineChart>
           </ResponsiveContainer>
-          <div className="text-[9.5px] font-mono text-slate-400 flex items-center justify-between w-full">
+          <div className="text-[9.5px] font-mono text-[#9BA5B4] flex items-center justify-between w-full">
             <span>Avg: {(validNums.reduce((a, b) => a + b, 0) / validNums.length).toFixed(config.unit === '' ? 0 : 1)} {config.unit}</span>
             <span>Max: {Math.max(...validNums).toFixed(config.unit === '' ? 0 : 1)} {config.unit}</span>
           </div>

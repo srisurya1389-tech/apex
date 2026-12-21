@@ -350,7 +350,7 @@ export function StrategySimulator() {
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-            <label className="flex flex-col gap-1 text-[11px] text-slate-400">
+            <label className="flex flex-col gap-1 text-[11px] text-[#9BA5B4]">
               <span>Race Laps</span>
               <input
                 type="number"
@@ -360,7 +360,7 @@ export function StrategySimulator() {
                 className="pitwall-input px-2.5 py-1.5 text-xs font-mono"
               />
             </label>
-            <label className="flex flex-col gap-1 text-[11px] text-slate-400">
+            <label className="flex flex-col gap-1 text-[11px] text-[#9BA5B4]">
               <span>Pit Loss (s)</span>
               <input
                 type="number"
@@ -371,7 +371,7 @@ export function StrategySimulator() {
                 className="pitwall-input px-2.5 py-1.5 text-xs font-mono"
               />
             </label>
-            <label className="flex flex-col gap-1 text-[11px] text-slate-400">
+            <label className="flex flex-col gap-1 text-[11px] text-[#9BA5B4]">
               <span>Base Pace (s)</span>
               <input
                 type="number"
@@ -402,7 +402,7 @@ export function StrategySimulator() {
                 className="pitwall-input px-2.5 py-1.5 text-xs font-mono"
               />
             </label>
-            <label className="flex flex-col gap-1 text-[11px] text-slate-200">
+            <label className="flex flex-col gap-1 text-[11px] text-[#E2E8F0]">
               <span>HARD Slope (s/lap)</span>
               <input
                 type="number"
@@ -414,7 +414,7 @@ export function StrategySimulator() {
             </label>
           </div>
 
-          <div className="pt-2 border-t border-white/[0.06] flex flex-wrap items-center gap-3 text-xs">
+          <div className="pt-2 border-t border-white/10 flex flex-wrap items-center gap-3 text-xs">
             <label className="inline-flex items-center gap-2 text-[#F2F4F7] cursor-pointer">
               <input
                 type="checkbox"
@@ -485,7 +485,7 @@ export function StrategySimulator() {
                       type="button"
                       onClick={() => removeStrategy(sIdx)}
                       aria-label="Remove strategy"
-                      className="text-slate-400 hover:text-rose-400 p-1 transition-colors"
+                      className="text-[#9BA5B4] hover:text-rose-400 p-1 transition-colors"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -499,7 +499,7 @@ export function StrategySimulator() {
                       key={idx}
                       style={{
                         width: `${Math.max(4, (st.laps / Math.max(1, sum)) * 100)}%`,
-                        backgroundColor: COMPOUND_COLORS[st.compound] || '#94a3b8',
+                        backgroundColor: COMPOUND_COLORS[st.compound] || '#9BA5B4',
                       }}
                       className="h-full border-r border-[#080B10] last:border-r-0"
                       title={`Stint ${idx + 1}: ${st.compound} (${st.laps} laps)`}
@@ -507,7 +507,7 @@ export function StrategySimulator() {
                   ))}
                 </div>
 
-                <label className="flex items-center justify-between text-xs text-slate-400">
+                <label className="flex items-center justify-between text-xs text-[#9BA5B4]">
                   <span>Number of Pit Stops</span>
                   <select
                     aria-label={`${strat.name} Pit Stops`}
@@ -525,7 +525,7 @@ export function StrategySimulator() {
                 <div className="space-y-2">
                   {strat.stints.map((st, stIdx) => (
                     <div key={stIdx} className="flex items-center gap-2 text-xs">
-                      <span className="text-slate-400 font-mono text-[11px] w-14">Stint {stIdx + 1}</span>
+                      <span className="text-[#9BA5B4] font-mono text-[11px] w-14">Stint {stIdx + 1}</span>
                       <select
                         aria-label={`${strat.name} Stint ${stIdx + 1} Compound`}
                         value={st.compound}
@@ -544,7 +544,7 @@ export function StrategySimulator() {
                         onChange={(e) => updateStint(sIdx, stIdx, { laps: Math.max(1, Number(e.target.value)) })}
                         className="pitwall-input w-16 px-2 py-1 text-xs font-mono text-right"
                       />
-                      <span className="text-slate-400 text-[11px]">laps</span>
+                      <span className="text-[#9BA5B4] text-[11px]">laps</span>
                     </div>
                   ))}
                 </div>
@@ -563,7 +563,7 @@ export function StrategySimulator() {
             <Play className="h-3.5 w-3.5" />
             <span>{loading ? 'Running Simulation...' : 'Run SIMULATION'}</span>
           </button>
-          <p className="text-[11px] text-slate-400 flex-1 min-w-[260px]">
+          <p className="text-[11px] text-[#9BA5B4] flex-1 min-w-[260px]">
             Deterministic simulation assumptions: pre-filled slopes are fuel-adjusted from fitted {sourceMode === 'simulated' ? 'simulated' : 'FastF1'} Tyre Lab data (editable above); fuel burn gain is fixed at −0.035 s/lap; pit-lane loss is constant; safety cars, traffic, and warm-up are excluded.
           </p>
         </div>
@@ -604,7 +604,7 @@ export function StrategySimulator() {
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-medium text-slate-300 truncate">
+                    <span className="text-xs font-medium text-[#CBD5E1] truncate">
                       {r.name} ({r.pit_stops} stops)
                     </span>
                     <span className="rounded bg-amber-500/15 border border-amber-400/30 px-1.5 py-0.5 text-[9.5px] font-mono font-bold text-amber-200">
@@ -614,7 +614,7 @@ export function StrategySimulator() {
                   <div className="mt-1.5 text-2xl font-mono font-bold text-white tabular-nums">
                     {formatRaceTime(r.total_time)}
                   </div>
-                  <div className="mt-1.5 text-xs text-slate-400 flex items-center justify-between">
+                  <div className="mt-1.5 text-xs text-[#9BA5B4] flex items-center justify-between">
                     {best ? (
                       <span className="inline-flex items-center gap-1 text-emerald-400 font-medium">
                         <Trophy className="h-3.5 w-3.5" /> Fastest (0.00s)
@@ -763,7 +763,7 @@ export function StrategySimulator() {
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-white/[0.08] text-slate-400">
+                <thead className="border-b border-white/10 text-[#9BA5B4]">
                   <tr>
                     <th className="py-2 pr-4 font-semibold">Strategy</th>
                     <th className="py-2 pr-4 font-semibold">Stint</th>
@@ -779,14 +779,14 @@ export function StrategySimulator() {
                     r.stints.map((st) => (
                       <tr key={`${r.name}-${st.stint}`} className="hover:bg-white/[0.02] transition-colors">
                         <td className="py-2 pr-4 font-medium text-white">{r.name}</td>
-                        <td className="py-2 pr-4 font-mono text-slate-300">Stint {st.stint}</td>
+                        <td className="py-2 pr-4 font-mono text-[#CBD5E1]">Stint {st.stint}</td>
                         <td className="py-2 pr-4 font-mono font-semibold" style={{ color: COMPOUND_COLORS[st.compound] || '#e2e8f0' }}>
                           {st.compound}
                         </td>
-                        <td className="py-2 pr-4 font-mono tabular-nums text-slate-300">
+                        <td className="py-2 pr-4 font-mono tabular-nums text-[#CBD5E1]">
                           L{st.start_lap}–L{st.end_lap}
                         </td>
-                        <td className="py-2 pr-4 font-mono tabular-nums text-slate-300">{st.laps} laps</td>
+                        <td className="py-2 pr-4 font-mono tabular-nums text-[#CBD5E1]">{st.laps} laps</td>
                         <td className="py-2 pr-4 font-mono tabular-nums text-white">{st.avg_lap.toFixed(3)}s</td>
                         <td className="py-2 font-mono tabular-nums text-white">{formatRaceTime(st.duration)}</td>
                       </tr>

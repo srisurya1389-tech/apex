@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 :root {
+  color-scheme: dark;
   --bg-canvas: #080b10;
   --bg-sidebar: #0b1018;
   --bg-surface: #101722;

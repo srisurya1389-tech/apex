@@ -258,7 +258,7 @@ export function CircuitIntelligence() {
           </select>
         }
         meta={
-          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-300">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[#CBD5E1]">
             <span className="font-medium text-white">
               {circuitInfo ? `${circuitInfo.circuit} · ${circuitInfo.country}` : activeEvent}
             </span>
@@ -272,7 +272,7 @@ export function CircuitIntelligence() {
                 <span className="pitwall-subcard rounded px-2 py-0.5 font-mono text-[11px]">Deg ×{circuitInfo.deg_multiplier}</span>
               </>
             ) : (
-              <span className="text-slate-400">Offline reference parameters unavailable for this race</span>
+              <span className="text-[#9BA5B4]">Offline reference parameters unavailable for this race</span>
             )}
             {trackData?.physical_length_m !== undefined && (
               <span className="pitwall-subcard rounded px-2 py-0.5 font-mono text-[11px]">
@@ -293,7 +293,7 @@ export function CircuitIntelligence() {
           </div>
         }
       >
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-1 border-t border-white/[0.06]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-1 border-t border-white/10">
           <TransformControl label="Translate X" value={translateX} step={0.02} min={-1} max={1} onChange={setTranslateX} unit="" />
           <TransformControl label="Translate Y" value={translateY} step={0.02} min={-1} max={1} onChange={setTranslateY} unit="" />
           <TransformControl label="Scale" value={scale} step={0.1} min={0.2} max={3} onChange={setScale} unit="x" />
@@ -324,7 +324,7 @@ export function CircuitIntelligence() {
                     <span>{animateCar ? 'Pause Marker' : 'Animate Lap'}</span>
                   </button>
                 )}
-                <span className="text-[11px] text-slate-400">
+                <span className="text-[11px] text-[#9BA5B4]">
                   {trackData?.label || (trackLoading ? 'Loading track data...' : 'No track data')}
                 </span>
               </div>
@@ -435,32 +435,32 @@ export function CircuitIntelligence() {
             {hoverPoint && trackData ? (
               <div className="space-y-2 text-xs">
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Distance</span>
+                  <span className="text-[#9BA5B4]">Distance</span>
                   <span className="text-white font-mono tabular-nums">
                     {(hoverPoint.distance * 100).toFixed(1)}%
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Speed</span>
+                  <span className="text-[#9BA5B4]">Speed</span>
                   <span className="text-cyan-300 font-mono tabular-nums">
                     {hoverPoint.speed.toFixed(1)} km/h
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Sector</span>
+                  <span className="text-[#9BA5B4]">Sector</span>
                   <span className="text-white font-mono">
                     Sector {hoverPoint.sector}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Coordinates</span>
+                  <span className="text-[#9BA5B4]">Coordinates</span>
                   <span className="text-white font-mono">
                     ({trackData.x[hoverPoint.index].toFixed(3)}, {trackData.y[hoverPoint.index].toFixed(3)})
                   </span>
                 </div>
               </div>
             ) : (
-              <p className="text-xs text-slate-400">Hover over the track to see point details</p>
+              <p className="text-xs text-[#9BA5B4]">Hover over the track to see point details</p>
             )}
           </div>
 
@@ -474,7 +474,7 @@ export function CircuitIntelligence() {
                 return (
                   <div key={i} className="flex items-center gap-2">
                     <span className="h-2 w-2 rounded-full" style={{ backgroundColor: color }} />
-                    <span className="text-slate-200 font-mono text-[11.5px]">
+                    <span className="text-[#E2E8F0] font-mono text-[11.5px]">
                       Sector {i + 1}: {(start * 100).toFixed(0)}% – {(sectorEnd * 100).toFixed(0)}%
                     </span>
                   </div>
@@ -482,7 +482,7 @@ export function CircuitIntelligence() {
               })}
             </div>
             {trackData && (
-              <div className="mt-3 pt-3 border-t border-white/[0.06] text-xs font-mono text-slate-400 space-y-1">
+              <div className="mt-3 pt-3 border-t border-white/10 text-xs font-mono text-[#9BA5B4] space-y-1">
                 <div>Lap Time: {trackData.lap_time?.toFixed(3)}s</div>
                 <div>Compound: {trackData.compound || '—'}</div>
               </div>
@@ -500,7 +500,7 @@ export function CircuitIntelligence() {
           {/* Circuit notes */}
           <div className="telemetry-panel rounded-xl p-4">
             <h3 className="font-display text-sm font-semibold text-white mb-2">Circuit Notes</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
+            <p className="text-xs text-[#9BA5B4] leading-relaxed">
               {circuitInfo?.notes || 'No offline circuit degradation notes available for this venue.'}
             </p>
           </div>
@@ -592,7 +592,7 @@ function TransformControl({
   return (
     <div className="pitwall-subcard rounded-lg p-3">
       <div className="flex items-center justify-between mb-2">
-        <span className="text-[10.5px] font-mono uppercase tracking-wider text-slate-400">{label}</span>
+        <span className="text-[10.5px] font-mono uppercase tracking-wider text-[#9BA5B4]">{label}</span>
         <span className="text-xs text-white font-mono tabular-nums">{value.toFixed(unit === '°' ? 0 : 2)}{unit}</span>
       </div>
       <input
@@ -751,9 +751,9 @@ function TrackTooltip({
           style={{ fontFamily: 'inherit', lineHeight: 1.5 }}
         >
           <div className="font-semibold text-white mb-1">Track Point</div>
-          <div className="font-mono text-slate-300">Distance: {(point.distance * 100).toFixed(1)}%</div>
+          <div className="font-mono text-[#CBD5E1]">Distance: {(point.distance * 100).toFixed(1)}%</div>
           <div className="font-mono text-cyan-300">Speed: {point.speed.toFixed(1)} km/h</div>
-          <div className="font-mono text-slate-400">Sector: {point.sector}</div>
+          <div className="font-mono text-[#9BA5B4]">Sector: {point.sector}</div>
         </div>
       </foreignObject>
     </g>
@@ -770,7 +770,7 @@ function SpeedHistogram({
   maxSpeed: number;
 }) {
   if (!speeds.length) {
-    return <p className="text-xs text-[#8b909c]">No speed samples available.</p>;
+    return <p className="text-xs text-[#9BA5B4]">No speed samples available.</p>;
   }
   const bins = 20;
   const binWidth = Math.max(1e-6, (maxSpeed - minSpeed) / bins);

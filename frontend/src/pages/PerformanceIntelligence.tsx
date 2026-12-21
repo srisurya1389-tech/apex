@@ -178,12 +178,12 @@ export function PerformanceIntelligence() {
         title="Performance Intelligence & PCA"
         subtitle="Select 2 or more variables to recompute correlation, covariance, eigenvalues/eigenvectors, and SVD PCA"
         actions={
-          <span className="pitwall-subcard rounded-md px-2.5 py-1 text-[11px] font-mono text-slate-200">
+          <span className="pitwall-subcard rounded-md px-2.5 py-1 text-[11px] font-mono text-[#E2E8F0]">
             {selectedVars.length} variables selected
           </span>
         }
       >
-        <div className="flex flex-wrap gap-2 pt-1 border-t border-white/[0.06]">
+        <div className="flex flex-wrap gap-2 pt-1 border-t border-white/10">
           {FEATURE_OPTIONS.map((opt) => {
             const active = selectedVars.includes(opt.id);
             return (
@@ -192,7 +192,7 @@ export function PerformanceIntelligence() {
                 className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs cursor-pointer select-none transition-all ${
                   active
                     ? 'border-[#E10600]/70 bg-[#E10600]/16 text-white'
-                    : 'border-white/[0.08] bg-[#151E2A] text-slate-400 hover:border-white/[0.16] hover:text-white'
+                    : 'border-white/10 bg-[#151E2A] text-[#9BA5B4] hover:border-white/[0.16] hover:text-white'
                 }`}
               >
                 <input
@@ -258,7 +258,7 @@ export function PerformanceIntelligence() {
             <BookOpen className="h-4 w-4 text-cyan-400" />
             <h2 className="font-display text-sm font-semibold text-white">Plain-English Interpretation</h2>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs text-slate-300">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs text-[#CBD5E1]">
             <div className="pitwall-subcard rounded-lg p-3">
               <div className="font-semibold text-white mb-1">Principal Component 1</div>
               <p className="leading-relaxed">{pca.explanations.pc1}</p>
@@ -313,7 +313,7 @@ export function PerformanceIntelligence() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-white/[0.08] text-slate-400">
+                <thead className="border-b border-white/10 text-[#9BA5B4]">
                   <tr>
                     <th className="py-2 pr-3">Compound</th>
                     <th className="py-2 pr-3">Laps</th>
@@ -330,14 +330,14 @@ export function PerformanceIntelligence() {
                       <td className="py-2.5 pr-3 font-mono font-semibold" style={{ color: COMPOUND_COLORS[c.compound] || '#f8fafc' }}>
                         {c.compound}
                       </td>
-                      <td className="py-2.5 pr-3 font-mono tabular-nums text-slate-300">{c.laps}</td>
+                      <td className="py-2.5 pr-3 font-mono tabular-nums text-[#CBD5E1]">{c.laps}</td>
                       <td className="py-2.5 pr-3 font-mono tabular-nums text-white">{c.mean_lap_time.toFixed(3)}s</td>
-                      <td className="py-2.5 pr-3 font-mono tabular-nums text-slate-300">{c.median_lap_time.toFixed(3)}s</td>
+                      <td className="py-2.5 pr-3 font-mono tabular-nums text-[#CBD5E1]">{c.median_lap_time.toFixed(3)}s</td>
                       <td className="py-2.5 pr-3 font-mono tabular-nums text-emerald-400">{c.best_lap_time.toFixed(3)}s</td>
-                      <td className="py-2.5 pr-3 font-mono tabular-nums text-slate-300">
+                      <td className="py-2.5 pr-3 font-mono tabular-nums text-[#CBD5E1]">
                         {c.q25.toFixed(2)}–{c.q75.toFixed(2)}s
                       </td>
-                      <td className="py-2.5 font-mono tabular-nums text-slate-300">{c.std_lap_time.toFixed(3)}s</td>
+                      <td className="py-2.5 font-mono tabular-nums text-[#CBD5E1]">{c.std_lap_time.toFixed(3)}s</td>
                     </tr>
                   ))}
                 </tbody>
@@ -356,12 +356,12 @@ export function PerformanceIntelligence() {
             loading={loading}
             empty={!loading && !pca?.distributions?.histogram?.length}
             action={
-              <div className="inline-flex rounded-lg border border-white/[0.08] bg-[#101722] p-0.5 text-[11px]">
+              <div className="inline-flex rounded-lg border border-white/10 bg-[#101722] p-0.5 text-[11px]">
                 <button
                   type="button"
                   onClick={() => setDistMode('drivers')}
                   className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
-                    distMode === 'drivers' ? 'bg-[#E10600]/18 text-white border border-[#E10600]/45' : 'text-slate-400 border border-transparent hover:text-white'
+                    distMode === 'drivers' ? 'bg-[#E10600]/18 text-white border border-[#E10600]/45' : 'text-[#9BA5B4] border border-transparent hover:text-white'
                   }`}
                 >
                   By Driver
@@ -370,7 +370,7 @@ export function PerformanceIntelligence() {
                   type="button"
                   onClick={() => setDistMode('compounds')}
                   className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
-                    distMode === 'compounds' ? 'bg-[#E10600]/18 text-white border border-[#E10600]/45' : 'text-slate-400 border border-transparent hover:text-white'
+                    distMode === 'compounds' ? 'bg-[#E10600]/18 text-white border border-[#E10600]/45' : 'text-[#9BA5B4] border border-transparent hover:text-white'
                   }`}
                 >
                   By Compound
@@ -404,7 +404,7 @@ export function PerformanceIntelligence() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-white/[0.08] text-slate-400">
+                <thead className="border-b border-white/10 text-[#9BA5B4]">
                   <tr>
                     <th className="py-1.5 pr-3">Driver</th>
                     <th className="py-1.5 pr-3">Min</th>
@@ -419,10 +419,10 @@ export function PerformanceIntelligence() {
                       <td className={`py-1.5 pr-3 font-mono font-semibold ${d.driver === activeDriver ? 'text-[#E10600]' : 'text-white'}`}>
                         {d.driver}
                       </td>
-                      <td className="py-1.5 pr-3 font-mono tabular-nums text-slate-300">{d.min.toFixed(2)}s</td>
+                      <td className="py-1.5 pr-3 font-mono tabular-nums text-[#CBD5E1]">{d.min.toFixed(2)}s</td>
                       <td className="py-1.5 pr-3 font-mono tabular-nums text-white">{d.median.toFixed(2)}s</td>
-                      <td className="py-1.5 pr-3 font-mono tabular-nums text-slate-300">{d.max.toFixed(2)}s</td>
-                      <td className="py-1.5 font-mono tabular-nums text-slate-300">{d.std.toFixed(3)}s</td>
+                      <td className="py-1.5 pr-3 font-mono tabular-nums text-[#CBD5E1]">{d.max.toFixed(2)}s</td>
+                      <td className="py-1.5 font-mono tabular-nums text-[#CBD5E1]">{d.std.toFixed(3)}s</td>
                     </tr>
                   ))}
                 </tbody>
@@ -437,7 +437,7 @@ export function PerformanceIntelligence() {
         <div className="telemetry-panel rounded-xl p-4 sm:p-5">
           <div className="flex items-center justify-between mb-3">
             <h2 className="font-display text-sm font-semibold text-white">Correlation Heatmap (Pearson r)</h2>
-            <span className="text-[11px] font-mono text-slate-400">Crimson = +1.0 · Cyan = −1.0</span>
+            <span className="text-[11px] font-mono text-[#9BA5B4]">Crimson = +1.0 · Cyan = −1.0</span>
           </div>
           {loading || !pca?.correlation_matrix ? (
             <LoadingSkeleton variant="table" rows={5} />
@@ -446,9 +446,9 @@ export function PerformanceIntelligence() {
               <table className="w-full text-center text-[11px] border-separate border-spacing-1">
                 <thead>
                   <tr>
-                    <th className="text-left text-slate-400 pr-2" />
+                    <th className="text-left text-[#9BA5B4] pr-2" />
                     {pca.correlation_matrix.variables.map((v) => (
-                      <th key={v} className="text-slate-400 font-medium px-1 py-1 truncate max-w-[85px]" title={v}>
+                      <th key={v} className="text-[#9BA5B4] font-medium px-1 py-1 truncate max-w-[85px]" title={v}>
                         {v.replace('_', ' ')}
                       </th>
                     ))}
@@ -457,7 +457,7 @@ export function PerformanceIntelligence() {
                 <tbody>
                   {pca.correlation_matrix.variables.map((rowName, rIdx) => (
                     <tr key={rowName}>
-                      <td className="text-left font-medium text-slate-300 pr-2 whitespace-nowrap">{rowName}</td>
+                      <td className="text-left font-medium text-[#CBD5E1] pr-2 whitespace-nowrap">{rowName}</td>
                       {pca.correlation_matrix!.matrix[rIdx].map((val, cIdx) => (
                         <td
                           key={cIdx}
@@ -482,7 +482,7 @@ export function PerformanceIntelligence() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-right text-[11px]">
-                <thead className="border-b border-white/[0.08] text-slate-400">
+                <thead className="border-b border-white/10 text-[#9BA5B4]">
                   <tr>
                     <th className="text-left py-1.5 pr-2">Variable</th>
                     {pca.covariance_matrix.variables.map((v) => (
@@ -495,9 +495,9 @@ export function PerformanceIntelligence() {
                 <tbody className="divide-y divide-white/[0.05]">
                   {pca.covariance_matrix.variables.map((rowName, rIdx) => (
                     <tr key={rowName} className="hover:bg-white/[0.02]">
-                      <td className="text-left py-2 pr-2 font-medium text-slate-300 whitespace-nowrap">{rowName}</td>
+                      <td className="text-left py-2 pr-2 font-medium text-[#CBD5E1] whitespace-nowrap">{rowName}</td>
                       {pca.covariance_matrix!.matrix[rIdx].map((val, cIdx) => (
-                        <td key={cIdx} className="py-2 px-2 font-mono tabular-nums text-slate-200">
+                        <td key={cIdx} className="py-2 px-2 font-mono tabular-nums text-[#E2E8F0]">
                           {val.toFixed(4)}
                         </td>
                       ))}
@@ -536,11 +536,11 @@ export function PerformanceIntelligence() {
                       <div className="font-semibold text-white">
                         {p.driver} — {p.name}
                       </div>
-                      <div className="text-slate-400">{p.team}</div>
+                      <div className="text-[#9BA5B4]">{p.team}</div>
                       <div className="mt-1 font-mono text-cyan-300">
                         PC1: {p.pc1.toFixed(2)} · PC2: {p.pc2.toFixed(2)}
                       </div>
-                      <div className="font-mono text-slate-300">
+                      <div className="font-mono text-[#CBD5E1]">
                         Avg Lap: {p.metrics.avg_lap_time}s · k: {p.metrics.deg_slope_k}
                       </div>
                     </div>
@@ -560,7 +560,7 @@ export function PerformanceIntelligence() {
             <>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-white/[0.08] text-slate-400">
+                  <thead className="border-b border-white/10 text-[#9BA5B4]">
                     <tr>
                       <th className="py-1.5 pr-3">Component</th>
                       <th className="py-1.5 pr-3">Eigenvalue λ</th>
@@ -573,10 +573,10 @@ export function PerformanceIntelligence() {
                     {pca.explained_variance_ratio.map((ev, idx) => (
                       <tr key={idx}>
                         <td className="py-1.5 pr-3 font-mono font-semibold text-white">PC{idx + 1}</td>
-                        <td className="py-1.5 pr-3 font-mono tabular-nums text-slate-200">{pca.eigenvalues?.[idx]?.toFixed(4) ?? '—'}</td>
+                        <td className="py-1.5 pr-3 font-mono tabular-nums text-[#E2E8F0]">{pca.eigenvalues?.[idx]?.toFixed(4) ?? '—'}</td>
                         <td className="py-1.5 pr-3 font-mono tabular-nums text-cyan-300">{pca.svd_singular_values?.[idx]?.toFixed(4) ?? '—'}</td>
                         <td className="py-1.5 pr-3 font-mono tabular-nums text-white">{(ev * 100).toFixed(1)}%</td>
-                        <td className="py-1.5 font-mono tabular-nums text-slate-300">{((pca.cumulative_variance?.[idx] ?? ev) * 100).toFixed(1)}%</td>
+                        <td className="py-1.5 font-mono tabular-nums text-[#CBD5E1]">{((pca.cumulative_variance?.[idx] ?? ev) * 100).toFixed(1)}%</td>
                       </tr>
                     ))}
                   </tbody>
@@ -585,7 +585,7 @@ export function PerformanceIntelligence() {
 
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-white/[0.08] text-slate-400">
+                  <thead className="border-b border-white/10 text-[#9BA5B4]">
                     <tr>
                       <th className="py-1.5 pr-3">Variable</th>
                       <th className="py-1.5 pr-3">SVD Vᵀ (PC1)</th>
@@ -597,11 +597,11 @@ export function PerformanceIntelligence() {
                   <tbody className="divide-y divide-white/[0.05]">
                     {pca.loadings.map((l) => (
                       <tr key={l.feature}>
-                        <td className="py-1.5 pr-3 text-slate-300">{l.feature}</td>
+                        <td className="py-1.5 pr-3 text-[#CBD5E1]">{l.feature}</td>
                         <td className="py-1.5 pr-3 font-mono tabular-nums text-white">{l.pc1.toFixed(3)}</td>
                         <td className="py-1.5 pr-3 font-mono tabular-nums text-white">{l.pc2.toFixed(3)}</td>
-                        <td className="py-1.5 pr-3 font-mono tabular-nums text-slate-300">{(l.eigvec_1 ?? l.pc1).toFixed(3)}</td>
-                        <td className="py-1.5 font-mono tabular-nums text-slate-300">{(l.eigvec_2 ?? l.pc2).toFixed(3)}</td>
+                        <td className="py-1.5 pr-3 font-mono tabular-nums text-[#CBD5E1]">{(l.eigvec_1 ?? l.pc1).toFixed(3)}</td>
+                        <td className="py-1.5 font-mono tabular-nums text-[#CBD5E1]">{(l.eigvec_2 ?? l.pc2).toFixed(3)}</td>
                       </tr>
                     ))}
                   </tbody>

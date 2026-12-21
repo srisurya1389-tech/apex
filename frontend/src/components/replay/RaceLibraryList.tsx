@@ -22,7 +22,7 @@ const STATUS_BADGE: Record<ReplayAvailabilityStatus, { label: string; cls: strin
   both: { label: 'Footage + 3D', cls: 'border-emerald-500/35 bg-emerald-500/10 text-emerald-300' },
   footage_only: { label: 'Footage Only', cls: 'border-sky-500/35 bg-sky-500/10 text-sky-300' },
   telemetry_only: { label: '3D Replay Only', cls: 'border-amber-400/30 bg-amber-500/10 text-amber-200' },
-  unavailable: { label: 'Unavailable', cls: 'border-white/10 bg-white/5 text-[#7c8496]' },
+  unavailable: { label: 'Unavailable', cls: 'border-white/10 bg-white/5 text-[#6e7b8f]' },
 };
 
 const CAM_TAG: Record<ReplayCameraMode, string> = {

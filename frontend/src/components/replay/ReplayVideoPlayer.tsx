@@ -181,8 +181,8 @@ export function ReplayVideoPlayer({
         ) : (
           <>
             {loading && (
-              <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/70 text-[10.5px] font-mono text-slate-200 gap-1.5">
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#ff1e2d]" />
+              <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/70 text-[10.5px] font-mono text-[#E2E8F0] gap-1.5">
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#E10600]" />
                 <span>Buffering footage...</span>
               </div>
             )}
@@ -216,7 +216,7 @@ export function ReplayVideoPlayer({
                 {driver} · {CAMERA_LABELS[activeRecording.camera_angle].short.toUpperCase()}
               </span>
               {activeRecording.resolution && (
-                <span className="rounded bg-black/75 border border-white/10 px-1.5 py-0.5 text-gray-300">
+                <span className="rounded bg-black/75 border border-white/10 px-1.5 py-0.5 text-[#CBD5E1]">
                   {activeRecording.resolution}
                 </span>
               )}
