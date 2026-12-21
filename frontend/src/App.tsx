@@ -1,6 +1,7 @@
 import { MotionConfig } from 'framer-motion';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ToastProvider } from './components/Toast';
+import { IntroVideoOverlay } from './components/ui';
 import { MainLayout } from './layouts/MainLayout';
 import { CommandCenter } from './pages/CommandCenter';
 import { TyreDegradationLab } from './pages/TyreDegradationLab';
@@ -15,6 +16,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <ToastProvider>
+        <IntroVideoOverlay />
         <BrowserRouter>
           <Routes>
             <Route element={<MainLayout />}>

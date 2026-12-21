@@ -9,6 +9,9 @@ export type { SectionHeaderProps } from './SectionHeader';
 
 export { CinematicBackdrop } from './CinematicBackdrop';
 
+export { IntroVideoOverlay } from './IntroVideoOverlay';
+export type { IntroVideoOverlayProps } from './IntroVideoOverlay';
+
 export { AnimatedNumber } from './AnimatedNumber';
 
 export { LoadingSkeleton } from './LoadingSkeleton';

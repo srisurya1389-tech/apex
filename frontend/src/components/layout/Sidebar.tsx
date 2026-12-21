@@ -63,7 +63,7 @@ export function Sidebar({
       </AnimatePresence>
 
       <aside
-        className={`no-print fixed inset-y-0 left-0 z-50 w-[212px] flex flex-col justify-between border-r border-white/10 bg-[#0B1018] transition-transform duration-200 lg:translate-x-0 ${
+        className={`no-print fixed inset-y-0 left-0 z-50 w-[224px] flex flex-col justify-between border-r border-white/10 bg-[#0B1018] transition-transform duration-200 lg:translate-x-0 ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
         aria-label="Primary Sidebar"
@@ -80,24 +80,26 @@ export function Sidebar({
                 APEX <span className="text-[#E10600]">TYRE LAB</span>
               </span>
             </div>
-            <p className="mt-1.5 text-[10px] leading-snug text-[#9BA5B4]">
-              F1 Tyre Degradation Analyzer
+            <p className="mt-1.5 text-[9.5px] font-mono uppercase tracking-[0.14em] leading-snug text-[#9BA5B4]">
+              F1 Telemetry · Linear Algebra
             </p>
           </div>
 
-          {/* Primary Navigation */}
-          <nav className="px-2 py-4 flex flex-col gap-1 overflow-y-auto">
-            {NAV_SECTIONS.map((item) => {
+          {/* Primary Navigation (Swiss Monospace Index + Labels) */}
+          <nav className="px-2 py-4 flex flex-col gap-1 overflow-y-auto" aria-label="Dashboard modules">
+            {NAV_SECTIONS.map((item, idx) => {
               const Icon = item.icon;
               const active = location.pathname === item.path;
+              const num = String(idx + 1).padStart(2, '0');
               return (
                 <NavLink
                   key={item.id}
                   to={item.path}
                   onClick={onClose}
                   end
+                  aria-current={active ? 'page' : undefined}
                   className={({ isActive }: { isActive: boolean }) =>
-                    `group relative w-full flex items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[11.5px] font-medium transition-all duration-150 ${
+                    `group relative w-full flex items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[11px] font-medium transition-all duration-150 ${
                       isActive
                         ? 'bg-[#E10600] text-white shadow-[0_6px_18px_-6px_rgba(225,6,0,0.65)]'
                         : 'text-[#9BA5B4] hover:bg-[#151E2A] hover:text-[#F2F4F7]'
@@ -108,9 +110,16 @@ export function Sidebar({
                     <motion.span
                       layoutId="activeSidebarRail"
                       transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                      className="absolute -left-2.5 top-1.5 bottom-1.5 w-[3px] rounded-r bg-[#FF3030]"
+                      className="absolute -left-2 top-1.5 bottom-1.5 w-[3px] rounded-r bg-[#FF3030]"
                     />
                   )}
+                  <span
+                    className={`font-mono text-[9.5px] tabular-nums shrink-0 ${
+                      active ? 'text-white/90 font-semibold' : 'text-[#6e7b8f] group-hover:text-[#9BA5B4]'
+                    }`}
+                  >
+                    {num}
+                  </span>
                   <Icon
                     className={`h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 ${
                       active ? 'text-white' : 'text-[#9BA5B4] group-hover:text-[#FF3030]'

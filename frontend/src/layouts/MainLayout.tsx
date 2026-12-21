@@ -136,10 +136,16 @@ export function MainLayout() {
 
   return (
     <div className="relative min-h-screen bg-[#080B10] text-[#F2F4F7] flex overflow-x-hidden">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[90] rounded-lg border border-[#E10600] bg-[#101722] px-3 py-2 text-xs font-mono font-semibold text-[#F2F4F7] shadow-xl"
+      >
+        Skip to main telemetry workspace
+      </a>
       <CinematicBackdrop />
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} sourceMode={sourceMode} statusState={statusState} />
 
-      <div className="relative z-10 flex-1 lg:pl-[212px] min-w-0 w-full flex flex-col overflow-x-hidden">
+      <div className="relative z-10 flex-1 lg:pl-[224px] min-w-0 w-full flex flex-col overflow-x-hidden">
         {!isCommandCenter && (
           <TopBar
             sourceMode={sourceMode}
@@ -168,7 +174,11 @@ export function MainLayout() {
           />
         )}
 
-        <main className={`flex-1 min-w-0 ${isCommandCenter ? 'pt-3 sm:pt-4' : 'pt-4'} px-3 sm:px-6 pb-6 max-w-[1680px] w-full mx-auto overflow-x-hidden`}>
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className={`flex-1 min-w-0 ${isCommandCenter ? 'pt-3 sm:pt-4' : 'pt-4'} px-3 sm:px-6 pb-4 max-w-[1680px] w-full mx-auto overflow-x-hidden focus:outline-none`}
+        >
           <AnimatePresence mode="wait">
             <motion.div
               key={location.pathname}
@@ -226,6 +236,23 @@ export function MainLayout() {
               />
             </motion.div>
           </AnimatePresence>
+
+          <footer className="no-print mt-6 pt-3.5 pb-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono uppercase tracking-[0.12em] text-[#6e7b8f]">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[#F2F4F7] font-semibold">APEX TYRE LAB</span>
+              <span>·</span>
+              <span>APPLIED LINEAR ALGEBRA &amp; F1 TELEMETRY</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 tabular-nums">
+              <span>{season} {event}</span>
+              <span>·</span>
+              <span>{session} · {driver}</span>
+              <span>·</span>
+              <span className={statusState === 'connected' ? 'text-emerald-400' : 'text-amber-300'}>
+                {statusState === 'connected' ? 'FASTF1 LIVE' : statusState === 'fallback' ? 'SIMULATED FALLBACK' : 'SIMULATED MODE'}
+              </span>
+            </div>
+          </footer>
         </main>
       </div>
     </div>
