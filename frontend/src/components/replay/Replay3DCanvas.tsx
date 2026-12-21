@@ -76,6 +76,7 @@ function ReplayScene({
   const carRef = useRef<THREE.Group>(null);
   const steerRef = useRef(0);
   const rollRef = useRef(0);
+  const pitchRef = useRef(0);
   const speedMsRef = useRef(60);
   const lastUiSyncRef = useRef(0);
   const { camera } = useThree();
@@ -138,6 +139,7 @@ function ReplayScene({
   const lookTarget = useMemo(() => new THREE.Vector3(), []);
   const desiredCamPos = useMemo(() => new THREE.Vector3(), []);
   const desiredLook = useMemo(() => new THREE.Vector3(), []);
+  const sideVec = useMemo(() => new THREE.Vector3(), []);
   const upVec = useMemo(() => new THREE.Vector3(0, 1, 0), []);
   const startPos = useMemo(() => curve.getPointAt(0), [curve]);
   const startNext = useMemo(() => curve.getPointAt(0.01), [curve]);
@@ -153,54 +155,71 @@ function ReplayScene({
 
     const u = Math.max(0, Math.min(0.9999, timeRef.current / Math.max(1, durationS)));
     const fIdx = frames.length ? Math.min(frames.length - 1, Math.floor(u * frames.length)) : -1;
+    const prevIdx = Math.max(0, fIdx - 1);
     const frame = fIdx >= 0 ? frames[fIdx] : null;
+    const prevFrame = fIdx >= 0 ? frames[prevIdx] : null;
     const spdKmh = frame?.speed_kmh ?? 215;
+    const prevSpdKmh = prevFrame?.speed_kmh ?? spdKmh;
     speedMsRef.current = spdKmh / 3.6;
+
+    const brakePct = frame?.brake_pct ?? (spdKmh < prevSpdKmh - 4 ? Math.min(100, (prevSpdKmh - spdKmh) * 6) : 0);
+    const throttlePct = frame?.throttle_pct ?? (spdKmh > prevSpdKmh + 2 ? 90 : 50);
+    // Longitudinal braking nose-dive (+pitch around X) vs acceleration squat (-pitch)
+    pitchRef.current = THREE.MathUtils.clamp((brakePct / 100) * 0.028 - (throttlePct / 100) * 0.012, -0.02, 0.032);
 
     const pNow = curve.getPointAt(u);
     const tanNow = curve.getTangentAt(u).normalize();
     const tanAhead = curve.getTangentAt((u + 0.012) % 1).normalize();
+    sideVec.crossVectors(tanNow, upVec).normalize();
     const crossY = tanNow.x * tanAhead.z - tanNow.z * tanAhead.x;
-    steerRef.current = THREE.MathUtils.clamp(-crossY * 2.5, -0.42, 0.42);
-    rollRef.current = THREE.MathUtils.clamp(crossY * 0.35, -0.05, 0.05);
+    steerRef.current = THREE.MathUtils.clamp(-crossY * 2.6, -0.42, 0.42);
+    rollRef.current = THREE.MathUtils.clamp(crossY * 0.42, -0.055, 0.055);
 
     if (carRef.current) {
-      carRef.current.position.copy(pNow);
-      lookTarget.copy(pNow).add(tanNow);
+      carRef.current.position.set(pNow.x, 0.015, pNow.z);
+      lookTarget.set(pNow.x + tanNow.x, 0.015, pNow.z + tanNow.z);
       carRef.current.lookAt(lookTarget);
     }
 
-    // Three Distinct Real 3D Camera Modes
+    // Three Distinct Engineered 3D Camera Views
     const cam = camera as THREE.PerspectiveCamera;
     if (cameraMode === 'driver') {
-      // 1. DRIVER / ONBOARD VIEW: Cockpit eye position looking forward over front wing & apexes
-      desiredCamPos.copy(pNow).addScaledVector(tanNow, 0.14).addScaledVector(upVec, 0.44);
-      desiredLook.copy(pNow).addScaledVector(tanNow, 5.2).addScaledVector(upVec, 0.28);
-      if (Math.abs(cam.fov - 64) > 0.5) {
-        cam.fov = 64;
+      // 1. DRIVER VIEW: Cockpit perspective showing Halo center pylon, nose, steering front tyres, and track ahead
+      desiredCamPos.copy(pNow).addScaledVector(tanNow, 0.04).addScaledVector(upVec, 0.48);
+      desiredLook.copy(pNow).addScaledVector(tanNow, 5.8).addScaledVector(upVec, 0.25);
+      if (Math.abs(cam.fov - 66) > 0.5) {
+        cam.fov = 66;
         cam.updateProjectionMatrix();
       }
-      camera.position.lerp(desiredCamPos, 0.45);
+      camera.position.lerp(desiredCamPos, 0.55);
       camera.lookAt(desiredLook);
     } else if (cameraMode === 'front') {
-      // 2. FRONT VIEW: Ahead of nose cone facing the incoming car centered in frame
-      desiredCamPos.copy(pNow).addScaledVector(tanNow, 3.85).addScaledVector(upVec, 0.92);
-      desiredLook.copy(pNow).addScaledVector(upVec, 0.25);
+      // 2. FRONT VIEW: Front 3/4 view showcasing front wing, nose cone, front tyres, suspension, and cockpit/halo
+      desiredCamPos
+        .copy(pNow)
+        .addScaledVector(tanNow, 3.85)
+        .addScaledVector(sideVec, 0.48)
+        .addScaledVector(upVec, 0.92);
+      desiredLook.copy(pNow).addScaledVector(tanNow, 0.2).addScaledVector(upVec, 0.28);
+      if (Math.abs(cam.fov - 42) > 0.5) {
+        cam.fov = 42;
+        cam.updateProjectionMatrix();
+      }
+      camera.position.lerp(desiredCamPos, 0.24);
+      camera.lookAt(desiredLook);
+    } else {
+      // 3. CAR VIEW (DEFAULT): Balanced 3/4 chase perspective showing the complete open-wheel car and track corners
+      desiredCamPos
+        .copy(pNow)
+        .addScaledVector(tanNow, -4.3)
+        .addScaledVector(sideVec, 0.52)
+        .addScaledVector(upVec, 1.62);
+      desiredLook.copy(pNow).addScaledVector(tanNow, 0.75).addScaledVector(upVec, 0.30);
       if (Math.abs(cam.fov - 44) > 0.5) {
         cam.fov = 44;
         cam.updateProjectionMatrix();
       }
-      camera.position.lerp(desiredCamPos, 0.22);
-      camera.lookAt(desiredLook);
-    } else {
-      // 3. CHASE VIEW: Smooth follow behind car showing surrounding circuit & bends
-      desiredCamPos.copy(pNow).addScaledVector(tanNow, -5.0).addScaledVector(upVec, 2.2);
-      desiredLook.copy(pNow).addScaledVector(tanNow, 1.5).addScaledVector(upVec, 0.32);
-      if (Math.abs(cam.fov - 48) > 0.5) {
-        cam.fov = 48;
-        cam.updateProjectionMatrix();
-      }
-      camera.position.lerp(desiredCamPos, 0.16);
+      camera.position.lerp(desiredCamPos, 0.18);
       camera.lookAt(desiredLook);
     }
 
@@ -211,15 +230,21 @@ function ReplayScene({
     }
   });
 
+  const liveBrakePct =
+    frames.length && timeRef.current >= 0
+      ? frames[Math.min(frames.length - 1, Math.floor((timeRef.current / Math.max(1, durationS)) * frames.length))]?.brake_pct ?? 0
+      : 0;
+
   return (
     <>
       <color attach="background" args={['#07090d']} />
-      <fog attach="fog" args={['#07090d', 24, 68]} />
+      <fog attach="fog" args={['#07090d', 26, 72]} />
 
-      <ambientLight intensity={0.7} />
-      <directionalLight position={[18, 28, 16]} intensity={1.35} color="#ffffff" />
-      <directionalLight position={[-16, 10, -14]} intensity={0.6} color="#e10600" />
-      <hemisphereLight args={['#38bdf8', '#090a0f', 0.35]} />
+      <ambientLight intensity={0.75} />
+      <directionalLight position={[18, 28, 16]} intensity={1.6} color="#f8fafc" />
+      <directionalLight position={[-16, 12, -14]} intensity={0.85} color="#E10600" />
+      <directionalLight position={[0, 10, -22]} intensity={0.7} color="#bae6fd" />
+      <hemisphereLight args={['#38bdf8', '#090a0f', 0.45]} />
 
       <gridHelper args={[72, 36, '#23293a', '#131722']} position={[0, -0.01, 0]} />
 
@@ -245,6 +270,8 @@ function ReplayScene({
           speedMsRef={speedMsRef}
           steerAngleRef={steerRef}
           rollAngleRef={rollRef}
+          pitchAngleRef={pitchRef}
+          brakePct={liveBrakePct}
           isPlaying={isPlaying}
           hideHelmetForCockpit={cameraMode === 'driver'}
         />
@@ -256,8 +283,8 @@ function ReplayScene({
 export default function Replay3DCanvas(props: Replay3DCanvasProps) {
   return (
     <Canvas
-      dpr={[1, 1.5]}
-      camera={{ position: [-4, 2.2, -5], fov: 48, near: 0.08, far: 120 }}
+      dpr={[1, 1.75]}
+      camera={{ position: [-4, 1.8, -4.5], fov: 44, near: 0.04, far: 120 }}
       gl={{ antialias: true, powerPreference: 'high-performance' }}
       className="h-full w-full block"
     >
