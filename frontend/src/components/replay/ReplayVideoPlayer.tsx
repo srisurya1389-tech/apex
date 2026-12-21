@@ -32,7 +32,7 @@ const CAMERA_LABELS: Record<ReplayCameraMode, { label: string; short: string; ic
   chase: { label: 'Chase Camera', short: 'Chase', icon: Camera },
 };
 
-const SPEED_OPTIONS = [0.5, 1, 1.5, 2];
+const SPEED_OPTIONS = [1, 2, 4];
 
 export function ReplayVideoPlayer({
   season,

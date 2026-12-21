@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { FolderPlus, Layers } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { FolderPlus, Layers, RefreshCw } from 'lucide-react';
 import type {
   FootageRecording,
   ReplayAvailabilityStatus,
@@ -15,6 +15,7 @@ interface RaceLibraryListProps {
   attachedRecordings: FootageRecording[];
   onSelectRace: (item: ReplayLibraryItem) => void;
   onAttachRecording: (rec: FootageRecording) => void;
+  expanded?: boolean;
 }
 
 const STATUS_BADGE: Record<ReplayAvailabilityStatus, { label: string; cls: string }> = {
@@ -38,6 +39,7 @@ export function RaceLibraryList({
   attachedRecordings,
   onSelectRace,
   onAttachRecording,
+  expanded = false,
 }: RaceLibraryListProps) {
   const [items, setItems] = useState<ReplayLibraryItem[]>([]);
   const [seasons, setSeasons] = useState<number[]>([2025, 2024, 2023, 2022]);
@@ -54,25 +56,33 @@ export function RaceLibraryList({
     setSeasonFilter(activeSeason);
   }, [activeSeason]);
 
-  useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
-    fetch(`/api/replay/library?driver=${encodeURIComponent(activeDriver)}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d: { seasons?: number[]; items?: ReplayLibraryItem[] } | null) => {
-        if (!cancelled && d) {
-          if (d.seasons?.length) setSeasons(d.seasons);
-          if (d.items) setItems(d.items);
+  const fetchLibrary = useCallback(
+    (signal?: { cancelled: boolean }) => {
+      setLoading(true);
+      fetch(`/api/replay/library?driver=${encodeURIComponent(activeDriver)}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d: { seasons?: number[]; items?: ReplayLibraryItem[] } | null) => {
+          if (signal?.cancelled) return;
+          if (d) {
+            if (d.seasons?.length) setSeasons(d.seasons);
+            if (d.items) setItems(d.items);
+          }
           setLoading(false);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) setLoading(false);
-      });
+        })
+        .catch(() => {
+          if (!signal?.cancelled) setLoading(false);
+        });
+    },
+    [activeDriver]
+  );
+
+  useEffect(() => {
+    const token = { cancelled: false };
+    fetchLibrary(token);
     return () => {
-      cancelled = true;
+      token.cancelled = true;
     };
-  }, [activeDriver]);
+  }, [fetchLibrary]);
 
   const mergedItems = useMemo(() => {
     return items
@@ -126,6 +136,16 @@ export function RaceLibraryList({
               </option>
             ))}
           </select>
+
+          <button
+            type="button"
+            onClick={() => fetchLibrary()}
+            title="Refresh race library"
+            aria-label="Refresh race library"
+            className="rounded-md border border-white/10 bg-[#151E2A] p-1 text-[#9BA5B4] hover:text-[#F2F4F7] hover:border-[#E10600]/60 transition-colors"
+          >
+            <RefreshCw className={`h-3 w-3 ${loading ? 'animate-spin text-[#E10600]' : ''}`} />
+          </button>
 
           <button
             type="button"
@@ -208,7 +228,11 @@ export function RaceLibraryList({
         </form>
       )}
 
-      <div className="flex-1 min-h-[160px] max-h-[250px] overflow-y-auto space-y-1.5 pr-1">
+      <div
+        className={`flex-1 overflow-y-auto space-y-1.5 pr-1 ${
+          expanded ? 'min-h-[200px]' : 'min-h-[160px] max-h-[250px]'
+        }`}
+      >
         {loading ? (
           <div className="space-y-1.5">
             {[1, 2, 3].map((i) => (
@@ -220,7 +244,7 @@ export function RaceLibraryList({
             No library recordings match this filter.
           </div>
         ) : (
-          mergedItems.map((item) => {
+          mergedItems.map((item, idx) => {
             const isSelected = item.season === activeSeason && item.event === activeEvent;
             const badge = STATUS_BADGE[item.availability_status];
             return (
@@ -237,7 +261,7 @@ export function RaceLibraryList({
                 <div className="flex items-center justify-between gap-1.5">
                   <span className="text-[11px] font-semibold text-[#F2F4F7] truncate">{item.event}</span>
                   <span className="shrink-0 font-mono text-[9.5px] text-[#9BA5B4]">
-                    {item.season} · {item.session} · {activeDriver}
+                    {item.season} · R{idx + 1} · {item.session} · {activeDriver}
                   </span>
                 </div>
 
