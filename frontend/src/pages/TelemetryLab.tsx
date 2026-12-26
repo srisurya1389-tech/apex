@@ -18,12 +18,16 @@ import {
   COMPOUND_COLORS,
   ChartCard,
   EmptyState,
+  EngineeringInsights,
   LoadingSkeleton,
   SectionHeader,
 } from '../components/ui';
+import type { EngineeringInsightItem } from '../components/ui';
 import { ErrorState } from '../components/StateCards';
 import { TelemetryCarVisualizer } from '../components/telemetry/TelemetryCarVisualizer';
+import { computeTelemetrySignalAnalytics, rollingMovingAverage } from '../utils/engineeringMath';
 import type {
+  CircuitInfo,
   DataSourceMode,
   OpenF1SessionInsights,
   TelemetryLapData,
@@ -40,6 +44,7 @@ interface TelemetryOutletContext {
   drivers?: string[];
   compound: string;
   stint: string | number;
+  circuit?: CircuitInfo;
   onFallbackToSimulated: () => void;
 }
 
@@ -64,6 +69,7 @@ export function TelemetryLab() {
     drivers = [],
     compound,
     stint,
+    circuit,
     onFallbackToSimulated,
   } = useOutletContext<TelemetryOutletContext>();
 
@@ -77,6 +83,7 @@ export function TelemetryLab() {
   const [compareLap, setCompareLap] = useState(1);
   const [showCompare, setShowCompare] = useState(false);
   const [channel, setChannel] = useState<Channel>('speed_kmh');
+  const [smoothingWindow, setSmoothingWindow] = useState<1 | 5 | 9>(1);
   const [loading, setLoading] = useState(true);
   const [compareLoading, setCompareLoading] = useState(false);
   const [error, setError] = useState('');
@@ -247,10 +254,100 @@ export function TelemetryLab() {
     primary && Array.isArray(primaryChannelArr) && primaryChannelArr.some((v) => v !== null && Number.isFinite(v))
   );
 
+  const signalAnalytics = useMemo(() => {
+    if (!primary) return null;
+    return computeTelemetrySignalAnalytics(
+      primary.distance,
+      primary.speed_kmh,
+      primary.throttle_pct,
+      primary.brake_pct,
+      circuit?.length_km
+    );
+  }, [primary, circuit?.length_km]);
+
+  const compareSectorSpeeds = useMemo(() => {
+    if (!secondary || !secondary.distance?.length || !secondary.speed_kmh) return null;
+    return computeTelemetrySignalAnalytics(
+      secondary.distance,
+      secondary.speed_kmh,
+      secondary.throttle_pct,
+      secondary.brake_pct,
+      circuit?.length_km
+    ).sectorStats;
+  }, [secondary, circuit?.length_km]);
+
+  const telemetryInsights = useMemo<EngineeringInsightItem[]>(() => {
+    if (!signalAnalytics) return [];
+    const actualTime = primary?.lap_time;
+    const trapTime = signalAnalytics.trapezoidalTimeS;
+    const intError = actualTime && trapTime ? Math.abs(trapTime - actualTime) : null;
+    return [
+      {
+        id: 'tel-derivative-accel',
+        title: 'Longitudinal Kinematics (a = v·dv/ds)',
+        result:
+          signalAnalytics.peakDecelG !== null
+            ? `${signalAnalytics.peakAccelG ?? 0}G / −${signalAnalytics.peakDecelG}G`
+            : 'Unavailable',
+        meaning:
+          signalAnalytics.peakDecelG !== null
+            ? `Derived spatial velocity gradient shows peak braking deceleration of −${signalAnalytics.peakDecelG.toFixed(2)}G and peak acceleration of +${(signalAnalytics.peakAccelG ?? 0).toFixed(2)}G.`
+            : 'Speed derivative requires valid speed and track-distance intervals.',
+        interpretation:
+          'Steeper negative dv/ds zones correspond to heavy thermal and longitudinal tyre loading before corner entry.',
+        model: 'Finite-difference chain rule a_x = v(s) · dv/ds over normalized track samples.',
+        assumptions: `Assumes uniform circuit arc length (${circuit?.length_km ?? 'unavailable'} km) across distance samples.`,
+        uncertainty: signalAnalytics.meanDsMeters ? `Mean spatial step Δs ≈ ${signalAnalytics.meanDsMeters.toFixed(1)} m (${signalAnalytics.sampleCount} samples).` : undefined,
+        tone: 'red',
+      },
+      {
+        id: 'tel-integration',
+        title: 'Numerical Integral Lap-Time Check',
+        result: trapTime !== null ? `${trapTime.toFixed(2)}s (Trapezoidal)` : 'Unavailable',
+        meaning:
+          trapTime !== null && actualTime !== null && actualTime !== undefined
+            ? `Trapezoidal integral ∫ ds/v(s) = ${trapTime.toFixed(2)}s vs measured lap ${actualTime.toFixed(3)}s (Δ ${intError?.toFixed(2)}s).`
+            : 'Integrates speed inverse over physical track segments.',
+        interpretation:
+          smoothingWindow > 1
+            ? `Active ${smoothingWindow}-point moving-average filter attenuates sensor jitter without shifting corner-zone alignment.`
+            : 'Switch smoothing toggle (5-pt / 9-pt MA) to filter high-frequency throttle or brake spikes.',
+        model: 'Trapezoidal rule ∑ Δs_i / (0.5·(v_i + v_{i-1})) + symmetric centered Moving Average.',
+        assumptions: 'Applies speed floor v ≥ 2 m/s only to avoid division by zero on standing intervals.',
+        tone: 'cyan',
+      },
+      {
+        id: 'tel-correlation',
+        title: 'Driver Control Channel Correlation',
+        result:
+          signalAnalytics.corrSpeedThrottle !== null
+            ? `r(V,Thr) ${signalAnalytics.corrSpeedThrottle.toFixed(2)}`
+            : 'Unavailable',
+        meaning:
+          signalAnalytics.corrSpeedThrottle !== null
+            ? `Speed–Throttle Pearson r = ${signalAnalytics.corrSpeedThrottle.toFixed(2)}${signalAnalytics.corrSpeedBrake !== null ? ` · Speed–Brake r = ${signalAnalytics.corrSpeedBrake.toFixed(2)}` : ''}.`
+            : 'Insufficient paired speed and pedal samples for correlation.',
+        interpretation:
+          'High positive Speed–Throttle or inverse Speed–Brake coupling confirms clean traction-to-braking phase separation.',
+        model: 'Sample Pearson correlation coefficient across paired normalized telemetry points.',
+        assumptions: 'Computed strictly on non-null samples within the active primary lap.',
+        tone: 'emerald',
+      },
+    ];
+  }, [signalAnalytics, primary, circuit?.length_km, smoothingWindow]);
+
   const chartData = useMemo(() => {
     if (!primary || !primaryChannelArr || !channelAvailable) return [];
     const n = primary.distance.length;
-    const secChannelArr = secondary?.[channel];
+    const smoothPrimary =
+      smoothingWindow > 1 && channel !== 'gear' && channel !== 'drs'
+        ? rollingMovingAverage(primaryChannelArr, smoothingWindow)
+        : primaryChannelArr;
+    const rawSecArr = secondary?.[channel];
+    const smoothSec =
+      rawSecArr && smoothingWindow > 1 && channel !== 'gear' && channel !== 'drs'
+        ? rollingMovingAverage(rawSecArr, smoothingWindow)
+        : rawSecArr;
     const deltaKey =
       channel === 'speed_kmh' || channel === 'throttle_pct' || channel === 'brake_pct' ? channel : null;
     const deltaArr = deltaKey ? delta?.[deltaKey] : null;
@@ -259,14 +356,14 @@ export function TelemetryLab() {
     for (let i = 0; i < n; i++) {
       const point: Record<string, number | null> = {
         distance: primary.distance[i],
-        primary: primaryChannelArr[i] ?? null,
+        primary: smoothPrimary[i] ?? null,
       };
-      if (secChannelArr && i < secChannelArr.length) point.secondary = secChannelArr[i] ?? null;
+      if (smoothSec && i < smoothSec.length) point.secondary = smoothSec[i] ?? null;
       if (deltaArr && i < deltaArr.length) point.delta = deltaArr[i] ?? null;
       arr.push(point);
     }
     return arr;
-  }, [primary, secondary, delta, channel, primaryChannelArr, channelAvailable]);
+  }, [primary, secondary, delta, channel, primaryChannelArr, channelAvailable, smoothingWindow]);
 
   const yDomain = config.domain ? config.domain : ['auto', 'auto' as const];
 
@@ -384,7 +481,26 @@ export function TelemetryLab() {
                   className="pitwall-input px-2 py-1 text-xs font-mono w-16"
                 />
               </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-1 rounded-lg border border-white/10 bg-[#101722] p-0.5 text-[10.5px] font-mono">
+                <span className="px-1.5 text-[#9BA5B4]">Filter:</span>
+                {([1, 5, 9] as const).map((win) => (
+                  <button
+                    key={win}
+                    type="button"
+                    onClick={() => setSmoothingWindow(win)}
+                    className={`rounded px-2 py-0.5 transition-colors ${
+                      smoothingWindow === win
+                        ? 'bg-[#E10600] text-white font-semibold'
+                        : 'text-[#9BA5B4] hover:text-white'
+                    }`}
+                  >
+                    {win === 1 ? 'Raw' : `${win}-pt MA`}
+                  </button>
+                ))}
+              </div>
               {compareLoading && <span className="text-xs font-mono text-cyan-400">Loading comparison...</span>}
+            </div>
             </div>
           )}
         </div>
@@ -548,54 +664,128 @@ export function TelemetryLab() {
         </div>
       </ChartCard>
 
-      {/* Braking & Cornering Physics Diagnostics */}
-      {primary?.physics && (
-        <div className="telemetry-panel rounded-xl p-4 sm:p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+      {/* Braking & Cornering Physics Diagnostics + Sector/Signal Math */}
+      {(primary?.physics || signalAnalytics) && (
+        <div className="telemetry-panel rounded-xl p-4 sm:p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="font-display text-sm font-semibold text-[#F2F4F7]">
-                Braking &amp; Longitudinal Physics Diagnostics
+                Braking Kinematics, Signal Processing &amp; Sector Breakdown
               </h2>
               <p className="text-[11px] text-[#9BA5B4]">
-                Derived from distance-normalized speed, brake &amp; DRS channels (a = v·dv/ds)
+                Derived derivatives (a = v·dv/ds), trapezoidal integral ∫ ds/v, channel correlations &amp; track thirds
               </p>
             </div>
             <span className="rounded border border-white/10 bg-[#151E2A] px-2 py-0.5 text-[10px] font-mono text-[#9BA5B4]">
               LAP {selectedLap} KINEMATICS
             </span>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
-            <div className="pitwall-subcard rounded-lg p-3">
-              <div className="text-[10px] font-mono text-[#9BA5B4]">Peak Straight</div>
-              <div className="mt-1 font-mono text-sm font-bold text-cyan-300 tabular-nums">
-                {primary.physics.max_speed_kmh != null ? `${primary.physics.max_speed_kmh} km/h` : 'Unavailable'}
+
+          {primary?.physics && (
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
+              <div className="pitwall-subcard rounded-lg p-3">
+                <div className="text-[10px] font-mono text-[#9BA5B4]">Peak Straight</div>
+                <div className="mt-1 font-mono text-sm font-bold text-cyan-300 tabular-nums">
+                  {primary.physics.max_speed_kmh != null ? `${primary.physics.max_speed_kmh} km/h` : 'Unavailable'}
+                </div>
+              </div>
+              <div className="pitwall-subcard rounded-lg p-3">
+                <div className="text-[10px] font-mono text-[#9BA5B4]">Min Apex Speed</div>
+                <div className="mt-1 font-mono text-sm font-bold text-[#F2F4F7] tabular-nums">
+                  {primary.physics.min_corner_speed_kmh != null ? `${primary.physics.min_corner_speed_kmh} km/h` : 'Unavailable'}
+                </div>
+              </div>
+              <div className="pitwall-subcard rounded-lg p-3">
+                <div className="text-[10px] font-mono text-[#9BA5B4]">Peak Braking Load</div>
+                <div className="mt-1 font-mono text-sm font-bold text-[#FF3030] tabular-nums">
+                  {primary.physics.peak_braking_g != null ? `${primary.physics.peak_braking_g.toFixed(2)} G` : 'Unavailable'}
+                </div>
+              </div>
+              <div className="pitwall-subcard rounded-lg p-3">
+                <div className="text-[10px] font-mono text-[#9BA5B4]">Max Braking Zone</div>
+                <div className="mt-1 font-mono text-sm font-bold text-amber-300 tabular-nums">
+                  {primary.physics.longest_braking_distance_m != null ? `${primary.physics.longest_braking_distance_m} m` : 'Unavailable'}
+                </div>
+              </div>
+              <div className="pitwall-subcard rounded-lg p-3">
+                <div className="text-[10px] font-mono text-[#9BA5B4]">DRS Active Share</div>
+                <div className="mt-1 font-mono text-sm font-bold text-emerald-400 tabular-nums">
+                  {primary.physics.drs_active_pct != null ? `${primary.physics.drs_active_pct}%` : 'Absent in source'}
+                </div>
               </div>
             </div>
-            <div className="pitwall-subcard rounded-lg p-3">
-              <div className="text-[10px] font-mono text-[#9BA5B4]">Min Apex Speed</div>
-              <div className="mt-1 font-mono text-sm font-bold text-[#F2F4F7] tabular-nums">
-                {primary.physics.min_corner_speed_kmh != null ? `${primary.physics.min_corner_speed_kmh} km/h` : 'Unavailable'}
+          )}
+
+          {signalAnalytics && (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 pt-2 border-t border-white/10">
+              <div className="lg:col-span-5 grid grid-cols-2 gap-2 text-xs">
+                <div className="pitwall-subcard rounded-lg p-2.5">
+                  <div className="text-[10px] font-mono text-[#9BA5B4]">Integrated Lap ∫ ds/v</div>
+                  <div className="mt-0.5 font-mono text-sm font-semibold text-white tabular-nums">
+                    {signalAnalytics.trapezoidalTimeS != null ? `${signalAnalytics.trapezoidalTimeS.toFixed(2)}s` : 'Unavailable'}
+                  </div>
+                </div>
+                <div className="pitwall-subcard rounded-lg p-2.5">
+                  <div className="text-[10px] font-mono text-[#9BA5B4]">Peak Accel Gradient</div>
+                  <div className="mt-0.5 font-mono text-sm font-semibold text-emerald-300 tabular-nums">
+                    {signalAnalytics.peakAccelG != null ? `+${signalAnalytics.peakAccelG.toFixed(2)} G` : 'Unavailable'}
+                  </div>
+                </div>
+                <div className="pitwall-subcard rounded-lg p-2.5">
+                  <div className="text-[10px] font-mono text-[#9BA5B4]">corr(Speed, Throttle)</div>
+                  <div className="mt-0.5 font-mono text-sm font-semibold text-cyan-300 tabular-nums">
+                    {signalAnalytics.corrSpeedThrottle != null ? signalAnalytics.corrSpeedThrottle.toFixed(3) : 'Unavailable'}
+                  </div>
+                </div>
+                <div className="pitwall-subcard rounded-lg p-2.5">
+                  <div className="text-[10px] font-mono text-[#9BA5B4]">corr(Speed, Brake)</div>
+                  <div className="mt-0.5 font-mono text-sm font-semibold text-[#FF3030] tabular-nums">
+                    {signalAnalytics.corrSpeedBrake != null ? signalAnalytics.corrSpeedBrake.toFixed(3) : 'Unavailable'}
+                  </div>
+                </div>
+              </div>
+
+              <div className="lg:col-span-7 overflow-x-auto rounded-lg border border-white/10">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-[#151E2A] border-b border-white/10 text-[#9BA5B4]">
+                    <tr>
+                      <th className="py-2 px-3">Distance Split</th>
+                      <th className="py-2 pr-3">Avg Speed</th>
+                      <th className="py-2 pr-3">Peak Speed</th>
+                      <th className="py-2 pr-3">Mean Throttle</th>
+                      {compareSectorSpeeds && <th className="py-2 pr-3">Compare Avg Δ</th>}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/[0.05]">
+                    {signalAnalytics.sectorStats.map((sec, idx) => {
+                      const cmp = compareSectorSpeeds?.[idx];
+                      const speedDelta =
+                        sec.avgSpeed != null && cmp?.avgSpeed != null ? cmp.avgSpeed - sec.avgSpeed : null;
+                      return (
+                        <tr key={sec.sector}>
+                          <td className="py-2 px-3 font-mono text-[#F2F4F7]">{sec.sector}</td>
+                          <td className="py-2 pr-3 font-mono tabular-nums text-cyan-300">
+                            {sec.avgSpeed != null ? `${sec.avgSpeed.toFixed(1)} km/h` : '—'}
+                          </td>
+                          <td className="py-2 pr-3 font-mono tabular-nums text-white">
+                            {sec.peakSpeed != null ? `${sec.peakSpeed.toFixed(0)} km/h` : '—'}
+                          </td>
+                          <td className="py-2 pr-3 font-mono tabular-nums text-emerald-300">
+                            {sec.avgThrottle != null ? `${sec.avgThrottle.toFixed(0)}%` : '—'}
+                          </td>
+                          {compareSectorSpeeds && (
+                            <td className="py-2 pr-3 font-mono tabular-nums text-[#E10600]">
+                              {speedDelta != null ? `${speedDelta >= 0 ? '+' : ''}${speedDelta.toFixed(1)} km/h` : '—'}
+                            </td>
+                          )}
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
             </div>
-            <div className="pitwall-subcard rounded-lg p-3">
-              <div className="text-[10px] font-mono text-[#9BA5B4]">Peak Braking Load</div>
-              <div className="mt-1 font-mono text-sm font-bold text-[#FF3030] tabular-nums">
-                {primary.physics.peak_braking_g != null ? `${primary.physics.peak_braking_g.toFixed(2)} G` : 'Unavailable'}
-              </div>
-            </div>
-            <div className="pitwall-subcard rounded-lg p-3">
-              <div className="text-[10px] font-mono text-[#9BA5B4]">Max Braking Zone</div>
-              <div className="mt-1 font-mono text-sm font-bold text-amber-300 tabular-nums">
-                {primary.physics.longest_braking_distance_m != null ? `${primary.physics.longest_braking_distance_m} m` : 'Unavailable'}
-              </div>
-            </div>
-            <div className="pitwall-subcard rounded-lg p-3">
-              <div className="text-[10px] font-mono text-[#9BA5B4]">DRS Active Share</div>
-              <div className="mt-1 font-mono text-sm font-bold text-emerald-400 tabular-nums">
-                {primary.physics.drs_active_pct != null ? `${primary.physics.drs_active_pct}%` : 'Absent in source'}
-              </div>
-            </div>
-          </div>
+          )}
         </div>
       )}
 
@@ -711,6 +901,15 @@ export function TelemetryLab() {
             </div>
           )}
         </div>
+      )}
+
+      {telemetryInsights.length > 0 && (
+        <EngineeringInsights
+          title="Telemetry Signal & Kinematics Insights"
+          subtitle="Derivatives, trapezoidal lap integration, smoothing, and channel correlation analysis"
+          sourceLabel={primary?.fallback ? 'SIMULATED FALLBACK' : primary?.source === 'fastf1' ? 'FASTF1' : 'SIMULATED'}
+          insights={telemetryInsights}
+        />
       )}
     </div>
   );

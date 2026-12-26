@@ -60,10 +60,6 @@ export interface PerformanceIntelligenceContext {
   onFallbackToSimulated: () => void;
 }
 
-export interface MathematicsEngineContext {
-  // No context needed - standalone
-}
-
 export interface ReportsExportsContext {
   reports: SavedReport[];
   reportsLoading: boolean;

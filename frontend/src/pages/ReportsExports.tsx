@@ -1,7 +1,8 @@
 import { Download, FileSpreadsheet, FileText, Printer, Save, Trash2 } from 'lucide-react';
-import { ReactNode, useState } from 'react';
+import { ReactNode, useMemo, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
-import { EmptyState, LoadingSkeleton, SectionHeader } from '../components/ui';
+import { EmptyState, EngineeringInsights, LoadingSkeleton, SectionHeader } from '../components/ui';
+import type { EngineeringInsightItem } from '../components/ui';
 import { useToast } from '../components/Toast';
 import type { DataSourceMode, DegradationAnalysis, SavedReport } from '../types';
 
@@ -35,7 +36,7 @@ const PDF_SECTION_OPTIONS = [
   { id: 'charts', label: 'Embedded Vector Charts' },
   { id: 'degradation', label: 'Tyre Degradation Fits (Linear & Multivariate)' },
   { id: 'strategy', label: 'Strategy Comparison (SIMULATION)' },
-  { id: 'math', label: 'Mathematics Engine Summary' },
+  { id: 'math', label: 'Numerical Validation & Solver Diagnostics' },
   { id: 'assumptions', label: 'Model Assumptions & Source Labels' },
 ];
 
@@ -203,6 +204,59 @@ export function ReportsExports() {
         });
   };
 
+  const reportDiagnostics = useMemo(() => {
+    if (!degradation) return null;
+    const lin = degradation.overall_linear;
+    const adv = degradation.advanced;
+    const series = degradation.series || [];
+    const sampleComparison = series.slice(0, 6).map((s) => ({
+      lap: s.lap,
+      compound: s.compound,
+      measured: s.measured_lap_time,
+      predicted: s.linear_pred,
+      err: s.residual_linear,
+      bandHalf: Number(((s.linear_band_high - s.linear_band_low) / 2).toFixed(3)),
+    }));
+    const comps = Object.entries(degradation.per_compound_linear || {});
+    const mostDurable = comps.length ? comps.slice().sort((a, b) => a[1].k - b[1].k)[0] : null;
+    const recommendation = mostDurable
+      ? `${mostDurable[0]} yields the lowest linear degradation (${mostDurable[1].k >= 0 ? '+' : ''}${mostDurable[1].k.toFixed(4)} s/lap, R² ${mostDurable[1].r2.toFixed(2)}); prioritize this compound for extended race stints.`
+      : 'Insufficient clean laps across compounds for comparative recommendation.';
+
+    return { lin, adv, sampleComparison, recommendation };
+  }, [degradation]);
+
+  const reportInsights = useMemo<EngineeringInsightItem[]>(() => {
+    if (!degradation) return [];
+    const lin = degradation.overall_linear;
+    const adv = degradation.advanced;
+    return [
+      {
+        id: 'rep-model-acc',
+        title: 'Regression Accuracy & Uncertainty',
+        result: lin ? `Linear R² ${lin.r2.toFixed(3)}` : 'Pending Fit',
+        meaning: lin
+          ? `Linear OLS achieves R² = ${lin.r2.toFixed(3)}${!adv.insufficient_samples ? ` (Multivariate Adj. R² = ${(adv.r2_adj ?? adv.r2).toFixed(3)}, σ = ${(adv.sigma ?? 0).toFixed(3)}s)` : ''}.`
+          : 'Load clean laps to include fitted regression parameters in exported reports.',
+        interpretation: reportDiagnostics?.recommendation || 'Review per-compound fits prior to exporting final race brief.',
+        model: 'ReportLab vector charts + thin-SVD OLS diagnostics serialized cleanly into CSV and PDF.',
+        assumptions: `${degradation.n_used}/${degradation.n_laps} clean laps retained (${excludeOutliers ? 'outliers excluded' : 'all laps included'}).`,
+        uncertainty: lin ? `Slope SE ± ${(lin.k_se ?? 0).toFixed(4)} s/lap · Student-t 95% bands included.` : undefined,
+        tone: 'cyan',
+      },
+      {
+        id: 'rep-provenance',
+        title: 'Data Provenance & Export Integrity',
+        result: degradation.fallback ? 'SIMULATED FALLBACK' : degradation.source.toUpperCase(),
+        meaning: `Every CSV row and PDF section tags active source (${degradation.source}) and separates measured laps from model estimates and SIMULATION strategy runs.`,
+        interpretation: 'Ensures academic & engineering reproducibility across offline simulations and FastF1 historical sessions.',
+        model: 'GET /api/reports/export.csv & POST /api/reports/generate (ReportLab + SQLAlchemy snapshot).',
+        assumptions: adv.warning || 'Standard OLS assumptions apply after outlier gating.',
+        tone: degradation.source === 'fastf1' && !degradation.fallback ? 'emerald' : 'amber',
+      },
+    ];
+  }, [degradation, reportDiagnostics, excludeOutliers]);
+
   if (reportsLoading) {
     return <LoadingSkeleton variant="table" rows={5} />;
   }
@@ -299,6 +353,54 @@ export function ReportsExports() {
         </div>
       </SectionHeader>
 
+      {/* Computed Model Diagnostics & Actual vs Predicted Summary */}
+      {reportDiagnostics && (
+        <div className="telemetry-panel rounded-xl p-4 sm:p-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-display text-sm font-semibold text-white">
+                Pre-Export Regression Summary &amp; Engineering Recommendation
+              </h2>
+              <p className="text-xs text-[#9BA5B4]">{reportDiagnostics.recommendation}</p>
+            </div>
+            <span className="rounded border border-white/10 bg-[#151E2A] px-2 py-0.5 text-[10.5px] font-mono text-cyan-300">
+              {degradation?.n_used ?? 0}/{degradation?.n_laps ?? 0} CLEAN LAPS
+            </span>
+          </div>
+
+          {reportDiagnostics.sampleComparison.length > 0 && (
+            <div className="overflow-x-auto rounded-lg border border-white/10">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-[#151E2A] border-b border-white/10 text-[#9BA5B4]">
+                  <tr>
+                    <th className="py-2 px-3">Lap</th>
+                    <th className="py-2 pr-3">Compound</th>
+                    <th className="py-2 pr-3">Measured (s)</th>
+                    <th className="py-2 pr-3">Model-Estimated (s)</th>
+                    <th className="py-2 pr-3">Residual</th>
+                    <th className="py-2 pr-3">95% Student-t Half-Width</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/[0.05]">
+                  {reportDiagnostics.sampleComparison.map((row) => (
+                    <tr key={row.lap}>
+                      <td className="py-1.5 px-3 font-mono text-[#CBD5E1]">{row.lap}</td>
+                      <td className="py-1.5 pr-3 font-mono font-semibold text-white">{row.compound}</td>
+                      <td className="py-1.5 pr-3 font-mono tabular-nums text-white">{row.measured.toFixed(3)}s</td>
+                      <td className="py-1.5 pr-3 font-mono tabular-nums text-cyan-300">{row.predicted.toFixed(3)}s</td>
+                      <td className="py-1.5 pr-3 font-mono tabular-nums text-[#E10600]">
+                        {row.err >= 0 ? `+${row.err.toFixed(3)}s` : `${row.err.toFixed(3)}s`}
+                      </td>
+                      <td className="py-1.5 pr-3 font-mono tabular-nums text-[#9BA5B4]">± {row.bandHalf.toFixed(3)}s</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Saved Reports List */}
       <div className="telemetry-panel rounded-xl p-4 sm:p-5">
         <div className="flex items-center justify-between mb-3">
@@ -377,6 +479,15 @@ export function ReportsExports() {
           />
         </div>
       </div>
+
+      {reportInsights.length > 0 && (
+        <EngineeringInsights
+          title="Report Methodology & Verification Insights"
+          subtitle="Model accuracy metrics, confidence intervals, and reproducible export standards"
+          sourceLabel={degradation?.fallback ? 'SIMULATED FALLBACK' : (degradation?.source || sourceMode).toUpperCase()}
+          insights={reportInsights}
+        />
+      )}
     </div>
   );
 }

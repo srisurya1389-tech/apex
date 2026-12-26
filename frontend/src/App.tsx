@@ -9,7 +9,6 @@ import { TelemetryLab } from './pages/TelemetryLab';
 import { CircuitIntelligence } from './pages/CircuitIntelligence';
 import { StrategySimulator } from './pages/StrategySimulator';
 import { PerformanceIntelligence } from './pages/PerformanceIntelligence';
-import { MathematicsEngine } from './pages/MathematicsEngine';
 import { ReportsExports } from './pages/ReportsExports';
 
 export default function App() {
@@ -27,7 +26,6 @@ export default function App() {
                 <Route path="circuits" element={<CircuitIntelligence />} />
                 <Route path="strategy" element={<StrategySimulator />} />
                 <Route path="performance" element={<PerformanceIntelligence />} />
-                <Route path="math" element={<MathematicsEngine />} />
                 <Route path="reports" element={<ReportsExports />} />
                 <Route path="*" element={<Navigate to="/command" replace />} />
               </Route>

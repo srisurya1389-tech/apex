@@ -1,5 +1,5 @@
 import { Info, Play, Plus, RotateCcw, Save, Trash2, Trophy } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import {
   CartesianGrid,
@@ -19,8 +19,10 @@ import {
   CHART_TOOLTIP_STYLE,
   COMPOUND_COLORS,
   ChartCard,
+  EngineeringInsights,
   SectionHeader,
 } from '../components/ui';
+import type { EngineeringInsightItem } from '../components/ui';
 import { ErrorState } from '../components/StateCards';
 import { useToast } from '../components/Toast';
 import type { CircuitInfo, DataSourceMode, DegradationAnalysis } from '../types';
@@ -309,6 +311,81 @@ export function StrategySimulator() {
         return point;
       })
     : [];
+
+  const sensitivityRows = useMemo(() => {
+    if (!result || result.results.length < 2) return [];
+    const offsets = [-4, -2, 0, 2, 4];
+    return offsets.map((dp) => {
+      const effectivePit = Math.max(0, pitLoss + dp);
+      const totals = result.results.map((r) => ({
+        name: r.name,
+        total: r.track_time + r.pit_stops * effectivePit,
+      }));
+      const winner = totals.slice().sort((a, b) => a.total - b.total)[0];
+      return {
+        deltaPit: dp,
+        effectivePit,
+        winner: winner.name,
+        totals,
+      };
+    });
+  }, [result, pitLoss]);
+
+  const strategyInsights = useMemo<EngineeringInsightItem[]>(() => {
+    if (!result) return [];
+    const sorted = result.results.slice().sort((a, b) => a.total_time - b.total_time);
+    const best = sorted[0];
+    const runner = sorted[1];
+    const gap = best && runner ? runner.total_time - best.total_time : 0;
+    const stopDiff = best && runner ? runner.pit_stops - best.pit_stops : 0;
+    const trackDiff = best && runner ? runner.track_time - best.track_time : 0;
+    const breakEvenPit = stopDiff !== 0 ? trackDiff / -stopDiff : null;
+
+    return [
+      {
+        id: 'strat-cost-fn',
+        title: 'Race-Time Cost Function Outcome',
+        result: best ? `${best.name} (${formatRaceTime(best.total_time)})` : 'SIMULATION',
+        meaning:
+          best && runner
+            ? `${best.name} (${best.pit_stops} stops) saves ${gap.toFixed(2)}s overall vs ${runner.name} (${runner.pit_stops} stops).`
+            : 'Single strategy evaluated.',
+        interpretation:
+          breakEvenPit !== null && breakEvenPit > 0
+            ? `Pit-loss crossover threshold between ${best.name} and ${runner.name} sits at ${breakEvenPit.toFixed(1)}s per stop (currently ${pitLoss.toFixed(1)}s).`
+            : result.explanation,
+        model: 'J(S) = Σ_{l=1..N} [T_base(c_l) + k_{c_l}·age_l − 0.035·l] + N_pit · Δ_pit.',
+        assumptions: 'SIMULATION ONLY — Deterministic linear compound wear with fixed −0.035 s/lap fuel burn benefit and clean air.',
+        uncertainty: useSafetyCar ? `Includes Safety Car stop discount (${safetyCarPitLoss}s) near Lap ${safetyCarLap}.` : 'Excludes unscheduled Safety Cars and overtaking traffic delay.',
+        tone: 'emerald',
+      },
+      {
+        id: 'strat-sensitivity',
+        title: 'Pit-Lane Time Loss Sensitivity',
+        result: sensitivityRows.length ? `±4s Pit Sweep` : 'Pending',
+        meaning:
+          sensitivityRows.length
+            ? `Sweeping pit-lane delta from ${(Math.max(0, pitLoss - 4)).toFixed(1)}s to ${(pitLoss + 4).toFixed(1)}s identifies whether lower-stop strategies overtake higher-stop pace.`
+            : 'Run simulation with ≥2 strategies to test sensitivity.',
+        interpretation:
+          'When pit-lane loss rises (longer pit lane or low-speed limit), 1-stop durability becomes disproportionately favored.',
+        model: 'Linear sensitivity dJ / dΔ_pit = N_pit holding stint compound sequence fixed.',
+        assumptions: 'Assumes stint lengths remain fixed across the ±4s pit-lane perturbation.',
+        tone: 'amber',
+      },
+      {
+        id: 'strat-wear-inputs',
+        title: 'Calibrated Degradation Slopes',
+        result: `M ${degSlopes.MEDIUM.toFixed(3)} / H ${degSlopes.HARD.toFixed(3)}`,
+        meaning: `Active SIMULATION uses fuel-adjusted slopes: SOFT +${degSlopes.SOFT.toFixed(3)}, MEDIUM +${degSlopes.MEDIUM.toFixed(3)}, HARD +${degSlopes.HARD.toFixed(3)} s/lap.`,
+        interpretation:
+          'Higher SOFT vs HARD spread amplifies the undercut recovery requirement for an extra pit stop.',
+        model: 'Pre-filled from Tyre Degradation Lab SVD OLS (+0.035 s/lap fuel compensation) and user editable.',
+        assumptions: 'Thermal graining and cliff step-changes beyond observed stint windows are not modeled.',
+        tone: 'cyan',
+      },
+    ];
+  }, [result, pitLoss, useSafetyCar, safetyCarLap, safetyCarPitLoss, degSlopes, sensitivityRows]);
 
   return (
     <div className="space-y-4">
@@ -798,6 +875,65 @@ export function StrategySimulator() {
               </table>
             </div>
           </div>
+
+          {/* Sensitivity Sweep Matrix & Engineering Insights */}
+          {sensitivityRows.length > 0 && (
+            <div className="telemetry-panel rounded-xl p-4 sm:p-5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="font-display text-sm font-semibold text-white">
+                    SIMULATION — Pit-Loss Sensitivity Sweep (ΔPit ∈ [−4s, +4s])
+                  </h2>
+                  <p className="text-xs text-[#9BA5B4]">
+                    Sensitivity of expected total race time under ±2s / ±4s pit-lane loss perturbations
+                  </p>
+                </div>
+                <span className="rounded border border-amber-400/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-mono text-amber-200">
+                  SENSITIVITY CHECK
+                </span>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="border-b border-white/10 text-[#9BA5B4]">
+                    <tr>
+                      <th className="py-2 pr-4">Pit Loss Assumption</th>
+                      {result.results.map((r) => (
+                        <th key={r.name} className="py-2 pr-4">{r.name}</th>
+                      ))}
+                      <th className="py-2">Optimal Strategy</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/[0.05]">
+                    {sensitivityRows.map((row) => (
+                      <tr key={row.deltaPit} className={row.deltaPit === 0 ? 'bg-white/[0.03]' : ''}>
+                        <td className="py-2 pr-4 font-mono text-[#CBD5E1]">
+                          {row.effectivePit.toFixed(1)}s ({row.deltaPit >= 0 ? `+${row.deltaPit}s` : `${row.deltaPit}s`})
+                        </td>
+                        {row.totals.map((t) => (
+                          <td
+                            key={t.name}
+                            className={`py-2 pr-4 font-mono tabular-nums ${
+                              t.name === row.winner ? 'text-emerald-300 font-semibold' : 'text-[#CBD5E1]'
+                            }`}
+                          >
+                            {formatRaceTime(t.total)}
+                          </td>
+                        ))}
+                        <td className="py-2 font-mono font-semibold text-white">{row.winner}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          <EngineeringInsights
+            title="Strategy Cost & Sensitivity Insights"
+            subtitle="Deterministic objective breakdown, pit-stop crossover point, and explicit simulation bounds"
+            sourceLabel="SIMULATION ONLY"
+            insights={strategyInsights}
+          />
         </>
       )}
     </div>

@@ -1,5 +1,5 @@
 import { AlertCircle, BarChart3, BookOpen, CheckSquare } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import {
   Bar,
@@ -21,11 +21,14 @@ import {
   CHART_TOOLTIP_STYLE,
   COMPOUND_COLORS,
   ChartCard,
+  EngineeringInsights,
   KpiCard,
   LoadingSkeleton,
   SectionHeader,
 } from '../components/ui';
+import type { EngineeringInsightItem } from '../components/ui';
 import { ErrorState } from '../components/StateCards';
+import { clusterDriversInPcaSpace } from '../utils/engineeringMath';
 import type { DataSourceMode, JolpicaRaceSummary, PcaResponse } from '../types';
 
 interface PerformanceOutletContext {
@@ -162,6 +165,78 @@ export function PerformanceIntelligence() {
     distMode === 'drivers'
       ? pca?.distributions?.drivers || []
       : pca?.distributions?.compounds || [];
+
+  const driverClusters = useMemo(
+    () => (pca?.points?.length ? clusterDriversInPcaSpace(pca.points) : []),
+    [pca]
+  );
+
+  const normalizedFeatures = useMemo(() => {
+    const rows = pca?.driver_summary || [];
+    if (rows.length < 2) return [];
+    const cols = ['avg_lap_time', 'pace_std', 'deg_slope_k', 'best_lap_time'] as const;
+    const stats = Object.fromEntries(
+      cols.map((col) => {
+        const vals = rows.map((r) => r[col]);
+        const mu = vals.reduce((a, b) => a + b, 0) / vals.length;
+        const sigma = Math.sqrt(vals.reduce((a, v) => a + (v - mu) ** 2, 0) / vals.length) || 1;
+        return [col, { mu, sigma }];
+      })
+    );
+    return rows.map((r) => {
+      const cluster = driverClusters.find((c) => c.driver === r.driver);
+      return {
+        driver: r.driver,
+        clusterLabel: cluster?.clusterLabel || 'Single Group',
+        zAvg: (r.avg_lap_time - stats.avg_lap_time.mu) / stats.avg_lap_time.sigma,
+        zStd: (r.pace_std - stats.pace_std.mu) / stats.pace_std.sigma,
+        zDeg: (r.deg_slope_k - stats.deg_slope_k.mu) / stats.deg_slope_k.sigma,
+        zBest: (r.best_lap_time - stats.best_lap_time.mu) / stats.best_lap_time.sigma,
+      };
+    });
+  }, [pca, driverClusters]);
+
+  const perfInsights = useMemo<EngineeringInsightItem[]>(() => {
+    if (!pca) return [];
+    const var2d = ((pca.cumulative_variance?.[1] ?? pca.cumulative_variance?.[0] ?? 0) * 100).toFixed(1);
+    const activeCluster = driverClusters.find((c) => c.driver === activeDriver);
+    return [
+      {
+        id: 'perf-svd-pca',
+        title: 'Standardized SVD & Spectral Variance',
+        result: `${var2d}% (PC1+PC2)`,
+        meaning: pca.explanations?.pc1 || `PC1 and PC2 retain ${var2d}% of multi-driver performance variance across ${selectedVars.length} normalized variables.`,
+        interpretation:
+          'Z-score standardization prevents variables with large scales (e.g. lap time ~90s) from drowning smaller metrics (slope ~0.04 s/lap).',
+        model: 'Standardized Z = (X − μ)/σ decomposed by R = ZᵀZ/N = VΛVᵀ (eigh) and Z = UΣVᵀ (thin SVD).',
+        assumptions: `Eigenvalues satisfy λ_k = σ_k²/N within numerical tolerance; constant columns are safely guarded.`,
+        tone: 'cyan',
+      },
+      {
+        id: 'perf-clustering',
+        title: 'Driver Performance Clustering',
+        result: activeCluster ? `${activeDriver}: ${activeCluster.clusterLabel}` : `${pca.points.length} drivers`,
+        meaning:
+          driverClusters.length >= 3
+            ? `2D k-Means separates the grid into Pace Leaders, Balanced Midfield, and Higher Wear profiles along (PC1, PC2).`
+            : 'Requires at least 3 drivers for multi-cluster separation.',
+        interpretation: pca.explanations?.drivers || 'Compare drivers within the same cluster to identify overtaking vs undercut rivals.',
+        model: 'Deterministic 2D k-Means partitioning over standardized Principal Component scores.',
+        assumptions: 'Cluster boundaries reflect only the currently selected feature subset.',
+        tone: 'red',
+      },
+      {
+        id: 'perf-correlation-matrix',
+        title: 'Multivariable Coupling & Covariance',
+        result: `Top Eigen λ₁ = ${pca.eigenvalues?.[0]?.toFixed(2) ?? '—'}`,
+        meaning: pca.explanations?.correlation || 'Pearson heatmap highlights direct vs inverse trade-offs between pace consistency, stint length, and wear.',
+        interpretation: pca.explanations?.compounds || 'Compare compound IQR ranges alongside correlation heatmaps before committing race stints.',
+        model: 'Sample Covariance Cov(X) = X̃ᵀX̃/(N−1) and dimensionless Pearson Correlation R ∈ [−1, 1].',
+        assumptions: 'Computed across driver clean-lap summaries for the active Grand Prix filter.',
+        tone: 'emerald',
+      },
+    ];
+  }, [pca, driverClusters, activeDriver, selectedVars.length]);
 
   return (
     <div className="space-y-4">
@@ -725,6 +800,60 @@ export function PerformanceIntelligence() {
           </div>
         )}
       </div>
+
+      {/* Z-Score Normalization & Driver Performance Clustering */}
+      {normalizedFeatures.length >= 2 && (
+        <div className="telemetry-panel rounded-xl p-4 sm:p-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-display text-sm font-semibold text-white">
+                Z-Score Standardized Driver Features &amp; PCA Clusters
+              </h2>
+              <p className="text-xs text-[#9BA5B4]">
+                Dimensionless z = (x − μ) / σ scores before SVD PCA and k-Means performance grouping (negative z_avg / z_deg indicates faster / lower-wear)
+              </p>
+            </div>
+            <span className="rounded border border-white/10 bg-[#151E2A] px-2 py-0.5 text-[10px] font-mono text-cyan-300">
+              STANDARDIZED MATRIX
+            </span>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-white/10 text-[#9BA5B4]">
+                <tr>
+                  <th className="py-2 pr-3">Driver</th>
+                  <th className="py-2 pr-3">Cluster Tier</th>
+                  <th className="py-2 pr-3">z(Avg Lap)</th>
+                  <th className="py-2 pr-3">z(Consistency)</th>
+                  <th className="py-2 pr-3">z(Wear k)</th>
+                  <th className="py-2">z(Best Lap)</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/[0.05]">
+                {normalizedFeatures.map((row) => (
+                  <tr key={row.driver} className={row.driver === activeDriver ? 'bg-[#E10600]/15' : 'hover:bg-white/[0.02]'}>
+                    <td className="py-2 pr-3 font-mono font-semibold text-white">{row.driver}</td>
+                    <td className="py-2 pr-3 font-mono text-cyan-300">{row.clusterLabel}</td>
+                    <td className="py-2 pr-3 font-mono tabular-nums text-[#CBD5E1]">{row.zAvg >= 0 ? `+${row.zAvg.toFixed(2)}` : row.zAvg.toFixed(2)}</td>
+                    <td className="py-2 pr-3 font-mono tabular-nums text-[#CBD5E1]">{row.zStd >= 0 ? `+${row.zStd.toFixed(2)}` : row.zStd.toFixed(2)}</td>
+                    <td className="py-2 pr-3 font-mono tabular-nums text-[#CBD5E1]">{row.zDeg >= 0 ? `+${row.zDeg.toFixed(2)}` : row.zDeg.toFixed(2)}</td>
+                    <td className="py-2 font-mono tabular-nums text-[#CBD5E1]">{row.zBest >= 0 ? `+${row.zBest.toFixed(2)}` : row.zBest.toFixed(2)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {perfInsights.length > 0 && (
+        <EngineeringInsights
+          title="Performance & Multivariate PCA Insights"
+          subtitle="Feature normalization, Eigen/SVD variance retention, and data-driven driver clustering"
+          sourceLabel={pca?.fallback ? 'SIMULATED FALLBACK' : pca?.source === 'simulated' ? 'SIMULATED' : 'FASTF1'}
+          insights={perfInsights}
+        />
+      )}
     </div>
   );
 }

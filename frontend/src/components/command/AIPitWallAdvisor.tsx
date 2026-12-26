@@ -220,8 +220,8 @@ export function AIPitWallAdvisor({
             ? `Linear OLS (T0 = ${degradation.overall_linear.T0.toFixed(3)}s ± ${(degradation.overall_linear.T0_se ?? 0).toFixed(3)}s, k = ${degradation.overall_linear.k >= 0 ? '+' : ''}${degradation.overall_linear.k.toFixed(4)} ± ${(degradation.overall_linear.k_se ?? 0).toFixed(4)}) solves XᵀX β = Xᵀy via SVD.`
             : 'Linear OLS fit requires at least 2 clean laps.',
         ],
-        actionLabel: 'Open Math Engine',
-        actionTo: '/math',
+        actionLabel: 'Inspect Fit & Residuals',
+        actionTo: '/degradation',
       };
     }
 

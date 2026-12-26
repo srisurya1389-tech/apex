@@ -8,7 +8,6 @@ import {
   Flag,
   Home,
   MapPin,
-  Sigma,
 } from 'lucide-react';
 import type { DataSourceMode, NavPageId, StatusBadgeState } from '../../types';
 
@@ -19,7 +18,6 @@ const NAV_SECTIONS: { id: NavPageId; label: string; icon: typeof Home; path: str
   { id: 'circuits', label: 'Circuit Intelligence', icon: MapPin, path: '/circuits' },
   { id: 'strategy', label: 'Strategy Simulator', icon: Flag, path: '/strategy' },
   { id: 'performance', label: 'Performance Intelligence', icon: BarChart3, path: '/performance' },
-  { id: 'math', label: 'Mathematics Engine', icon: Sigma, path: '/math' },
   { id: 'reports', label: 'Reports & Exports', icon: FileText, path: '/reports' },
 ];
 
@@ -81,7 +79,7 @@ export function Sidebar({
               </span>
             </div>
             <p className="mt-1.5 text-[9.5px] font-mono uppercase tracking-[0.14em] leading-snug text-[#9BA5B4]">
-              F1 Telemetry · Linear Algebra
+              F1 Engineering · Telemetry
             </p>
           </div>
 

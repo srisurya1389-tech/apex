@@ -26,7 +26,6 @@ export type NavPageId =
   | 'circuits'
   | 'strategy'
   | 'performance'
-  | 'math'
   | 'reports';
 
 export interface LapRecord {

@@ -2,7 +2,8 @@ import { useEffect, useState, useMemo, useCallback } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { useReducedMotion } from 'framer-motion';
 import { Pause, Play } from 'lucide-react';
-import { LoadingSkeleton, EmptyState, SectionHeader } from '../components/ui';
+import { LoadingSkeleton, EmptyState, EngineeringInsights, SectionHeader } from '../components/ui';
+import type { EngineeringInsightItem } from '../components/ui';
 import { ErrorState } from '../components/StateCards';
 import { useToast } from '../components/Toast';
 import type { CircuitInfo, CircuitTrackData, DataSourceMode } from '../types';
@@ -208,13 +209,93 @@ export function CircuitIntelligence() {
     notify(`Loaded ${event}`, 'info');
   };
 
-  if (error) return <ErrorState message={error} />;
-  if (loading) return <LoadingSkeleton variant="kpi" count={6} />;
-
   const circuitInfo = circuits.find((c) => c.event === activeEvent);
   const speeds = trackData?.speed_kmh || [];
   const minSpeed = speeds.length ? Math.min(...speeds) : 0;
   const maxSpeed = speeds.length ? Math.max(...speeds) : 350;
+
+  const sectorBreakdown = useMemo(() => {
+    if (!trackData || !trackData.distance?.length || !trackData.sectors?.length) return [];
+    const totalKm = trackData.physical_length_m ? trackData.physical_length_m / 1000 : circuitInfo?.length_km ?? null;
+    const totalPts = trackData.distance.length;
+    return [1, 2, 3].map((secNum) => {
+      const idxs = trackData.sectors
+        .map((s, i) => (s === secNum ? i : -1))
+        .filter((i) => i >= 0);
+      const frac = totalPts ? idxs.length / totalPts : 0;
+      const sp = idxs.map((i) => trackData.speed_kmh[i]).filter((v) => Number.isFinite(v));
+      return {
+        sector: `Sector ${secNum}`,
+        sharePct: frac * 100,
+        lengthKm: totalKm !== null ? totalKm * frac : null,
+        avgSpeed: sp.length ? sp.reduce((a, b) => a + b, 0) / sp.length : null,
+        minSpeed: sp.length ? Math.min(...sp) : null,
+        maxSpeed: sp.length ? Math.max(...sp) : null,
+      };
+    });
+  }, [trackData, circuitInfo?.length_km]);
+
+  const circuitInsights = useMemo<EngineeringInsightItem[]>(() => {
+    if (!trackData && !circuitInfo) return [];
+    const arcKm = trackData?.physical_length_m ? (trackData.physical_length_m / 1000).toFixed(2) : circuitInfo?.length_km ? circuitInfo.length_km.toFixed(2) : null;
+    const fastestSector = sectorBreakdown.length
+      ? sectorBreakdown.slice().sort((a, b) => (b.avgSpeed ?? 0) - (a.avgSpeed ?? 0))[0]
+      : null;
+    const tightestSector = sectorBreakdown.length
+      ? sectorBreakdown.slice().sort((a, b) => (a.minSpeed ?? 999) - (b.minSpeed ?? 999))[0]
+      : null;
+
+    return [
+      {
+        id: 'cir-arc-curvature',
+        title: 'Track Arc Length & Peak Curvature',
+        result:
+          trackData?.max_curvature_inv_m != null
+            ? `κ_max ${trackData.max_curvature_inv_m.toFixed(4)} m⁻¹`
+            : arcKm
+              ? `${arcKm} km`
+              : 'Unavailable',
+        meaning: `${activeEvent} spans ${arcKm ?? 'Unavailable'} km with ${circuitInfo?.turns ?? 'Unavailable'} verified turns and ${circuitInfo?.drs_zones ?? 'Unavailable'} DRS zones.`,
+        interpretation:
+          tightestSector && tightestSector.minSpeed != null
+            ? `${tightestSector.sector} hits the lowest minimum apex speed (${tightestSector.minSpeed.toFixed(0)} km/h), concentrating front/rear traction stress.`
+            : 'Verified GeoJSON coordinates preserve metric distance and corner geometry independently of zoom/rotation.',
+        model: 'Equirectangular metric projection (R⊕ = 6,371 km) + discrete curvature κ = |x′y″ − y′x″| / (x′² + y′²)^(3/2).',
+        assumptions: `Map source: ${trackData?.geometry_source || circuitInfo?.geometry_source || 'Circuit polyline'}; missing turn/DRS counts never fabricated.`,
+        tone: 'cyan',
+      },
+      {
+        id: 'cir-sector-comparison',
+        title: 'Sector Speed & Racing-Line Demand',
+        result: fastestSector?.avgSpeed != null ? `${fastestSector.sector} ${fastestSector.avgSpeed.toFixed(0)} km/h` : 'Unavailable',
+        meaning:
+          fastestSector && fastestSector.avgSpeed != null
+            ? `${fastestSector.sector} is the fastest track third (mean ${fastestSector.avgSpeed.toFixed(0)} km/h, span ${fastestSector.lengthKm?.toFixed(2) ?? '—'} km).`
+            : 'Sector breakdown awaits coordinate and speed profile samples.',
+        interpretation:
+          circuitInfo
+            ? `${circuitInfo.downforce} downforce requirement (deg multiplier ×${circuitInfo.deg_multiplier}, pit loss ~${circuitInfo.pit_loss_s}s).`
+            : 'Sector speed gradients guide aero wing-level and braking balance selection.',
+        model: 'Normalized arc-length sector partitioning weighted across track vertices.',
+        assumptions: 'Visual 2D affine transforms (Translate/Scale/Rotate) act solely on SVG matrix [0,1] without altering physical lengths.',
+        tone: 'emerald',
+      },
+      {
+        id: 'cir-affine-matrix',
+        title: '2D Homogeneous Coordinate Matrix',
+        result: `${scale.toFixed(1)}x · ${rotation}°`,
+        meaning: `Interactive orientation applies centered 3×3 affine transform T(0.5,0.5)·R(${rotation}°)·S(${scale.toFixed(1)})·T(−0.5,−0.5).`,
+        interpretation:
+          'Allows aligning any circuit orientation consistently with wind-direction or pit-straight conventions.',
+        model: 'Homogeneous 3×3 matrix composition in 2D Euclidean space.',
+        assumptions: 'Rotation angle θ ∈ [−180°, 180°] pivots around geometric track centroid (0.5, 0.5).',
+        tone: 'red',
+      },
+    ];
+  }, [trackData, circuitInfo, activeEvent, sectorBreakdown, scale, rotation]);
+
+  if (error) return <ErrorState message={error} />;
+  if (loading) return <LoadingSkeleton variant="kpi" count={6} />;
 
   return (
     <div className="space-y-4">
@@ -589,6 +670,52 @@ export function CircuitIntelligence() {
             </table>
           </div>
         </section>
+      )}
+
+      {sectorBreakdown.length > 0 && (
+        <section className="telemetry-panel rounded-xl p-4 sm:p-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-display text-sm font-semibold text-white">Sector Distance &amp; Speed Profile</h2>
+              <p className="text-xs text-[#9BA5B4]">
+                Track distance share, physical sector span, and minimum/mean/peak corner speed per sector
+              </p>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            {sectorBreakdown.map((sec) => (
+              <div key={sec.sector} className="pitwall-subcard rounded-lg p-3 space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="font-display font-semibold text-white">{sec.sector}</span>
+                  <span className="font-mono text-[11px] text-cyan-300">
+                    {sec.lengthKm !== null ? `${sec.lengthKm.toFixed(2)} km` : `${sec.sharePct.toFixed(0)}%`} ({sec.sharePct.toFixed(1)}%)
+                  </span>
+                </div>
+                <div className="flex justify-between text-[#9BA5B4]">
+                  <span>Mean Speed:</span>
+                  <span className="font-mono text-white">{sec.avgSpeed != null ? `${sec.avgSpeed.toFixed(1)} km/h` : 'Unavailable'}</span>
+                </div>
+                <div className="flex justify-between text-[#9BA5B4]">
+                  <span>Min / Peak:</span>
+                  <span className="font-mono text-white">
+                    {sec.minSpeed != null && sec.maxSpeed != null
+                      ? `${sec.minSpeed.toFixed(0)}–${sec.maxSpeed.toFixed(0)} km/h`
+                      : 'Unavailable'}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {circuitInsights.length > 0 && (
+        <EngineeringInsights
+          title="Circuit Geometry & Spatial Insights"
+          subtitle="Metric projection arc lengths, curvature loading, and verified track metadata"
+          sourceLabel={trackData?.fallback ? 'SIMULATED FALLBACK' : trackData?.geometry_source || circuitInfo?.geometry_source || 'CIRCUIT GEOJSON'}
+          insights={circuitInsights}
+        />
       )}
     </div>
   );

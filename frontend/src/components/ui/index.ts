@@ -23,6 +23,9 @@ export type { EmptyStateProps } from './EmptyState';
 export { ErrorState } from './ErrorState';
 export type { ErrorStateProps } from './ErrorState';
 
+export { EngineeringInsights } from './EngineeringInsights';
+export type { EngineeringInsightsProps, EngineeringInsightItem } from './EngineeringInsights';
+
 export {
   CHART_AXIS_TICK,
   CHART_COLORS,
