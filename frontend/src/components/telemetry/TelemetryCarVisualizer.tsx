@@ -121,7 +121,7 @@ export function TelemetryCarVisualizer({
 
         <div className="flex flex-wrap items-center gap-2">
           {expanded && (
-            <div className="inline-flex items-center rounded-lg border border-white/10 bg-[#151E2A] p-0.5 text-[11px]" role="group" aria-label="3D Inspector Mode">
+            <div className="glass-standard inline-flex items-center rounded-lg p-1 gap-1 text-[11px]" role="group" aria-label="3D Inspector Mode">
               {[
                 { id: 'telemetry' as const, label: 'Telemetry', icon: Play },
                 { id: 'garage' as const, label: 'Garage', icon: Wrench },
@@ -134,8 +134,8 @@ export function TelemetryCarVisualizer({
                     key={m.id}
                     type="button"
                     onClick={() => setInspectorMode(m.id)}
-                    className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 font-medium transition-colors ${
-                      active ? 'bg-[#E10600] text-white' : 'text-[#9BA5B4] hover:text-[#F2F4F7]'
+                    className={`pitwall-btn-sm rounded-md font-medium ${
+                      active ? 'pitwall-btn-primary' : 'pitwall-btn-ghost !border-transparent !bg-transparent'
                     }`}
                   >
                     <Icon className="h-3 w-3" />
@@ -149,7 +149,7 @@ export function TelemetryCarVisualizer({
           <button
             type="button"
             onClick={() => setExpanded((e) => !e)}
-            className="pitwall-btn-ghost inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium"
+            className="pitwall-btn-ghost pitwall-btn-sm text-[11px] font-medium"
           >
             {expanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
             <span>{expanded ? 'Collapse 3D View' : 'Open 3D View'}</span>
@@ -191,7 +191,7 @@ export function TelemetryCarVisualizer({
             </div>
 
             {/* Camera Angle Presets */}
-            <div className="flex flex-wrap items-center justify-between gap-1.5 rounded-lg border border-white/10 bg-[#151E2A] px-2.5 py-1.5 text-[10.5px] font-mono">
+            <div className="glass-standard flex flex-wrap items-center justify-between gap-1.5 rounded-lg px-2.5 py-1.5 text-[10.5px] font-mono">
               <span className="inline-flex items-center gap-1 text-[#9BA5B4]">
                 <Compass className="h-3 w-3 text-[#E10600]" />
                 <span>Angle</span>
@@ -202,10 +202,10 @@ export function TelemetryCarVisualizer({
                     key={ang.id}
                     type="button"
                     onClick={() => setAnglePreset(ang.id)}
-                    className={`rounded px-2 py-0.5 transition-colors ${
+                    className={`pitwall-btn-sm rounded font-mono ${
                       anglePreset === ang.id
-                        ? 'bg-[#E10600] text-white font-semibold'
-                        : 'text-[#9BA5B4] hover:text-[#F2F4F7] bg-[#101722]'
+                        ? 'pitwall-btn-primary'
+                        : 'pitwall-btn-ghost'
                     }`}
                   >
                     {ang.label}
@@ -231,10 +231,10 @@ export function TelemetryCarVisualizer({
                           key={partId}
                           type="button"
                           onClick={() => setSelectedPart(partId)}
-                          className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                          className={`pitwall-btn-sm rounded-md text-[11px] font-medium ${
                             active
-                              ? 'border-[#E10600] bg-[#E10600]/20 text-white'
-                              : 'border-white/10 bg-[#151E2A] text-[#9BA5B4] hover:text-[#F2F4F7]'
+                              ? 'pitwall-btn-ghost pitwall-btn-active'
+                              : 'pitwall-btn-ghost'
                           }`}
                         >
                           {spec.name.split(' ')[0] === 'Front'

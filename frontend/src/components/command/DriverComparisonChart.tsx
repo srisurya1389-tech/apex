@@ -35,7 +35,7 @@ function DriverCompareTooltip({
   if (!active || !payload?.length || !payload[0]?.payload) return null;
   const d = payload[0].payload;
   return (
-    <div className="rounded-xl border border-white/15 bg-[#101722]/95 backdrop-blur px-3 py-2 text-xs shadow-2xl space-y-1">
+    <div className="glass-clear rounded-xl px-3 py-2 text-xs space-y-1">
       <div className="font-semibold text-[#F2F4F7]">
         {d.driver} · {d.n_laps} clean laps
       </div>
@@ -71,7 +71,7 @@ export function DriverComparisonChart({
       action={
         <Link
           to="/performance"
-          className="pitwall-btn-ghost inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium"
+          className="pitwall-btn-ghost pitwall-btn-sm text-[11px] font-medium"
         >
           <span>PCA</span>
           <ArrowRight className="h-3 w-3" />
@@ -121,10 +121,8 @@ export function DriverComparisonChart({
             return (
               <div
                 key={d.driver}
-                className={`rounded-lg border px-2.5 py-1.5 text-[11px] ${
-                  isSelected
-                    ? 'border-[#E10600]/60 bg-[#E10600]/10'
-                    : 'border-white/10 bg-[#151E2A]'
+                className={`glass-standard rounded-lg px-2.5 py-1.5 text-[11px] ${
+                  isSelected ? '!border-[#E10600]/65 !bg-[#E10600]/12' : ''
                 }`}
               >
                 <div className="flex items-center justify-between font-mono">

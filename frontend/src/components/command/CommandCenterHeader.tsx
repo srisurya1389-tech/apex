@@ -50,13 +50,13 @@ export function CommandCenterHeader({
               };
 
   return (
-    <header className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#101722]/90 backdrop-blur-md px-4 py-3">
+    <header className="glass-strong flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-3">
       <div className="flex items-center gap-3 min-w-0">
         <button
           type="button"
           onClick={onToggleSidebar}
           aria-label="Toggle navigation"
-          className="lg:hidden rounded-lg border border-white/10 bg-[#151E2A] p-2 text-[#F2F4F7] hover:border-white/20"
+          className="pitwall-btn-ghost pitwall-btn-icon lg:hidden"
         >
           {sidebarOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
         </button>

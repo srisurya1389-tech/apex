@@ -35,7 +35,7 @@ export function KeyInsightsCard({
   const advWarning = degradation?.advanced?.warning;
 
   return (
-    <section className="h-full rounded-xl border border-white/10 bg-[#101722] p-4 sm:p-5 flex flex-col justify-between">
+    <section className="glass-strong h-full rounded-xl p-4 sm:p-5 flex flex-col justify-between">
       <div>
         <div className="flex items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-2">

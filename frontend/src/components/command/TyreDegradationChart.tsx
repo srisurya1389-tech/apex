@@ -146,16 +146,16 @@ export function TyreDegradationChart({
       emptyDescription="Choose All compounds or adjust your session filter to view lap-time progression."
       action={
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-lg border border-white/10 bg-[#151E2A] p-0.5 text-[10.5px]">
+          <div className="glass-standard inline-flex items-center rounded-lg p-1 gap-1 text-[10.5px]">
             {(['ALL', 'SOFT', 'MEDIUM', 'HARD'] as const).map((cmp) => (
               <button
                 key={cmp}
                 type="button"
                 onClick={() => onChangeCompound(cmp)}
-                className={`rounded-md px-2 py-0.5 font-mono font-semibold transition-colors ${
+                className={`pitwall-btn-sm rounded-md font-mono font-semibold ${
                   compound === cmp
-                    ? 'bg-[#E10600] text-white'
-                    : 'text-[#9BA5B4] hover:text-[#F2F4F7]'
+                    ? 'pitwall-btn-primary'
+                    : 'pitwall-btn-ghost !border-transparent !bg-transparent'
                 }`}
               >
                 {cmp}
@@ -164,7 +164,7 @@ export function TyreDegradationChart({
           </div>
           <Link
             to="/degradation"
-            className="pitwall-btn-ghost inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium"
+            className="pitwall-btn-ghost pitwall-btn-sm text-[11px] font-medium"
           >
             <span>Lab</span>
             <ArrowRight className="h-3 w-3" />

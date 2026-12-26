@@ -238,7 +238,7 @@ export function ReplayPanel({
       className={
         isMaximized
           ? 'fixed inset-0 z-[80] w-screen h-screen bg-[#080B10] text-[#F2F4F7] flex flex-col overflow-hidden'
-          : `rounded-xl border border-white/10 bg-[#101722] text-[#F2F4F7] flex flex-col overflow-hidden ${className || ''}`
+          : `glass-strong rounded-xl text-[#F2F4F7] flex flex-col overflow-hidden ${className || ''}`
       }
     >
       <div className={`flex h-full flex-col ${isMaximized ? 'p-4 sm:p-6 gap-4 min-h-0' : 'p-4 gap-3'}`}>
@@ -267,7 +267,7 @@ export function ReplayPanel({
               onClick={toggleMaximize}
               title={isMaximized ? 'Minimize Live Race View (Esc)' : 'Maximize Live Race View'}
               aria-label={isMaximized ? 'Minimize Live Race View' : 'Maximize Live Race View'}
-              className="rounded-lg border border-white/10 bg-[#151E2A] p-1.5 text-[#9BA5B4] hover:text-[#F2F4F7] hover:border-[#E10600]/60 transition-colors"
+              className="pitwall-btn-ghost pitwall-btn-sm pitwall-btn-icon"
             >
               {isMaximized ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-3.5 w-3.5" />}
             </button>
@@ -287,17 +287,17 @@ export function ReplayPanel({
             {/* Top Controls Row inside Main Column: Mode Tabs + Honest Telemetry Provenance */}
             <div className={isMaximized ? 'flex flex-wrap items-center justify-between gap-2 shrink-0' : 'flex flex-col gap-2.5'}>
               <div
-                className={`grid grid-cols-2 gap-1 rounded-lg border border-white/10 bg-[#151E2A] p-0.5 text-[11px] ${
+                className={`glass-standard grid grid-cols-2 gap-1 rounded-lg p-1 text-[11px] ${
                   isMaximized ? 'w-full sm:w-64' : 'w-full'
                 }`}
               >
                 <button
                   type="button"
                   onClick={() => setReplayMode('footage')}
-                  className={`inline-flex items-center justify-center gap-1.5 rounded-md py-1.5 font-semibold transition-all ${
+                  className={`pitwall-btn-sm rounded-md font-semibold ${
                     replayMode === 'footage'
-                      ? 'bg-[#E10600] text-white shadow-sm'
-                      : 'text-[#9BA5B4] hover:text-[#F2F4F7]'
+                      ? 'pitwall-btn-primary'
+                      : 'pitwall-btn-ghost !border-transparent !bg-transparent'
                   }`}
                 >
                   <Film className="h-3.5 w-3.5" />
@@ -306,10 +306,10 @@ export function ReplayPanel({
                 <button
                   type="button"
                   onClick={() => setReplayMode('telemetry')}
-                  className={`inline-flex items-center justify-center gap-1.5 rounded-md py-1.5 font-semibold transition-all ${
+                  className={`pitwall-btn-sm rounded-md font-semibold ${
                     replayMode === 'telemetry'
-                      ? 'bg-[#E10600] text-white shadow-sm'
-                      : 'text-[#9BA5B4] hover:text-[#F2F4F7]'
+                      ? 'pitwall-btn-primary'
+                      : 'pitwall-btn-ghost !border-transparent !bg-transparent'
                   }`}
                 >
                   <Tv className="h-3.5 w-3.5" />
@@ -318,7 +318,7 @@ export function ReplayPanel({
               </div>
 
               <div
-                className={`flex items-center justify-between gap-3 rounded-lg border border-white/10 bg-[#080B10]/80 px-3 py-1.5 text-[10px] font-mono ${
+                className={`glass-clear flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-[10px] font-mono ${
                   isMaximized ? 'flex-1 sm:flex-initial sm:min-w-[260px]' : ''
                 }`}
               >
@@ -410,10 +410,8 @@ export function ReplayPanel({
                         key={cam.id}
                         type="button"
                         onClick={() => setCameraMode(cam.id)}
-                        className={`inline-flex items-center justify-center gap-1 rounded-lg border py-1.5 px-1.5 text-[10.5px] font-medium transition-colors ${
-                          active
-                            ? 'border-[#E10600] bg-[#E10600] text-white shadow-sm'
-                            : 'border-white/10 bg-[#151E2A] text-[#9BA5B4] hover:text-[#F2F4F7]'
+                        className={`pitwall-btn-sm rounded-lg text-[10.5px] font-medium ${
+                          active ? 'pitwall-btn-primary' : 'pitwall-btn-ghost'
                         }`}
                       >
                         <Icon className="h-3 w-3 shrink-0" />
@@ -469,7 +467,7 @@ export function ReplayPanel({
                             onClick={() => stepLap(-1)}
                             disabled={selectedLap <= 1}
                             aria-label="Previous lap"
-                            className="rounded-md border border-white/10 bg-[#101722] p-1 text-[#9BA5B4] hover:text-white disabled:opacity-40"
+                            className="pitwall-btn-ghost pitwall-btn-sm pitwall-btn-icon"
                           >
                             <ChevronLeft className="h-3.5 w-3.5" />
                           </button>
@@ -477,7 +475,7 @@ export function ReplayPanel({
                             type="button"
                             onClick={() => setIsPlaying((p) => !p)}
                             aria-label={isPlaying ? 'Pause telemetry replay' : 'Play telemetry replay'}
-                            className="rounded-md border border-white/10 bg-[#E10600] p-1 text-white hover:bg-[#FF3030]"
+                            className="pitwall-btn-primary pitwall-btn-sm pitwall-btn-icon"
                           >
                             {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
                           </button>
@@ -486,7 +484,7 @@ export function ReplayPanel({
                             onClick={() => stepLap(1)}
                             disabled={selectedLap >= totalLaps}
                             aria-label="Next lap"
-                            className="rounded-md border border-white/10 bg-[#101722] p-1 text-[#9BA5B4] hover:text-white disabled:opacity-40"
+                            className="pitwall-btn-ghost pitwall-btn-sm pitwall-btn-icon"
                           >
                             <ChevronRight className="h-3.5 w-3.5" />
                           </button>
@@ -494,7 +492,7 @@ export function ReplayPanel({
                             type="button"
                             onClick={handleReset}
                             aria-label="Restart lap replay"
-                            className="rounded-md border border-white/10 bg-[#101722] p-1 text-[#9BA5B4] hover:text-white"
+                            className="pitwall-btn-ghost pitwall-btn-sm pitwall-btn-icon"
                           >
                             <RotateCcw className="h-3.5 w-3.5" />
                           </button>
@@ -503,16 +501,16 @@ export function ReplayPanel({
                           </span>
                         </div>
 
-                        <div className="inline-flex items-center rounded-md border border-white/10 bg-[#101722] p-0.5" role="group" aria-label="Playback speed">
+                        <div className="glass-clear inline-flex items-center rounded-md p-0.5 gap-0.5" role="group" aria-label="Playback speed">
                           {SPEED_OPTIONS.map((spd) => (
                             <button
                               key={spd}
                               type="button"
                               onClick={() => setPlaybackSpeed(spd)}
-                              className={`rounded px-1.5 py-0.5 text-[10px] font-mono transition-colors ${
+                              className={`pitwall-btn-sm !px-2 rounded text-[10px] font-mono ${
                                 playbackSpeed === spd
-                                  ? 'bg-[#E10600] text-white font-semibold'
-                                  : 'text-[#9BA5B4] hover:text-[#F2F4F7]'
+                                  ? 'pitwall-btn-primary'
+                                  : 'pitwall-btn-ghost !border-transparent !bg-transparent'
                               }`}
                             >
                               {spd}x
@@ -543,7 +541,7 @@ export function ReplayPanel({
                           onClick={() => stepLap(-1)}
                           disabled={selectedLap <= 1}
                           aria-label="Previous lap"
-                          className="rounded-md border border-white/10 bg-[#101722] p-1.5 text-[#9BA5B4] hover:text-white disabled:opacity-40"
+                          className="pitwall-btn-ghost pitwall-btn-sm pitwall-btn-icon"
                         >
                           <ChevronLeft className="h-4 w-4" />
                         </button>
@@ -551,7 +549,7 @@ export function ReplayPanel({
                           type="button"
                           onClick={() => setIsPlaying((p) => !p)}
                           aria-label={isPlaying ? 'Pause telemetry replay' : 'Play telemetry replay'}
-                          className="rounded-md border border-white/10 bg-[#E10600] p-1.5 text-white hover:bg-[#FF3030]"
+                          className="pitwall-btn-primary pitwall-btn-sm pitwall-btn-icon"
                         >
                           {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
                         </button>
@@ -560,7 +558,7 @@ export function ReplayPanel({
                           onClick={() => stepLap(1)}
                           disabled={selectedLap >= totalLaps}
                           aria-label="Next lap"
-                          className="rounded-md border border-white/10 bg-[#101722] p-1.5 text-[#9BA5B4] hover:text-white disabled:opacity-40"
+                          className="pitwall-btn-ghost pitwall-btn-sm pitwall-btn-icon"
                         >
                           <ChevronRight className="h-4 w-4" />
                         </button>
@@ -568,7 +566,7 @@ export function ReplayPanel({
                           type="button"
                           onClick={handleReset}
                           aria-label="Restart lap replay"
-                          className="rounded-md border border-white/10 bg-[#101722] p-1.5 text-[#9BA5B4] hover:text-white"
+                          className="pitwall-btn-ghost pitwall-btn-sm pitwall-btn-icon"
                         >
                           <RotateCcw className="h-4 w-4" />
                         </button>
@@ -577,16 +575,16 @@ export function ReplayPanel({
                         </span>
                       </div>
 
-                      <div className="inline-flex items-center rounded-md border border-white/10 bg-[#101722] p-0.5" role="group" aria-label="Playback speed">
+                      <div className="glass-clear inline-flex items-center rounded-md p-0.5 gap-0.5" role="group" aria-label="Playback speed">
                         {SPEED_OPTIONS.map((spd) => (
                           <button
                             key={spd}
                             type="button"
                             onClick={() => setPlaybackSpeed(spd)}
-                            className={`rounded px-2.5 py-1 text-xs font-mono transition-colors ${
+                            className={`pitwall-btn-sm rounded font-mono ${
                               playbackSpeed === spd
-                                ? 'bg-[#E10600] text-white font-semibold'
-                                : 'text-[#9BA5B4] hover:text-[#F2F4F7]'
+                                ? 'pitwall-btn-primary'
+                                : 'pitwall-btn-ghost !border-transparent !bg-transparent'
                             }`}
                           >
                             {spd}x

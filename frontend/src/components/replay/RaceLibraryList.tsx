@@ -126,12 +126,12 @@ export function RaceLibraryList({
           <span>Race Library ({mergedItems.length})</span>
         </div>
 
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1.5">
           <select
             aria-label="Filter race library by season"
             value={seasonFilter}
             onChange={(e) => setSeasonFilter(e.target.value === 'ALL' ? 'ALL' : Number(e.target.value))}
-            className="rounded-md border border-white/10 bg-[#151E2A] px-1.5 py-0.5 text-[10px] font-mono text-[#F2F4F7] focus:outline-none"
+            className="min-h-[28px] rounded-md border border-white/10 bg-[#151E2A] px-2 py-0.5 text-[10.5px] font-mono text-[#F2F4F7] focus:outline-none focus:border-[#E10600]/70"
           >
             <option value="ALL">All yrs</option>
             {seasons.map((yr) => (
@@ -146,7 +146,7 @@ export function RaceLibraryList({
             onClick={() => fetchLibrary()}
             title="Refresh race library"
             aria-label="Refresh race library"
-            className="rounded-md border border-white/10 bg-[#151E2A] p-1 text-[#9BA5B4] hover:text-[#F2F4F7] hover:border-[#E10600]/60 transition-colors"
+            className="pitwall-btn-ghost pitwall-btn-sm pitwall-btn-icon"
           >
             <RefreshCw className={`h-3 w-3 ${loading ? 'animate-spin text-[#E10600]' : ''}`} />
           </button>
@@ -156,7 +156,7 @@ export function RaceLibraryList({
             onClick={() => setAttachOpen((v) => !v)}
             title="Attach authorized footage source for active race"
             aria-label="Attach authorized footage source"
-            className="rounded-md border border-white/10 bg-[#151E2A] p-1 text-[#9BA5B4] hover:text-[#F2F4F7] hover:border-[#E10600]/60 transition-colors"
+            className="pitwall-btn-ghost pitwall-btn-sm pitwall-btn-icon"
           >
             <FolderPlus className="h-3 w-3" />
           </button>
@@ -224,7 +224,7 @@ export function RaceLibraryList({
             />
             <button
               type="submit"
-              className="rounded bg-[#E10600] px-2.5 py-1 font-semibold text-white hover:bg-[#FF3030] transition-colors"
+              className="pitwall-btn-primary pitwall-btn-sm text-[11px]"
             >
               Add
             </button>

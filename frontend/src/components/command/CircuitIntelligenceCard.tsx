@@ -10,7 +10,7 @@ export interface CircuitIntelligenceCardProps {
 
 export function CircuitIntelligenceCard({ event, circuit }: CircuitIntelligenceCardProps) {
   return (
-    <section className="h-full rounded-xl border border-white/10 bg-[#101722] p-4 sm:p-5 flex flex-col justify-between">
+    <section className="glass-strong h-full rounded-xl p-4 sm:p-5 flex flex-col justify-between">
       <div>
         <div className="flex items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-2 min-w-0">
@@ -22,7 +22,7 @@ export function CircuitIntelligenceCard({ event, circuit }: CircuitIntelligenceC
           </div>
           <Link
             to="/circuits"
-            className="pitwall-btn-ghost inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium shrink-0"
+            className="pitwall-btn-ghost pitwall-btn-sm text-[11px] font-medium shrink-0"
           >
             <span>Explore</span>
             <ArrowRight className="h-3 w-3" />

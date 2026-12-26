@@ -133,16 +133,16 @@ export function CircuitMapSvg({ event }: CircuitMapSvgProps) {
   return (
     <div className="flex flex-col justify-between h-full gap-1.5">
       <div className="flex flex-wrap items-center justify-between gap-1 text-[10px]">
-        <div className="flex items-center gap-1">
+        <div className="glass-standard inline-flex items-center rounded-md p-0.5 gap-0.5">
           {(['ALL', 1, 2, 3] as const).map((sec) => (
             <button
               key={sec}
               type="button"
               onClick={() => setActiveSector(sec)}
-              className={`rounded px-1.5 py-0.5 font-mono transition-colors ${
+              className={`pitwall-btn-sm !px-2 rounded font-mono ${
                 activeSector === sec
-                  ? 'bg-[#E10600]/20 text-white border border-[#E10600]/70'
-                  : 'text-[#9BA5B4] hover:text-[#F2F4F7] border border-transparent'
+                  ? 'pitwall-btn-primary'
+                  : 'pitwall-btn-ghost !border-transparent !bg-transparent'
               }`}
             >
               {sec === 'ALL' ? 'ALL' : `S${sec}`}
@@ -154,25 +154,25 @@ export function CircuitMapSvg({ event }: CircuitMapSvgProps) {
             type="button"
             onClick={() => setPlaying((p) => !p)}
             aria-label={playing ? 'Pause track car animation' : 'Play track car animation'}
-            className="rounded border border-white/10 bg-[#151E2A] p-1 text-[#9BA5B4] hover:text-[#F2F4F7] hover:border-white/20"
+            className="pitwall-btn-ghost pitwall-btn-sm pitwall-btn-icon"
           >
-            {playing ? <Pause className="h-2.5 w-2.5" /> : <Play className="h-2.5 w-2.5" />}
+            {playing ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
           </button>
           <button
             type="button"
             onClick={() => setZoom((z) => Math.min(1.8, Number((z + 0.2).toFixed(1))))}
             aria-label="Zoom in circuit"
-            className="rounded border border-white/10 bg-[#151E2A] p-1 text-[#9BA5B4] hover:text-[#F2F4F7] hover:border-white/20"
+            className="pitwall-btn-ghost pitwall-btn-sm pitwall-btn-icon"
           >
-            <ZoomIn className="h-2.5 w-2.5" />
+            <ZoomIn className="h-3 w-3" />
           </button>
           <button
             type="button"
             onClick={() => setZoom((z) => Math.max(0.8, Number((z - 0.2).toFixed(1))))}
             aria-label="Zoom out circuit"
-            className="rounded border border-white/10 bg-[#151E2A] p-1 text-[#9BA5B4] hover:text-[#F2F4F7] hover:border-white/20"
+            className="pitwall-btn-ghost pitwall-btn-sm pitwall-btn-icon"
           >
-            <ZoomOut className="h-2.5 w-2.5" />
+            <ZoomOut className="h-3 w-3" />
           </button>
         </div>
       </div>

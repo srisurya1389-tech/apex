@@ -84,17 +84,17 @@ export function TopBar({
               };
 
   const pillClass =
-    'group min-w-0 flex items-center gap-2 rounded-lg border border-white/10 bg-[#101722] px-2.5 py-1.5 text-xs transition-colors hover:border-white/20 focus-within:border-[#E10600]/70';
+    'glass-standard group min-w-0 min-h-[44px] flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs focus-within:border-[#E10600]/70';
 
   return (
-    <header className="no-print sticky top-0 z-30 border-b border-white/10 bg-[#080B10]/95 backdrop-blur-md px-3 sm:px-6 py-2.5">
+    <header className="no-print glass-strong sticky top-0 z-30 border-b border-white/10 px-3 sm:px-6 py-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-start lg:hidden">
           <button
             type="button"
             onClick={onToggleSidebar}
             aria-label="Toggle navigation"
-            className="rounded-lg border border-white/10 bg-[#151E2A] p-2 text-[#F2F4F7] hover:border-white/20"
+            className="pitwall-btn-ghost pitwall-btn-icon"
           >
             {sidebarOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
@@ -112,7 +112,7 @@ export function TopBar({
                 aria-label="Season"
                 value={season}
                 onChange={(e) => onChangeSeason(Number(e.target.value))}
-                className="w-full min-w-0 bg-transparent text-xs font-semibold text-[#F2F4F7] focus:outline-none cursor-pointer pr-1"
+                className="min-h-[24px] w-full min-w-0 bg-transparent text-xs font-semibold text-[#F2F4F7] focus:outline-none cursor-pointer pr-1"
               >
                 {seasons.map((yr) => (
                   <option key={yr} value={yr} className="bg-[#101722] text-[#F2F4F7]">
@@ -131,7 +131,7 @@ export function TopBar({
                 aria-label="Race"
                 value={event}
                 onChange={(e) => onChangeEvent(e.target.value)}
-                className="w-full min-w-0 bg-transparent text-xs font-semibold text-[#F2F4F7] focus:outline-none cursor-pointer truncate sm:max-w-[148px]"
+                className="min-h-[24px] w-full min-w-0 bg-transparent text-xs font-semibold text-[#F2F4F7] focus:outline-none cursor-pointer truncate sm:max-w-[148px]"
               >
                 {events.map((ev) => (
                   <option key={ev.event} value={ev.event} className="bg-[#101722] text-[#F2F4F7]">
@@ -150,7 +150,7 @@ export function TopBar({
                 aria-label="Session"
                 value={session}
                 onChange={(e) => onChangeSession(e.target.value)}
-                className="bg-transparent text-xs font-semibold text-[#F2F4F7] focus:outline-none cursor-pointer pr-1"
+                className="min-h-[24px] bg-transparent text-xs font-semibold text-[#F2F4F7] focus:outline-none cursor-pointer pr-1"
               >
                 {sessions.map((s) => (
                   <option key={s.code} value={s.code} className="bg-[#101722] text-[#F2F4F7]">
@@ -169,7 +169,7 @@ export function TopBar({
                 aria-label="Driver"
                 value={driver}
                 onChange={(e) => onChangeDriver(e.target.value)}
-                className="bg-transparent text-xs font-semibold font-mono text-[#F2F4F7] focus:outline-none cursor-pointer pr-1"
+                className="min-h-[24px] bg-transparent text-xs font-semibold font-mono text-[#F2F4F7] focus:outline-none cursor-pointer pr-1"
               >
                 {drivers.map((d) => (
                   <option key={d} value={d} className="bg-[#101722] text-[#F2F4F7]">
@@ -188,7 +188,7 @@ export function TopBar({
                 aria-label="Compound"
                 value={compound}
                 onChange={(e) => onChangeCompound(e.target.value)}
-                className="bg-transparent text-xs font-semibold text-[#F2F4F7] focus:outline-none cursor-pointer pr-1"
+                className="min-h-[24px] bg-transparent text-xs font-semibold text-[#F2F4F7] focus:outline-none cursor-pointer pr-1"
               >
                 <option value="ALL" className="bg-[#101722] text-[#F2F4F7]">All</option>
                 <option value="SOFT" className="bg-[#101722] text-[#F2F4F7]">Soft</option>
@@ -213,7 +213,7 @@ export function TopBar({
                 aria-label="Stint"
                 value={stint === 'ALL' ? 'ALL' : String(stint)}
                 onChange={(e) => onChangeStint(e.target.value === 'ALL' ? 'ALL' : Number(e.target.value))}
-                className="bg-transparent text-xs font-semibold text-[#F2F4F7] focus:outline-none cursor-pointer pr-1"
+                className="min-h-[24px] bg-transparent text-xs font-semibold text-[#F2F4F7] focus:outline-none cursor-pointer pr-1"
               >
                 <option value="ALL" className="bg-[#101722] text-[#F2F4F7]">All</option>
                 {stints.map((st) => (
@@ -228,17 +228,17 @@ export function TopBar({
 
         <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 w-full xl:w-auto shrink-0">
           <div
-            className="inline-flex items-center rounded-lg border border-white/10 bg-[#101722] p-0.5 text-[11px]"
+            className="glass-standard inline-flex items-center rounded-lg p-1 gap-1 text-[11px]"
             role="group"
             aria-label="Data Source Mode"
           >
             <button
               type="button"
               onClick={() => onChangeSourceMode('simulated')}
-              className={`rounded-md px-2.5 py-1 font-medium transition-all ${
+              className={`pitwall-btn-sm rounded-md font-medium transition-all ${
                 sourceMode === 'simulated'
-                  ? 'bg-[#E10600] text-white shadow-sm'
-                  : 'text-[#9BA5B4] hover:text-[#F2F4F7]'
+                  ? 'pitwall-btn-primary'
+                  : 'pitwall-btn-ghost !border-transparent !bg-transparent'
               }`}
             >
               Simulated
@@ -246,10 +246,10 @@ export function TopBar({
             <button
               type="button"
               onClick={() => onChangeSourceMode('fastf1')}
-              className={`rounded-md px-2.5 py-1 font-medium transition-all ${
+              className={`pitwall-btn-sm rounded-md font-medium transition-all ${
                 sourceMode === 'fastf1'
-                  ? 'bg-[#E10600] text-white shadow-sm'
-                  : 'text-[#9BA5B4] hover:text-[#F2F4F7]'
+                  ? 'pitwall-btn-primary'
+                  : 'pitwall-btn-ghost !border-transparent !bg-transparent'
               }`}
             >
               FastF1
@@ -258,7 +258,7 @@ export function TopBar({
 
           <div
             title={statusMessage || badgeConfig.text}
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[10.5px] font-mono font-semibold tracking-wider ${badgeConfig.border}`}
+            className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full border px-3 py-1 text-[10.5px] font-mono font-semibold tracking-wider ${badgeConfig.border}`}
             aria-live="polite"
           >
             {statusState === 'loading' ? (

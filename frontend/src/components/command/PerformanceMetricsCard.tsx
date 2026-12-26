@@ -150,7 +150,7 @@ export function PerformanceMetricsCard({ telemetryLap, laps, loading }: Performa
   ];
 
   return (
-    <section className="h-full rounded-xl border border-white/10 bg-[#101722] p-4 sm:p-5 flex flex-col justify-between">
+    <section className="glass-strong h-full rounded-xl p-4 sm:p-5 flex flex-col justify-between">
       <div className="flex items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2">
           <span className="h-4 w-[3px] rounded-full bg-[#E10600] shrink-0" aria-hidden="true" />

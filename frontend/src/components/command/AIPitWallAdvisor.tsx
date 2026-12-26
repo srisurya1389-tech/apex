@@ -292,7 +292,7 @@ export function AIPitWallAdvisor({
   return (
     <section
       aria-label="Interactive AI Pit-Wall Advisor"
-      className={`rounded-xl border border-white/10 bg-[#101722] p-4 sm:p-5 flex flex-col justify-between gap-3.5 ${className || ''}`}
+      className={`glass-strong rounded-xl p-4 sm:p-5 flex flex-col justify-between gap-3.5 ${className || ''}`}
     >
       {/* Header Row */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5">
@@ -337,10 +337,8 @@ export function AIPitWallAdvisor({
               key={chip.id}
               type="button"
               onClick={() => handleChipClick(chip.id)}
-              className={`rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-all ${
-                isActive
-                  ? 'border-[#E10600]/75 bg-[#E10600]/16 text-[#F2F4F7] shadow-sm'
-                  : 'border-white/10 bg-[#151E2A] text-[#9BA5B4] hover:border-white/25 hover:text-[#F2F4F7]'
+              className={`pitwall-btn-sm rounded-lg text-[11px] font-medium ${
+                isActive ? 'pitwall-btn-ghost pitwall-btn-active' : 'pitwall-btn-ghost'
               }`}
             >
               {chip.label}
@@ -350,7 +348,7 @@ export function AIPitWallAdvisor({
       </div>
 
       {/* AI Briefing Response Box */}
-      <div className="flex-1 rounded-xl border border-white/10 bg-[#080B10]/85 p-3.5 space-y-2.5 flex flex-col justify-between">
+      <div className="glass-clear flex-1 rounded-xl p-3.5 space-y-2.5 flex flex-col justify-between">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-[10px] font-mono uppercase tracking-wider text-[#9BA5B4]">

@@ -263,10 +263,8 @@ export function ReplayVideoPlayer({
                     key={ang}
                     type="button"
                     onClick={() => setSelectedCamera(ang)}
-                    className={`flex-1 min-w-[74px] inline-flex items-center justify-center gap-1 rounded border py-1 px-2 text-[10px] font-medium transition-colors ${
-                      active
-                        ? 'border-[#E10600] bg-[#E10600]/20 text-white'
-                        : 'border-white/10 bg-[#101722] text-[#9BA5B4] hover:text-[#F2F4F7]'
+                    className={`pitwall-btn-sm flex-1 min-w-[74px] rounded text-[10px] font-medium ${
+                      active ? 'pitwall-btn-ghost pitwall-btn-active' : 'pitwall-btn-ghost'
                     }`}
                   >
                     <Icon className="h-3 w-3" />
@@ -299,7 +297,7 @@ export function ReplayVideoPlayer({
               disabled={!activeRecording?.video_source}
               onClick={togglePlay}
               aria-label={isPlaying ? 'Pause footage' : 'Play footage'}
-              className="rounded border border-white/10 bg-[#101722] p-1 text-[#F2F4F7] hover:border-[#E10600]/60 disabled:opacity-40"
+              className="pitwall-btn-ghost pitwall-btn-sm pitwall-btn-icon"
             >
               {isPlaying ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
             </button>
@@ -314,7 +312,7 @@ export function ReplayVideoPlayer({
               type="button"
               onClick={() => setMuted((m) => !m)}
               aria-label={muted ? 'Unmute video' : 'Mute video'}
-              className="rounded border border-white/10 bg-[#101722] p-1 text-[#9BA5B4] hover:text-[#F2F4F7]"
+              className="pitwall-btn-ghost pitwall-btn-sm pitwall-btn-icon"
             >
               {muted || volume === 0 ? <VolumeX className="h-3 w-3" /> : <Volume2 className="h-3 w-3" />}
             </button>
@@ -339,7 +337,7 @@ export function ReplayVideoPlayer({
                 onChangePlaybackSpeed(SPEED_OPTIONS[(idx + 1) % SPEED_OPTIONS.length]);
               }}
               title="Cycle video playback speed"
-              className="rounded border border-white/10 bg-[#101722] px-1.5 py-0.5 text-[#F2F4F7] hover:border-[#E10600]/60"
+              className="pitwall-btn-ghost pitwall-btn-sm font-mono"
             >
               {playbackSpeed}x
             </button>
@@ -348,7 +346,7 @@ export function ReplayVideoPlayer({
               disabled={!activeRecording?.video_source}
               onClick={toggleFullscreen}
               aria-label="Toggle video fullscreen"
-              className="rounded border border-white/10 bg-[#101722] p-1 text-[#F2F4F7] hover:border-[#E10600]/60 disabled:opacity-40"
+              className="pitwall-btn-ghost pitwall-btn-sm pitwall-btn-icon"
             >
               <Maximize2 className="h-3 w-3" />
             </button>
