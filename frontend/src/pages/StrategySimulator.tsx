@@ -562,7 +562,7 @@ export function StrategySimulator() {
                       type="button"
                       onClick={() => removeStrategy(sIdx)}
                       aria-label="Remove strategy"
-                      className="text-[#9BA5B4] hover:text-rose-400 p-1 transition-colors"
+                      className="pitwall-btn-danger pitwall-btn-sm pitwall-btn-icon"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -662,7 +662,7 @@ export function StrategySimulator() {
             <button
               type="button"
               onClick={saveStrategyReport}
-              className="pitwall-btn-ghost inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium shrink-0"
+              className="pitwall-btn-ghost pitwall-btn-sm text-xs font-medium shrink-0"
             >
               <Save className="h-3.5 w-3.5" />
               <span>Save SIMULATION</span>

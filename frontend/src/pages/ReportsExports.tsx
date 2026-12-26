@@ -274,7 +274,7 @@ export function ReportsExports() {
               type="button"
               onClick={handleSaveSnapshot}
               disabled={!degradation}
-              className="no-print pitwall-btn-ghost inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium disabled:opacity-50"
+              className="no-print pitwall-btn-ghost text-xs font-medium"
             >
               <Save className="h-3.5 w-3.5" />
               <span>Save Snapshot</span>
@@ -283,7 +283,7 @@ export function ReportsExports() {
               type="button"
               onClick={() => void handleGenerateReport('csv')}
               disabled={generatingFmt !== null}
-              className="no-print inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-3 py-1.5 text-xs font-semibold text-cyan-300 hover:bg-cyan-500/20 disabled:opacity-50 transition-colors"
+              className="no-print pitwall-btn-secondary text-xs"
             >
               <FileSpreadsheet className="h-3.5 w-3.5" />
               <span>{generatingFmt === 'csv' ? 'Generating CSV...' : 'Generate CSV'}</span>
@@ -292,7 +292,7 @@ export function ReportsExports() {
               type="button"
               onClick={() => void handleGenerateReport('pdf')}
               disabled={generatingFmt !== null}
-              className="no-print pitwall-btn-primary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
+              className="no-print pitwall-btn-primary text-xs"
             >
               <Download className="h-3.5 w-3.5" />
               <span>{generatingFmt === 'pdf' ? 'Building PDF...' : 'Generate PDF Report'}</span>
@@ -552,7 +552,7 @@ function ReportRow({
               e.stopPropagation();
               onDownload(report);
             }}
-            className="p-1.5 rounded hover:bg-white/5 text-[#9BA5B4] hover:text-white transition-colors"
+            className="pitwall-btn-ghost pitwall-btn-sm pitwall-btn-icon"
             aria-label="Download report"
           >
             <Download className="h-3.5 w-3.5" />
@@ -563,7 +563,7 @@ function ReportRow({
               e.stopPropagation();
               onDelete(report.id);
             }}
-            className="p-1.5 rounded hover:bg-white/5 text-[#9BA5B4] hover:text-rose-400 transition-colors"
+            className="pitwall-btn-danger pitwall-btn-sm pitwall-btn-icon"
             aria-label="Delete report"
           >
             <Trash2 className="h-3.5 w-3.5" />

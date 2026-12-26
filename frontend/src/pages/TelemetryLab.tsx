@@ -375,13 +375,12 @@ export function TelemetryLab() {
         badge={
           primary && (
             <span
-              className={`rounded-full px-2.5 py-0.5 text-[10.5px] font-mono font-semibold border ${
-                primary.fallback
+              className={`rounded-full px-2.5 py-0.5 text-[10.5px] font-mono font-semibold border ${primary.fallback
                   ? 'border-amber-400/45 bg-amber-500/12 text-amber-200'
                   : primary.source === 'fastf1'
                     ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-300'
                     : 'border-amber-400/35 bg-amber-500/10 text-amber-200'
-              }`}
+                }`}
             >
               {primary.fallback
                 ? 'SIMULATED FALLBACK'
@@ -399,7 +398,7 @@ export function TelemetryLab() {
               : primary?.label || 'Loading telemetry...'
         }
         actions={
-          <div className="flex flex-wrap items-center gap-1 rounded-lg border border-white/10 bg-[#101722] p-1">
+          <div className="glass-standard flex flex-wrap items-center gap-1 rounded-lg p-1">
             {(Object.entries(CHANNEL_CONFIG) as Array<[Channel, { label: string; unit: string; color: string }]>).map(
               ([key, cfg]) => {
                 const active = channel === key;
@@ -408,17 +407,16 @@ export function TelemetryLab() {
                     key={key}
                     type="button"
                     onClick={() => setChannel(key)}
-                    className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-all ${
-                      active
-                        ? 'bg-[#1b2636] text-white border border-white/[0.16] shadow-sm'
-                        : 'text-[#9BA5B4] border border-transparent hover:text-white'
-                    }`}
+                    className={`pitwall-btn-sm rounded-md text-[11px] font-medium ${active
+                        ? 'pitwall-btn-ghost pitwall-btn-active'
+                        : 'pitwall-btn-ghost !border-transparent !bg-transparent'
+                      }`}
                   >
                     <span
-                      className="inline-block h-1.5 w-1.5 rounded-full mr-1.5"
+                      className="inline-block h-1.5 w-1.5 rounded-full"
                       style={{ backgroundColor: cfg.color }}
                     />
-                    {cfg.label}
+                    <span>{cfg.label}</span>
                   </button>
                 );
               }
@@ -443,7 +441,7 @@ export function TelemetryLab() {
             </select>
           </div>
 
-          <label className="pitwall-subcard inline-flex items-center gap-2 rounded-lg px-2.5 py-1 text-[#E2E8F0] cursor-pointer hover:border-white/[0.16] transition-colors">
+          <label className="glass-standard min-h-[34px] inline-flex items-center gap-2 rounded-lg px-2.5 py-1 text-[#E2E8F0] cursor-pointer">
             <input
               type="checkbox"
               checked={showCompare}
@@ -481,26 +479,25 @@ export function TelemetryLab() {
                   className="pitwall-input px-2 py-1 text-xs font-mono w-16"
                 />
               </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="flex items-center gap-1 rounded-lg border border-white/10 bg-[#101722] p-0.5 text-[10.5px] font-mono">
-                <span className="px-1.5 text-[#9BA5B4]">Filter:</span>
-                {([1, 5, 9] as const).map((win) => (
-                  <button
-                    key={win}
-                    type="button"
-                    onClick={() => setSmoothingWindow(win)}
-                    className={`rounded px-2 py-0.5 transition-colors ${
-                      smoothingWindow === win
-                        ? 'bg-[#E10600] text-white font-semibold'
-                        : 'text-[#9BA5B4] hover:text-white'
-                    }`}
-                  >
-                    {win === 1 ? 'Raw' : `${win}-pt MA`}
-                  </button>
-                ))}
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="glass-standard flex items-center gap-1 rounded-lg p-1 text-[10.5px] font-mono">
+                  <span className="px-1.5 text-[#9BA5B4]">Filter:</span>
+                  {([1, 5, 9] as const).map((win) => (
+                    <button
+                      key={win}
+                      type="button"
+                      onClick={() => setSmoothingWindow(win)}
+                      className={`pitwall-btn-sm rounded font-mono ${smoothingWindow === win
+                          ? 'pitwall-btn-primary'
+                          : 'pitwall-btn-ghost !border-transparent !bg-transparent'
+                        }`}
+                    >
+                      {win === 1 ? 'Raw' : `${win}-pt MA`}
+                    </button>
+                  ))}
+                </div>
+                {compareLoading && <span className="text-xs font-mono text-cyan-400">Loading comparison...</span>}
               </div>
-              {compareLoading && <span className="text-xs font-mono text-cyan-400">Loading comparison...</span>}
-            </div>
             </div>
           )}
         </div>
@@ -558,260 +555,260 @@ export function TelemetryLab() {
         />
       ) : (
         <>
-      <ChartCard
-        title={`${config.label} vs Distance`}
-        subtitle={
-          primary
-            ? `Lap ${selectedLap} · ${primary.compound || '—'} · Tyre Age ${primary.tyre_age ?? '—'} · ${primary.lap_time != null ? `${primary.lap_time.toFixed(3)}s` : '—'}${showCompare && secondary ? ` vs ${secondary.driver} Lap ${compareLap}` : ''}`
-            : 'Loading...'
-        }
-        loading={loading || stintsLoading || compareLoading}
-        empty={!loading && !stintsLoading && (!primary || !channelAvailable)}
-        emptyTitle={`${config.label} Channel Unavailable`}
-        emptyDescription="This channel is absent for the selected session or data source."
-      >
-        <ResponsiveContainer width="100%" height={320}>
-          <LineChart data={chartData} margin={{ top: 8, right: 18, left: 6, bottom: 14 }}>
-            <CartesianGrid {...CHART_GRID_PROPS} />
-            <XAxis
-              dataKey="distance"
-              stroke={CHART_COLORS.axis}
-              tick={CHART_AXIS_TICK}
-              label={{ value: 'Distance (normalized)', position: 'insideBottom', offset: -6, fill: CHART_COLORS.tick, fontSize: 11 }}
-              tickFormatter={(v) => (v * 100).toFixed(0) + '%'}
-            />
-            <YAxis
-              domain={yDomain}
-              stroke={CHART_COLORS.axis}
-              tick={CHART_AXIS_TICK}
-              label={{ value: `${config.label} (${config.unit})`, angle: -90, position: 'insideLeft', offset: 10, fill: CHART_COLORS.tick, fontSize: 11 }}
-            />
-            <Tooltip
-              isAnimationActive={false}
-              cursor={{ stroke: 'rgba(255,255,255,0.16)', strokeWidth: 1, strokeDasharray: '3 3' }}
-              wrapperStyle={{ outline: 'none', zIndex: 30, pointerEvents: 'none' }}
-              contentStyle={CHART_TOOLTIP_STYLE}
-              formatter={(value: number, name: string) => {
-                if (name === 'primary') return [`${value.toFixed(1)} ${config.unit}`, `Primary (${driver} Lap ${selectedLap})`];
-                if (name === 'secondary') return [`${value.toFixed(1)} ${config.unit}`, `Compare (${secondary?.driver} Lap ${compareLap})`];
-                if (name === 'delta') return [`${value >= 0 ? '+' : ''}${value.toFixed(1)} ${config.unit}`, 'Delta (Compare - Primary)'];
-                return [value, name];
-              }}
-            />
-            {/* Delta line (only for speed, throttle, brake) */}
-            {delta && channel !== 'rpm' && channel !== 'gear' && channel !== 'drs' && (
-              <Line
-                type="monotone"
-                dataKey="delta"
-                stroke={CHART_COLORS.crimson}
-                strokeWidth={1.5}
-                strokeDasharray="4 4"
-                dot={false}
-                isAnimationActive={false}
-              />
-            )}
-            {/* Primary line */}
-            <Line
-              type="monotone"
-              dataKey="primary"
-              stroke={config.color}
-              strokeWidth={2}
-              dot={{ r: 0 }}
-              activeDot={{ r: 4, fill: config.color, stroke: '#ffffff', strokeWidth: 1.5 }}
-              isAnimationActive={false}
-            />
-            {/* Secondary line */}
-            {secondary && (
-              <Line
-                type="monotone"
-                dataKey="secondary"
-                stroke="#9BA5B4"
-                strokeWidth={1.5}
-                strokeDasharray="6 4"
-                dot={{ r: 0 }}
-                activeDot={{ r: 4, fill: '#9BA5B4', stroke: '#ffffff', strokeWidth: 1.5 }}
-                isAnimationActive={false}
-              />
-            )}
-            {primary && primary.distance[telemetrySampleIdx] !== undefined && (
-              <ReferenceLine
-                x={primary.distance[telemetrySampleIdx]}
-                stroke="#FF3030"
-                strokeDasharray="3 3"
-              />
-            )}
-          </LineChart>
-        </ResponsiveContainer>
+          <ChartCard
+            title={`${config.label} vs Distance`}
+            subtitle={
+              primary
+                ? `Lap ${selectedLap} · ${primary.compound || '—'} · Tyre Age ${primary.tyre_age ?? '—'} · ${primary.lap_time != null ? `${primary.lap_time.toFixed(3)}s` : '—'}${showCompare && secondary ? ` vs ${secondary.driver} Lap ${compareLap}` : ''}`
+                : 'Loading...'
+            }
+            loading={loading || stintsLoading || compareLoading}
+            empty={!loading && !stintsLoading && (!primary || !channelAvailable)}
+            emptyTitle={`${config.label} Channel Unavailable`}
+            emptyDescription="This channel is absent for the selected session or data source."
+          >
+            <ResponsiveContainer width="100%" height={320}>
+              <LineChart data={chartData} margin={{ top: 8, right: 18, left: 6, bottom: 14 }}>
+                <CartesianGrid {...CHART_GRID_PROPS} />
+                <XAxis
+                  dataKey="distance"
+                  stroke={CHART_COLORS.axis}
+                  tick={CHART_AXIS_TICK}
+                  label={{ value: 'Distance (normalized)', position: 'insideBottom', offset: -6, fill: CHART_COLORS.tick, fontSize: 11 }}
+                  tickFormatter={(v) => (v * 100).toFixed(0) + '%'}
+                />
+                <YAxis
+                  domain={yDomain}
+                  stroke={CHART_COLORS.axis}
+                  tick={CHART_AXIS_TICK}
+                  label={{ value: `${config.label} (${config.unit})`, angle: -90, position: 'insideLeft', offset: 10, fill: CHART_COLORS.tick, fontSize: 11 }}
+                />
+                <Tooltip
+                  isAnimationActive={false}
+                  cursor={{ stroke: 'rgba(255,255,255,0.16)', strokeWidth: 1, strokeDasharray: '3 3' }}
+                  wrapperStyle={{ outline: 'none', zIndex: 30, pointerEvents: 'none' }}
+                  contentStyle={CHART_TOOLTIP_STYLE}
+                  formatter={(value: number, name: string) => {
+                    if (name === 'primary') return [`${value.toFixed(1)} ${config.unit}`, `Primary (${driver} Lap ${selectedLap})`];
+                    if (name === 'secondary') return [`${value.toFixed(1)} ${config.unit}`, `Compare (${secondary?.driver} Lap ${compareLap})`];
+                    if (name === 'delta') return [`${value >= 0 ? '+' : ''}${value.toFixed(1)} ${config.unit}`, 'Delta (Compare - Primary)'];
+                    return [value, name];
+                  }}
+                />
+                {/* Delta line (only for speed, throttle, brake) */}
+                {delta && channel !== 'rpm' && channel !== 'gear' && channel !== 'drs' && (
+                  <Line
+                    type="monotone"
+                    dataKey="delta"
+                    stroke={CHART_COLORS.crimson}
+                    strokeWidth={1.5}
+                    strokeDasharray="4 4"
+                    dot={false}
+                    isAnimationActive={false}
+                  />
+                )}
+                {/* Primary line */}
+                <Line
+                  type="monotone"
+                  dataKey="primary"
+                  stroke={config.color}
+                  strokeWidth={2}
+                  dot={{ r: 0 }}
+                  activeDot={{ r: 4, fill: config.color, stroke: '#ffffff', strokeWidth: 1.5 }}
+                  isAnimationActive={false}
+                />
+                {/* Secondary line */}
+                {secondary && (
+                  <Line
+                    type="monotone"
+                    dataKey="secondary"
+                    stroke="#9BA5B4"
+                    strokeWidth={1.5}
+                    strokeDasharray="6 4"
+                    dot={{ r: 0 }}
+                    activeDot={{ r: 4, fill: '#9BA5B4', stroke: '#ffffff', strokeWidth: 1.5 }}
+                    isAnimationActive={false}
+                  />
+                )}
+                {primary && primary.distance[telemetrySampleIdx] !== undefined && (
+                  <ReferenceLine
+                    x={primary.distance[telemetrySampleIdx]}
+                    stroke="#FF3030"
+                    strokeDasharray="3 3"
+                  />
+                )}
+              </LineChart>
+            </ResponsiveContainer>
 
-        {/* Legend */}
-        <div className="flex flex-wrap items-center gap-4 mt-3 text-xs text-[#9BA5B4]">
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: config.color }} />
-            Primary ({driver} Lap {selectedLap})
-          </span>
-          {secondary && (
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-[#9BA5B4]" />
-              Compare ({secondary.driver} Lap {compareLap})
-            </span>
-          )}
-          {delta && channel !== 'rpm' && channel !== 'gear' && channel !== 'drs' && (
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-0.5 w-5 bg-[#E10600]" />
-              Delta (Compare − Primary)
-            </span>
-          )}
-        </div>
-      </ChartCard>
-
-      {/* Braking & Cornering Physics Diagnostics + Sector/Signal Math */}
-      {(primary?.physics || signalAnalytics) && (
-        <div className="telemetry-panel rounded-xl p-4 sm:p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="font-display text-sm font-semibold text-[#F2F4F7]">
-                Braking Kinematics, Signal Processing &amp; Sector Breakdown
-              </h2>
-              <p className="text-[11px] text-[#9BA5B4]">
-                Derived derivatives (a = v·dv/ds), trapezoidal integral ∫ ds/v, channel correlations &amp; track thirds
-              </p>
+            {/* Legend */}
+            <div className="flex flex-wrap items-center gap-4 mt-3 text-xs text-[#9BA5B4]">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: config.color }} />
+                Primary ({driver} Lap {selectedLap})
+              </span>
+              {secondary && (
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-[#9BA5B4]" />
+                  Compare ({secondary.driver} Lap {compareLap})
+                </span>
+              )}
+              {delta && channel !== 'rpm' && channel !== 'gear' && channel !== 'drs' && (
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-0.5 w-5 bg-[#E10600]" />
+                  Delta (Compare − Primary)
+                </span>
+              )}
             </div>
-            <span className="rounded border border-white/10 bg-[#151E2A] px-2 py-0.5 text-[10px] font-mono text-[#9BA5B4]">
-              LAP {selectedLap} KINEMATICS
-            </span>
+          </ChartCard>
+
+          {/* Braking & Cornering Physics Diagnostics + Sector/Signal Math */}
+          {(primary?.physics || signalAnalytics) && (
+            <div className="telemetry-panel rounded-xl p-4 sm:p-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="font-display text-sm font-semibold text-[#F2F4F7]">
+                    Braking Kinematics, Signal Processing &amp; Sector Breakdown
+                  </h2>
+                  <p className="text-[11px] text-[#9BA5B4]">
+                    Derived derivatives (a = v·dv/ds), trapezoidal integral ∫ ds/v, channel correlations &amp; track thirds
+                  </p>
+                </div>
+                <span className="rounded border border-white/10 bg-[#151E2A] px-2 py-0.5 text-[10px] font-mono text-[#9BA5B4]">
+                  LAP {selectedLap} KINEMATICS
+                </span>
+              </div>
+
+              {primary?.physics && (
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
+                  <div className="pitwall-subcard rounded-lg p-3">
+                    <div className="text-[10px] font-mono text-[#9BA5B4]">Peak Straight</div>
+                    <div className="mt-1 font-mono text-sm font-bold text-cyan-300 tabular-nums">
+                      {primary.physics.max_speed_kmh != null ? `${primary.physics.max_speed_kmh} km/h` : 'Unavailable'}
+                    </div>
+                  </div>
+                  <div className="pitwall-subcard rounded-lg p-3">
+                    <div className="text-[10px] font-mono text-[#9BA5B4]">Min Apex Speed</div>
+                    <div className="mt-1 font-mono text-sm font-bold text-[#F2F4F7] tabular-nums">
+                      {primary.physics.min_corner_speed_kmh != null ? `${primary.physics.min_corner_speed_kmh} km/h` : 'Unavailable'}
+                    </div>
+                  </div>
+                  <div className="pitwall-subcard rounded-lg p-3">
+                    <div className="text-[10px] font-mono text-[#9BA5B4]">Peak Braking Load</div>
+                    <div className="mt-1 font-mono text-sm font-bold text-[#FF3030] tabular-nums">
+                      {primary.physics.peak_braking_g != null ? `${primary.physics.peak_braking_g.toFixed(2)} G` : 'Unavailable'}
+                    </div>
+                  </div>
+                  <div className="pitwall-subcard rounded-lg p-3">
+                    <div className="text-[10px] font-mono text-[#9BA5B4]">Max Braking Zone</div>
+                    <div className="mt-1 font-mono text-sm font-bold text-amber-300 tabular-nums">
+                      {primary.physics.longest_braking_distance_m != null ? `${primary.physics.longest_braking_distance_m} m` : 'Unavailable'}
+                    </div>
+                  </div>
+                  <div className="pitwall-subcard rounded-lg p-3">
+                    <div className="text-[10px] font-mono text-[#9BA5B4]">DRS Active Share</div>
+                    <div className="mt-1 font-mono text-sm font-bold text-emerald-400 tabular-nums">
+                      {primary.physics.drs_active_pct != null ? `${primary.physics.drs_active_pct}%` : 'Absent in source'}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {signalAnalytics && (
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 pt-2 border-t border-white/10">
+                  <div className="lg:col-span-5 grid grid-cols-2 gap-2 text-xs">
+                    <div className="pitwall-subcard rounded-lg p-2.5">
+                      <div className="text-[10px] font-mono text-[#9BA5B4]">Integrated Lap ∫ ds/v</div>
+                      <div className="mt-0.5 font-mono text-sm font-semibold text-white tabular-nums">
+                        {signalAnalytics.trapezoidalTimeS != null ? `${signalAnalytics.trapezoidalTimeS.toFixed(2)}s` : 'Unavailable'}
+                      </div>
+                    </div>
+                    <div className="pitwall-subcard rounded-lg p-2.5">
+                      <div className="text-[10px] font-mono text-[#9BA5B4]">Peak Accel Gradient</div>
+                      <div className="mt-0.5 font-mono text-sm font-semibold text-emerald-300 tabular-nums">
+                        {signalAnalytics.peakAccelG != null ? `+${signalAnalytics.peakAccelG.toFixed(2)} G` : 'Unavailable'}
+                      </div>
+                    </div>
+                    <div className="pitwall-subcard rounded-lg p-2.5">
+                      <div className="text-[10px] font-mono text-[#9BA5B4]">corr(Speed, Throttle)</div>
+                      <div className="mt-0.5 font-mono text-sm font-semibold text-cyan-300 tabular-nums">
+                        {signalAnalytics.corrSpeedThrottle != null ? signalAnalytics.corrSpeedThrottle.toFixed(3) : 'Unavailable'}
+                      </div>
+                    </div>
+                    <div className="pitwall-subcard rounded-lg p-2.5">
+                      <div className="text-[10px] font-mono text-[#9BA5B4]">corr(Speed, Brake)</div>
+                      <div className="mt-0.5 font-mono text-sm font-semibold text-[#FF3030] tabular-nums">
+                        {signalAnalytics.corrSpeedBrake != null ? signalAnalytics.corrSpeedBrake.toFixed(3) : 'Unavailable'}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="lg:col-span-7 overflow-x-auto rounded-lg border border-white/10">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-[#151E2A] border-b border-white/10 text-[#9BA5B4]">
+                        <tr>
+                          <th className="py-2 px-3">Distance Split</th>
+                          <th className="py-2 pr-3">Avg Speed</th>
+                          <th className="py-2 pr-3">Peak Speed</th>
+                          <th className="py-2 pr-3">Mean Throttle</th>
+                          {compareSectorSpeeds && <th className="py-2 pr-3">Compare Avg Δ</th>}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-white/[0.05]">
+                        {signalAnalytics.sectorStats.map((sec, idx) => {
+                          const cmp = compareSectorSpeeds?.[idx];
+                          const speedDelta =
+                            sec.avgSpeed != null && cmp?.avgSpeed != null ? cmp.avgSpeed - sec.avgSpeed : null;
+                          return (
+                            <tr key={sec.sector}>
+                              <td className="py-2 px-3 font-mono text-[#F2F4F7]">{sec.sector}</td>
+                              <td className="py-2 pr-3 font-mono tabular-nums text-cyan-300">
+                                {sec.avgSpeed != null ? `${sec.avgSpeed.toFixed(1)} km/h` : '—'}
+                              </td>
+                              <td className="py-2 pr-3 font-mono tabular-nums text-white">
+                                {sec.peakSpeed != null ? `${sec.peakSpeed.toFixed(0)} km/h` : '—'}
+                              </td>
+                              <td className="py-2 pr-3 font-mono tabular-nums text-emerald-300">
+                                {sec.avgThrottle != null ? `${sec.avgThrottle.toFixed(0)}%` : '—'}
+                              </td>
+                              {compareSectorSpeeds && (
+                                <td className="py-2 pr-3 font-mono tabular-nums text-[#E10600]">
+                                  {speedDelta != null ? `${speedDelta >= 0 ? '+' : ''}${speedDelta.toFixed(1)} km/h` : '—'}
+                                </td>
+                              )}
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Multi-channel overview */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            {(Object.keys(CHANNEL_CONFIG) as Channel[]).map((ch) => (
+              <MiniChannelChart
+                key={ch}
+                channel={ch}
+                primary={primary}
+                secondary={secondary}
+                delta={delta}
+                active={ch === channel}
+                onClick={() => setChannel(ch)}
+              />
+            ))}
           </div>
 
-          {primary?.physics && (
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
-              <div className="pitwall-subcard rounded-lg p-3">
-                <div className="text-[10px] font-mono text-[#9BA5B4]">Peak Straight</div>
-                <div className="mt-1 font-mono text-sm font-bold text-cyan-300 tabular-nums">
-                  {primary.physics.max_speed_kmh != null ? `${primary.physics.max_speed_kmh} km/h` : 'Unavailable'}
-                </div>
-              </div>
-              <div className="pitwall-subcard rounded-lg p-3">
-                <div className="text-[10px] font-mono text-[#9BA5B4]">Min Apex Speed</div>
-                <div className="mt-1 font-mono text-sm font-bold text-[#F2F4F7] tabular-nums">
-                  {primary.physics.min_corner_speed_kmh != null ? `${primary.physics.min_corner_speed_kmh} km/h` : 'Unavailable'}
-                </div>
-              </div>
-              <div className="pitwall-subcard rounded-lg p-3">
-                <div className="text-[10px] font-mono text-[#9BA5B4]">Peak Braking Load</div>
-                <div className="mt-1 font-mono text-sm font-bold text-[#FF3030] tabular-nums">
-                  {primary.physics.peak_braking_g != null ? `${primary.physics.peak_braking_g.toFixed(2)} G` : 'Unavailable'}
-                </div>
-              </div>
-              <div className="pitwall-subcard rounded-lg p-3">
-                <div className="text-[10px] font-mono text-[#9BA5B4]">Max Braking Zone</div>
-                <div className="mt-1 font-mono text-sm font-bold text-amber-300 tabular-nums">
-                  {primary.physics.longest_braking_distance_m != null ? `${primary.physics.longest_braking_distance_m} m` : 'Unavailable'}
-                </div>
-              </div>
-              <div className="pitwall-subcard rounded-lg p-3">
-                <div className="text-[10px] font-mono text-[#9BA5B4]">DRS Active Share</div>
-                <div className="mt-1 font-mono text-sm font-bold text-emerald-400 tabular-nums">
-                  {primary.physics.drs_active_pct != null ? `${primary.physics.drs_active_pct}%` : 'Absent in source'}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {signalAnalytics && (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 pt-2 border-t border-white/10">
-              <div className="lg:col-span-5 grid grid-cols-2 gap-2 text-xs">
-                <div className="pitwall-subcard rounded-lg p-2.5">
-                  <div className="text-[10px] font-mono text-[#9BA5B4]">Integrated Lap ∫ ds/v</div>
-                  <div className="mt-0.5 font-mono text-sm font-semibold text-white tabular-nums">
-                    {signalAnalytics.trapezoidalTimeS != null ? `${signalAnalytics.trapezoidalTimeS.toFixed(2)}s` : 'Unavailable'}
-                  </div>
-                </div>
-                <div className="pitwall-subcard rounded-lg p-2.5">
-                  <div className="text-[10px] font-mono text-[#9BA5B4]">Peak Accel Gradient</div>
-                  <div className="mt-0.5 font-mono text-sm font-semibold text-emerald-300 tabular-nums">
-                    {signalAnalytics.peakAccelG != null ? `+${signalAnalytics.peakAccelG.toFixed(2)} G` : 'Unavailable'}
-                  </div>
-                </div>
-                <div className="pitwall-subcard rounded-lg p-2.5">
-                  <div className="text-[10px] font-mono text-[#9BA5B4]">corr(Speed, Throttle)</div>
-                  <div className="mt-0.5 font-mono text-sm font-semibold text-cyan-300 tabular-nums">
-                    {signalAnalytics.corrSpeedThrottle != null ? signalAnalytics.corrSpeedThrottle.toFixed(3) : 'Unavailable'}
-                  </div>
-                </div>
-                <div className="pitwall-subcard rounded-lg p-2.5">
-                  <div className="text-[10px] font-mono text-[#9BA5B4]">corr(Speed, Brake)</div>
-                  <div className="mt-0.5 font-mono text-sm font-semibold text-[#FF3030] tabular-nums">
-                    {signalAnalytics.corrSpeedBrake != null ? signalAnalytics.corrSpeedBrake.toFixed(3) : 'Unavailable'}
-                  </div>
-                </div>
-              </div>
-
-              <div className="lg:col-span-7 overflow-x-auto rounded-lg border border-white/10">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-[#151E2A] border-b border-white/10 text-[#9BA5B4]">
-                    <tr>
-                      <th className="py-2 px-3">Distance Split</th>
-                      <th className="py-2 pr-3">Avg Speed</th>
-                      <th className="py-2 pr-3">Peak Speed</th>
-                      <th className="py-2 pr-3">Mean Throttle</th>
-                      {compareSectorSpeeds && <th className="py-2 pr-3">Compare Avg Δ</th>}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-white/[0.05]">
-                    {signalAnalytics.sectorStats.map((sec, idx) => {
-                      const cmp = compareSectorSpeeds?.[idx];
-                      const speedDelta =
-                        sec.avgSpeed != null && cmp?.avgSpeed != null ? cmp.avgSpeed - sec.avgSpeed : null;
-                      return (
-                        <tr key={sec.sector}>
-                          <td className="py-2 px-3 font-mono text-[#F2F4F7]">{sec.sector}</td>
-                          <td className="py-2 pr-3 font-mono tabular-nums text-cyan-300">
-                            {sec.avgSpeed != null ? `${sec.avgSpeed.toFixed(1)} km/h` : '—'}
-                          </td>
-                          <td className="py-2 pr-3 font-mono tabular-nums text-white">
-                            {sec.peakSpeed != null ? `${sec.peakSpeed.toFixed(0)} km/h` : '—'}
-                          </td>
-                          <td className="py-2 pr-3 font-mono tabular-nums text-emerald-300">
-                            {sec.avgThrottle != null ? `${sec.avgThrottle.toFixed(0)}%` : '—'}
-                          </td>
-                          {compareSectorSpeeds && (
-                            <td className="py-2 pr-3 font-mono tabular-nums text-[#E10600]">
-                              {speedDelta != null ? `${speedDelta >= 0 ? '+' : ''}${speedDelta.toFixed(1)} km/h` : '—'}
-                            </td>
-                          )}
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Multi-channel overview */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        {(Object.keys(CHANNEL_CONFIG) as Channel[]).map((ch) => (
-          <MiniChannelChart
-            key={ch}
-            channel={ch}
-            primary={primary}
-            secondary={secondary}
-            delta={delta}
-            active={ch === channel}
-            onClick={() => setChannel(ch)}
+          {/* Optional Interactive 3D Open-Wheel Car Telemetry Visualizer */}
+          <TelemetryCarVisualizer
+            telemetry={primary}
+            driver={driver}
+            lap={selectedLap}
+            selectedIndex={telemetrySampleIdx}
+            onChangeIndex={setTelemetrySampleIdx}
           />
-        ))}
-      </div>
-
-      {/* Optional Interactive 3D Open-Wheel Car Telemetry Visualizer */}
-      <TelemetryCarVisualizer
-        telemetry={primary}
-        driver={driver}
-        lap={selectedLap}
-        selectedIndex={telemetrySampleIdx}
-        onChangeIndex={setTelemetrySampleIdx}
-      />
         </>
       )}
 
@@ -826,11 +823,10 @@ export function TelemetryLab() {
               <p className="text-xs text-[#9BA5B4]">{openF1Data.message}</p>
             </div>
             <span
-              className={`rounded-full px-2.5 py-0.5 text-[10.5px] font-mono font-semibold border ${
-                openF1Data.source === 'openf1'
+              className={`rounded-full px-2.5 py-0.5 text-[10.5px] font-mono font-semibold border ${openF1Data.source === 'openf1'
                   ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-300'
                   : 'border-amber-500/35 bg-amber-500/10 text-amber-300'
-              }`}
+                }`}
             >
               {openF1Data.source === 'openf1' ? 'OPENF1 LIVE API' : 'SIMULATED FALLBACK'}
             </span>
@@ -888,11 +884,10 @@ export function TelemetryLab() {
                 {openF1Data.race_control.map((rc, i) => (
                   <span
                     key={i}
-                    className={`rounded-md border px-2 py-0.5 text-[10.5px] font-mono ${
-                      rc.category === 'SafetyCar' || rc.flag === 'YELLOW' || rc.flag === 'RED'
+                    className={`rounded-md border px-2 py-0.5 text-[10.5px] font-mono ${rc.category === 'SafetyCar' || rc.flag === 'YELLOW' || rc.flag === 'RED'
                         ? 'border-amber-400/40 bg-amber-500/12 text-amber-200'
                         : 'border-white/10 bg-[#151E2A] text-[#9BA5B4]'
-                    }`}
+                      }`}
                   >
                     {rc.lap ? `L${rc.lap} · ` : ''}{rc.message}
                   </span>
@@ -937,9 +932,8 @@ function MiniChannelChart({
       <button
         type="button"
         onClick={onClick}
-        className={`rounded-xl border p-2.5 h-24 flex flex-col justify-between transition-all ${
-          active ? 'border-[#E10600]/75 bg-[#E10600]/10' : 'border-white/10 bg-[#101722]'
-        }`}
+        className={`rounded-xl border p-2.5 h-24 flex flex-col justify-between transition-all ${active ? 'border-[#E10600]/75 bg-[#E10600]/10' : 'border-white/10 bg-[#101722]'
+          }`}
       >
         <div className="flex items-center justify-between w-full">
           <span className="text-[10px] font-medium text-white">{config.label}</span>
@@ -965,11 +959,10 @@ function MiniChannelChart({
   return (
     <button
       onClick={onClick}
-      className={`rounded-xl border p-2.5 h-24 flex flex-col justify-between transition-all ${
-        active
+      className={`rounded-xl border p-2.5 h-24 flex flex-col justify-between transition-all ${active
           ? 'border-[#E10600]/75 bg-[#E10600]/10 shadow-[0_0_0_1px_rgba(255,30,45,0.2)]'
           : 'border-white/10 bg-[#101722] hover:border-white/[0.16]'
-      }`}
+        }`}
       style={{ cursor: 'pointer' }}
     >
       <div className="flex items-center justify-between w-full">

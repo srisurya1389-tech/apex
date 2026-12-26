@@ -380,8 +380,9 @@ export function CircuitIntelligence() {
           <TransformControl label="Scale" value={scale} step={0.1} min={0.2} max={3} onChange={setScale} unit="x" />
           <TransformControl label="Rotation" value={rotation} step={5} min={-180} max={180} onChange={setRotation} unit="°" />
           <button
+            type="button"
             onClick={resetTransform}
-            className="pitwall-btn-ghost px-3 py-2 text-xs font-medium"
+            className="pitwall-btn-ghost text-xs font-medium self-end"
           >
             Reset View
           </button>
@@ -399,7 +400,7 @@ export function CircuitIntelligence() {
                   <button
                     type="button"
                     onClick={() => setAnimateCar((p) => !p)}
-                    className="pitwall-btn-ghost inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium"
+                    className="pitwall-btn-ghost pitwall-btn-sm text-[11px] font-medium"
                   >
                     {animateCar ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
                     <span>{animateCar ? 'Pause Marker' : 'Animate Lap'}</span>

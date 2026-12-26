@@ -432,12 +432,12 @@ export function PerformanceIntelligence() {
             loading={loading}
             empty={!loading && !pca?.distributions?.histogram?.length}
             action={
-              <div className="inline-flex rounded-lg border border-white/10 bg-[#101722] p-0.5 text-[11px]">
+              <div className="glass-standard inline-flex rounded-lg p-1 gap-1 text-[11px]">
                 <button
                   type="button"
                   onClick={() => setDistMode('drivers')}
-                  className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
-                    distMode === 'drivers' ? 'bg-[#E10600]/18 text-white border border-[#E10600]/45' : 'text-[#9BA5B4] border border-transparent hover:text-white'
+                  className={`pitwall-btn-sm rounded-md font-medium ${
+                    distMode === 'drivers' ? 'pitwall-btn-primary' : 'pitwall-btn-ghost !border-transparent !bg-transparent'
                   }`}
                 >
                   By Driver
@@ -445,8 +445,8 @@ export function PerformanceIntelligence() {
                 <button
                   type="button"
                   onClick={() => setDistMode('compounds')}
-                  className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
-                    distMode === 'compounds' ? 'bg-[#E10600]/18 text-white border border-[#E10600]/45' : 'text-[#9BA5B4] border border-transparent hover:text-white'
+                  className={`pitwall-btn-sm rounded-md font-medium ${
+                    distMode === 'compounds' ? 'pitwall-btn-primary' : 'pitwall-btn-ghost !border-transparent !bg-transparent'
                   }`}
                 >
                   By Compound

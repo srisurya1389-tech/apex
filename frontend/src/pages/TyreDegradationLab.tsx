@@ -277,7 +277,7 @@ export function TyreDegradationLab() {
           }`}
         actions={
           <>
-            <label className="pitwall-subcard inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs text-[#E2E8F0] cursor-pointer select-none hover:border-white/[0.16] transition-colors">
+            <label className="glass-standard min-h-[34px] inline-flex items-center gap-2 rounded-lg px-3 py-1 text-xs text-[#E2E8F0] cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={excludeOutliers}
@@ -292,7 +292,7 @@ export function TyreDegradationLab() {
               type="button"
               onClick={handleSave}
               disabled={!degradation || degradation.n_laps === 0}
-              className="pitwall-btn-primary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
+              className="pitwall-btn-primary text-xs"
             >
               <Save className="h-3.5 w-3.5" />
               <span>Save Snapshot</span>
@@ -320,10 +320,9 @@ export function TyreDegradationLab() {
                 <button
                   type="button"
                   onClick={() => setShowPolyFit((p) => !p)}
-                  className={`rounded-lg border px-2.5 py-1 text-[11px] font-mono transition-colors ${showPolyFit
-                      ? 'border-amber-400/60 bg-amber-500/15 text-amber-200 font-semibold'
-                      : 'border-white/10 bg-[#151E2A] text-[#9BA5B4] hover:text-white'
-                    }`}
+                  className={`pitwall-btn-sm rounded-lg text-[11px] font-mono ${
+                    showPolyFit ? 'pitwall-btn-ghost pitwall-btn-active' : 'pitwall-btn-ghost'
+                  }`}
                 >
                   Poly L² Fit: {showPolyFit ? `ON (R² ${polyFit.r2.toFixed(2)})` : 'OFF'}
                 </button>
@@ -353,7 +352,7 @@ export function TyreDegradationLab() {
                     if (!active || !payload?.length) return null;
                     const d = payload[0].payload;
                     return (
-                      <div className="rounded-xl border border-white/[0.12] bg-[#101722]/95 backdrop-blur p-2.5 text-xs space-y-1 shadow-2xl">
+                      <div className="glass-clear rounded-xl p-2.5 text-xs space-y-1">
                         <div className="font-semibold text-white">
                           Lap {d.lap} · Age {d.tyre_age} · {d.compound} (Stint {d.stint})
                         </div>
@@ -749,12 +748,13 @@ export function TyreDegradationLab() {
                 loading={loading}
                 empty={!loading && residualsData.length === 0}
                 action={
-                  <div className="inline-flex rounded-lg border border-white/10 bg-[#101722] p-0.5 text-[11px]">
+                  <div className="glass-standard inline-flex rounded-lg p-1 gap-1 text-[11px]">
                     <button
                       type="button"
                       onClick={() => setResidualModel('linear')}
-                      className={`rounded-md px-2.5 py-1 font-medium transition-colors ${residualModel === 'linear' ? 'bg-[#E10600]/18 text-white border border-[#E10600]/45' : 'text-[#9BA5B4] border border-transparent hover:text-white'
-                        }`}
+                      className={`pitwall-btn-sm rounded-md font-medium ${
+                        residualModel === 'linear' ? 'pitwall-btn-primary' : 'pitwall-btn-ghost !border-transparent !bg-transparent'
+                      }`}
                     >
                       Linear (T0 + kL)
                     </button>
@@ -763,8 +763,9 @@ export function TyreDegradationLab() {
                       disabled={Boolean(degradation?.advanced.insufficient_samples)}
                       title={degradation?.advanced.insufficient_samples ? 'Requires at least 6 clean laps' : undefined}
                       onClick={() => setResidualModel('advanced')}
-                      className={`rounded-md px-2.5 py-1 font-medium disabled:opacity-40 disabled:cursor-not-allowed transition-colors ${residualModel === 'advanced' ? 'bg-[#E10600]/18 text-white border border-[#E10600]/45' : 'text-[#9BA5B4] border border-transparent hover:text-white'
-                        }`}
+                      className={`pitwall-btn-sm rounded-md font-medium ${
+                        residualModel === 'advanced' ? 'pitwall-btn-primary' : 'pitwall-btn-ghost !border-transparent !bg-transparent'
+                      }`}
                     >
                       Multivariate
                     </button>
@@ -792,7 +793,7 @@ export function TyreDegradationLab() {
                         if (!active || !payload?.length) return null;
                         const p = payload[0].payload;
                         return (
-                          <div className="rounded-xl border border-white/[0.12] bg-[#101722]/95 backdrop-blur p-2.5 text-xs space-y-0.5 shadow-2xl">
+                          <div className="glass-clear rounded-xl p-2.5 text-xs space-y-0.5">
                             <div className="font-semibold text-white">Lap {p.lap} ({p.compound} · Stint {p.stint})</div>
                             <div className="font-mono text-[#CBD5E1]">Measured: {p.measured.toFixed(3)}s</div>
                             <div className="font-mono text-cyan-400">Model-Estimated: {p.predicted.toFixed(3)}s</div>
