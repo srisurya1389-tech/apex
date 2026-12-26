@@ -3,26 +3,21 @@ import {
   Camera,
   ChevronLeft,
   ChevronRight,
-  Film,
   Maximize2,
   Minimize2,
   Pause,
   Play,
   RotateCcw,
-  Tv,
   UserCheck,
   Video,
 } from 'lucide-react';
 import { CircuitMapSvg } from '../CircuitMapSvg';
 import { RaceLibraryList } from './RaceLibraryList';
-import { ReplayVideoPlayer } from './ReplayVideoPlayer';
 import type {
   DataSourceMode,
-  FootageRecording,
   ReplayCameraMode,
   ReplayFrame,
   ReplayLibraryItem,
-  ReplayMode,
   ReplaySessionData,
 } from '../../types';
 
@@ -75,7 +70,6 @@ export function ReplayPanel({
   className,
 }: ReplayPanelProps) {
   const panelRef = useRef<HTMLElement>(null);
-  const [replayMode, setReplayMode] = useState<ReplayMode>('telemetry');
   const [cameraMode, setCameraMode] = useState<ReplayCameraMode>('chase');
   const [isPlaying, setIsPlaying] = useState<boolean>(true);
   const [playbackSpeed, setPlaybackSpeed] = useState<number>(1);
@@ -84,7 +78,6 @@ export function ReplayPanel({
   const [sessionData, setSessionData] = useState<ReplaySessionData | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string>('');
-  const [attachedRecordings, setAttachedRecordings] = useState<FootageRecording[]>([]);
   const [webglOk] = useState<boolean>(() => detectWebGL());
 
   const timeRef = useRef<number>(0);
@@ -212,17 +205,6 @@ export function ReplayPanel({
     setSelectedLap((prev) => Math.max(1, Math.min(totalLaps, prev + delta)));
   };
 
-  const hasMatchingAttached = attachedRecordings.some(
-    (r) =>
-      r.available &&
-      Boolean(r.video_source) &&
-      r.season === season &&
-      r.event.toLowerCase() === event.toLowerCase() &&
-      r.session.toUpperCase() === session.toUpperCase() &&
-      (r.driver.toUpperCase() === driver.toUpperCase() || r.driver.toUpperCase() === 'ALL')
-  );
-  const footageAvailable = Boolean(sessionData?.footage?.available || hasMatchingAttached);
-
   const activeCompound = compound === 'ALL' ? sessionData?.compound || 'MEDIUM' : compound;
   const durationS = sessionData?.duration_s && sessionData.duration_s > 0 ? sessionData.duration_s : 88;
   const fmtClock = (s: number) => {
@@ -284,91 +266,30 @@ export function ReplayPanel({
         >
           {/* Main Viewer & Playback Column */}
           <div className={isMaximized ? 'lg:col-span-8 xl:col-span-9 flex flex-col min-h-0 gap-3' : 'flex flex-col gap-2.5'}>
-            {/* Top Controls Row inside Main Column: Mode Tabs + Honest Telemetry Provenance */}
-            <div className={isMaximized ? 'flex flex-wrap items-center justify-between gap-2 shrink-0' : 'flex flex-col gap-2.5'}>
-              <div
-                className={`glass-standard grid grid-cols-2 gap-1 rounded-lg p-1 text-[11px] ${
-                  isMaximized ? 'w-full sm:w-64' : 'w-full'
-                }`}
+            {/* Telemetry Provenance & Active Lap Status */}
+            <div className="glass-clear flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-[10px] font-mono shrink-0">
+              <span
+                className={
+                  sessionData?.source === 'fastf1' && !sessionData.fallback
+                    ? 'text-emerald-300 font-semibold'
+                    : 'text-amber-300 font-semibold'
+                }
               >
-                <button
-                  type="button"
-                  onClick={() => setReplayMode('footage')}
-                  className={`pitwall-btn-sm rounded-md font-semibold ${
-                    replayMode === 'footage'
-                      ? 'pitwall-btn-primary'
-                      : 'pitwall-btn-ghost !border-transparent !bg-transparent'
-                  }`}
-                >
-                  <Film className="h-3.5 w-3.5" />
-                  <span>Footage</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setReplayMode('telemetry')}
-                  className={`pitwall-btn-sm rounded-md font-semibold ${
-                    replayMode === 'telemetry'
-                      ? 'pitwall-btn-primary'
-                      : 'pitwall-btn-ghost !border-transparent !bg-transparent'
-                  }`}
-                >
-                  <Tv className="h-3.5 w-3.5" />
-                  <span>3D Replay</span>
-                </button>
-              </div>
-
-              <div
-                className={`glass-clear flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-[10px] font-mono ${
-                  isMaximized ? 'flex-1 sm:flex-initial sm:min-w-[260px]' : ''
-                }`}
-              >
-                <span
-                  className={
-                    replayMode === 'footage'
-                      ? footageAvailable
-                        ? 'text-emerald-300 font-semibold'
-                        : 'text-amber-300 font-semibold'
-                      : sessionData?.source === 'fastf1' && !sessionData.fallback
-                        ? 'text-emerald-300 font-semibold'
-                        : 'text-amber-300 font-semibold'
-                  }
-                >
-                  {replayMode === 'footage'
-                    ? footageAvailable
-                      ? 'RECORDED RACE FOOTAGE'
-                      : 'NO FOOTAGE AVAILABLE'
-                    : sessionData?.source === 'fastf1' && !sessionData.fallback
-                      ? 'FASTF1 RECONSTRUCTED 3D'
-                      : 'SIMULATED TELEMETRY 3D'}
-                </span>
-                <span className="text-[#9BA5B4] tabular-nums">
-                  Lap {activeFrame?.lap ?? selectedLap}/{totalLaps}
-                </span>
-              </div>
+                {sessionData?.source === 'fastf1' && !sessionData.fallback
+                  ? 'FASTF1 RECONSTRUCTED 3D'
+                  : 'SIMULATED TELEMETRY 3D'}
+              </span>
+              <span className="text-[#9BA5B4] tabular-nums">
+                Lap {activeFrame?.lap ?? selectedLap}/{totalLaps}
+              </span>
             </div>
 
-            {/* MODE A: Recorded Footage Player vs MODE B: Interactive 3D Replay */}
-            {replayMode === 'footage' ? (
-              <div className={isMaximized ? 'flex-1 min-h-[280px] flex flex-col justify-center' : ''}>
-                <ReplayVideoPlayer
-                  season={season}
-                  event={event}
-                  session={session}
-                  driver={driver}
-                  footage={sessionData?.footage}
-                  attachedRecordings={attachedRecordings}
-                  playbackSpeed={playbackSpeed}
-                  onChangePlaybackSpeed={setPlaybackSpeed}
-                  onSwitchTo3D={() => setReplayMode('telemetry')}
-                />
-              </div>
-            ) : (
-              <>
-                <div
-                  className={`w-full relative rounded-xl overflow-hidden border border-white/10 bg-[#080B10] ${
-                    isMaximized ? 'flex-1 min-h-[280px]' : 'aspect-video'
-                  }`}
-                >
+            {/* Interactive 3D F1 Car Replay Canvas */}
+            <div
+              className={`w-full relative rounded-xl overflow-hidden border border-white/10 bg-[#080B10] ${
+                isMaximized ? 'flex-1 min-h-[280px]' : 'aspect-video'
+              }`}
+            >
                   {error ? (
                     <div className="flex h-full flex-col items-center justify-center p-3 text-center text-xs text-rose-300">
                       <span>{error}</span>
@@ -594,14 +515,12 @@ export function ReplayPanel({
                     </div>
                   </div>
                 )}
-              </>
-            )}
           </div>
 
           {/* Telemetry Sidebar (Maximized) + Race Library */}
           <div className={isMaximized ? 'lg:col-span-4 xl:col-span-3 flex flex-col min-h-0 gap-3' : 'flex-1 min-h-0 flex flex-col'}>
-            {isMaximized && replayMode === 'telemetry' && (
-              <div className="grid grid-cols-2 gap-2 rounded-xl border border-white/10 bg-[#101722] p-3 font-mono shrink-0">
+            {isMaximized && (
+              <div className="glass-standard grid grid-cols-2 gap-2 rounded-xl p-3 font-mono shrink-0">
                 <div className="rounded-lg border border-white/10 bg-[#151E2A] p-2.5 text-center">
                   <div className="text-[9.5px] text-[#9BA5B4]">LAP</div>
                   <div className="mt-0.5 text-sm font-bold text-[#F2F4F7] tabular-nums">
@@ -632,9 +551,7 @@ export function ReplayPanel({
               activeEvent={event}
               activeSession={session}
               activeDriver={driver}
-              attachedRecordings={attachedRecordings}
               onSelectRace={handleLibrarySelect}
-              onAttachRecording={(rec) => setAttachedRecordings((prev) => [...prev, rec])}
               expanded={isMaximized}
             />
           </div>

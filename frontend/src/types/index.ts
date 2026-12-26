@@ -561,8 +561,6 @@ export interface ErrorStateProps {
 }
 
 export type ReplayCameraMode = 'driver' | 'front' | 'chase';
-export type ReplayMode = 'telemetry' | 'footage';
-export type ReplayAvailabilityStatus = 'both' | 'footage_only' | 'telemetry_only' | 'unavailable';
 
 export interface ReplayFrame {
   t_s: number;
@@ -575,30 +573,6 @@ export interface ReplayFrame {
   sector: 1 | 2 | 3;
   lap: number;
   total_laps: number;
-}
-
-export interface FootageRecording {
-  id: string;
-  season: number;
-  event: string;
-  session: string;
-  driver: string;
-  camera_angle: ReplayCameraMode;
-  video_source: string | null;
-  thumbnail?: string | null;
-  duration_s?: number | null;
-  resolution?: string | null;
-  available: boolean;
-}
-
-export interface ReplayFootageMeta {
-  available: boolean;
-  available_cameras?: ReplayCameraMode[];
-  recordings?: FootageRecording[];
-  source_type: string | null;
-  url: string | null;
-  label: string;
-  reason: string;
 }
 
 export interface ReplaySessionData {
@@ -620,7 +594,6 @@ export interface ReplaySessionData {
   geojson_id?: string | null;
   physical_length_m?: number | null;
   frames: ReplayFrame[];
-  footage: ReplayFootageMeta;
 }
 
 export interface ReplayLibraryItem {
@@ -636,10 +609,4 @@ export interface ReplayLibraryItem {
   length_km: number;
   telemetry_replay_available: boolean;
   fastf1_cached: boolean;
-  footage_available: boolean;
-  availability_status: ReplayAvailabilityStatus;
-  available_cameras: ReplayCameraMode[];
-  recordings: FootageRecording[];
-  footage_source: string | null;
-  footage_status: string;
 }
