@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { AlertCircle } from 'lucide-react';
 import {
+  AIPitWallAdvisor,
   CinematicHero,
   CircuitIntelligenceCard,
   CommandCenterHeader,
@@ -358,6 +359,24 @@ export function CommandCenter() {
             error={pcaError}
             sourceLabel={pcaDrivers?.label}
             onFallbackToSimulated={sourceMode === 'fastf1' ? onFallbackToSimulated : undefined}
+          />
+
+          <AIPitWallAdvisor
+            className="flex-1"
+            sourceMode={sourceMode}
+            fallback={fallback}
+            season={season}
+            event={event}
+            session={session}
+            driver={driver}
+            compound={compound}
+            degradation={degradation}
+            activeFit={activeFit}
+            laps={filteredLaps}
+            pcaDrivers={pcaDrivers}
+            simPreview={simPreview}
+            telemetryLap={telemetryLap}
+            circuit={circuit}
           />
         </div>
 

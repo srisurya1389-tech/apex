@@ -309,8 +309,9 @@ export function TyreDegradationLab() {
       </ChartCard>
 
       {/* Chart 2 & Chart 3: Compound Comparison & Stint Comparison */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
         <ChartCard
+          className="h-full flex flex-col justify-between"
           title="Compound Comparison"
           subtitle="Measured compound pace (dots) vs Model-Estimated linear trend lines"
           loading={loading}
@@ -360,6 +361,7 @@ export function TyreDegradationLab() {
         </ChartCard>
 
         <ChartCard
+          className="h-full flex flex-col justify-between"
           title="Stint Comparison"
           subtitle="Measured lap times per stint across tyre age"
           loading={loading}
@@ -403,9 +405,9 @@ export function TyreDegradationLab() {
       </div>
 
       {/* Both Models: Linear (T = T0 + kL) & Multivariate Quadratic (T = b0 + b1L + b2L² + b3F + b4W) */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
         {/* Linear Model Table */}
-        <div className="telemetry-panel rounded-xl p-4 sm:p-5">
+        <div className="telemetry-panel rounded-xl p-4 sm:p-5 h-full flex flex-col justify-between">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
               <h2 className="font-display text-sm font-semibold text-white">Model 1: Linear (T = T0 + kL)</h2>
@@ -479,7 +481,7 @@ export function TyreDegradationLab() {
         </div>
 
         {/* Multivariate Quadratic Model Table */}
-        <div className="telemetry-panel rounded-xl p-4 sm:p-5">
+        <div className="telemetry-panel rounded-xl p-4 sm:p-5 h-full flex flex-col justify-between">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
               <h2 className="font-display text-sm font-semibold text-white">Model 2: Multivariate (T = b0 + b1L + b2L² + b3F + b4W)</h2>
@@ -630,9 +632,10 @@ export function TyreDegradationLab() {
       )}
 
       {/* Residual Plot & Model Assumptions Panel */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-7">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <div className="lg:col-span-7 flex flex-col">
           <ChartCard
+            className="h-full flex flex-col justify-between"
             title="Residual Plot (Measured − Model-Estimated)"
             subtitle={
               residualModel === 'advanced' && degradation?.advanced.insufficient_samples
@@ -666,7 +669,7 @@ export function TyreDegradationLab() {
               </div>
             }
           >
-            <ResponsiveContainer width="100%" height={250}>
+            <ResponsiveContainer width="100%" height={295}>
               <ScatterChart margin={{ top: 10, right: 16, left: 4, bottom: 14 }}>
                 <CartesianGrid {...CHART_GRID_PROPS} />
                 <XAxis type="number" dataKey="lap" name="Lap" stroke={CHART_COLORS.axis} tick={CHART_AXIS_TICK} />
@@ -701,22 +704,56 @@ export function TyreDegradationLab() {
                 <Scatter data={residualsData} fill={CHART_COLORS.crimson} name="Residual (Measured - Estimated)" />
               </ScatterChart>
             </ResponsiveContainer>
+            {residualsData.length > 0 && (() => {
+              const n = residualsData.length;
+              const sumSq = residualsData.reduce((acc, r) => acc + r.residual * r.residual, 0);
+              const sumAbs = residualsData.reduce((acc, r) => acc + Math.abs(r.residual), 0);
+              const maxAbs = Math.max(...residualsData.map((r) => Math.abs(r.residual)));
+              const meanBias = residualsData.reduce((acc, r) => acc + r.residual, 0) / n;
+              const rmse = Math.sqrt(sumSq / n);
+              const mae = sumAbs / n;
+              return (
+                <div className="mt-3 pt-3 border-t border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] font-mono">
+                  <div className="pitwall-subcard rounded-lg px-2.5 py-2 flex items-center justify-between gap-1">
+                    <span className="text-[#9BA5B4]">RMSE</span>
+                    <span className="text-white font-semibold tabular-nums">{rmse.toFixed(3)}s</span>
+                  </div>
+                  <div className="pitwall-subcard rounded-lg px-2.5 py-2 flex items-center justify-between gap-1">
+                    <span className="text-[#9BA5B4]">MAE</span>
+                    <span className="text-white font-semibold tabular-nums">{mae.toFixed(3)}s</span>
+                  </div>
+                  <div className="pitwall-subcard rounded-lg px-2.5 py-2 flex items-center justify-between gap-1">
+                    <span className="text-[#9BA5B4]">MAX |e|</span>
+                    <span className="text-[#E10600] font-semibold tabular-nums">{maxAbs.toFixed(3)}s</span>
+                  </div>
+                  <div className="pitwall-subcard rounded-lg px-2.5 py-2 flex items-center justify-between gap-1">
+                    <span className="text-[#9BA5B4]">MEAN ē (n={n})</span>
+                    <span className="text-cyan-300 font-semibold tabular-nums">
+                      {meanBias >= 0 ? '+' : ''}
+                      {meanBias.toFixed(3)}s
+                    </span>
+                  </div>
+                </div>
+              );
+            })()}
           </ChartCard>
         </div>
 
         {/* Plain-English Model Assumptions Panel */}
-        <section className="lg:col-span-5 telemetry-panel rounded-xl p-4 sm:p-5">
-          <div className="flex items-center gap-2 mb-3">
-            <BookOpen className="h-4 w-4 text-cyan-400" />
-            <h2 className="font-display text-sm font-semibold text-white">Model Assumptions (Plain English)</h2>
+        <section className="lg:col-span-5 telemetry-panel rounded-xl p-4 sm:p-5 h-full flex flex-col justify-between">
+          <div>
+            <div className="flex items-center gap-2 mb-3">
+              <BookOpen className="h-4 w-4 text-cyan-400" />
+              <h2 className="font-display text-sm font-semibold text-white">Model Assumptions (Plain English)</h2>
+            </div>
+            <ul className="space-y-2.5 text-xs text-[#CBD5E1] leading-relaxed">
+              {(degradation?.assumptions || []).map((item, idx) => (
+                <li key={idx} className="pitwall-subcard rounded-lg px-3 py-2">
+                  {item}
+                </li>
+              ))}
+            </ul>
           </div>
-          <ul className="space-y-2.5 text-xs text-[#CBD5E1] leading-relaxed">
-            {(degradation?.assumptions || []).map((item, idx) => (
-              <li key={idx} className="pitwall-subcard rounded-lg px-3 py-2">
-                {item}
-              </li>
-            ))}
-          </ul>
         </section>
       </div>
 

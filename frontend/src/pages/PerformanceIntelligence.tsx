@@ -348,9 +348,10 @@ export function PerformanceIntelligence() {
       </div>
 
       {/* Lap-Time Distributions */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-7">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <div className="lg:col-span-7 flex flex-col">
           <ChartCard
+            className="h-full flex flex-col justify-between"
             title="Lap-Time Distribution Histogram"
             subtitle="Frequency across lap-time bins"
             loading={loading}
@@ -378,7 +379,7 @@ export function PerformanceIntelligence() {
               </div>
             }
           >
-            <ResponsiveContainer width="100%" height={270}>
+            <ResponsiveContainer width="100%" height={290}>
               <BarChart data={pca?.distributions?.histogram || []} margin={{ top: 8, right: 16, left: 4, bottom: 16 }}>
                 <CartesianGrid {...CHART_GRID_PROPS} />
                 <XAxis dataKey="bin" stroke={CHART_COLORS.axis} tick={CHART_AXIS_TICK} />
@@ -397,8 +398,9 @@ export function PerformanceIntelligence() {
           </ChartCard>
         </div>
 
-        <div className="lg:col-span-5 telemetry-panel rounded-xl p-4 sm:p-5">
-          <h2 className="font-display text-sm font-semibold text-white mb-3">Driver Distribution Quartiles</h2>
+        <div className="lg:col-span-5 telemetry-panel rounded-xl p-4 sm:p-5 h-full flex flex-col justify-between">
+          <div>
+            <h2 className="font-display text-sm font-semibold text-white mb-3">Driver Distribution Quartiles</h2>
           {loading || !pca?.distributions?.driver_box_stats ? (
             <LoadingSkeleton variant="table" rows={6} />
           ) : (
@@ -429,12 +431,13 @@ export function PerformanceIntelligence() {
               </table>
             </div>
           )}
+          </div>
         </div>
       </div>
 
       {/* Correlation Heatmap & Covariance Matrix */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="telemetry-panel rounded-xl p-4 sm:p-5">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+        <div className="telemetry-panel rounded-xl p-4 sm:p-5 h-full flex flex-col justify-between">
           <div className="flex items-center justify-between mb-3">
             <h2 className="font-display text-sm font-semibold text-white">Correlation Heatmap (Pearson r)</h2>
             <span className="text-[11px] font-mono text-[#9BA5B4]">Crimson = +1.0 · Cyan = −1.0</span>
@@ -475,8 +478,9 @@ export function PerformanceIntelligence() {
           )}
         </div>
 
-        <div className="telemetry-panel rounded-xl p-4 sm:p-5">
-          <h2 className="font-display text-sm font-semibold text-white mb-3">Covariance Matrix (Sample Cov(X))</h2>
+        <div className="telemetry-panel rounded-xl p-4 sm:p-5 h-full flex flex-col justify-between">
+          <div>
+            <h2 className="font-display text-sm font-semibold text-white mb-3">Covariance Matrix (Sample Cov(X))</h2>
           {loading || !pca?.covariance_matrix ? (
             <LoadingSkeleton variant="table" rows={5} />
           ) : (
@@ -507,18 +511,20 @@ export function PerformanceIntelligence() {
               </table>
             </div>
           )}
+          </div>
         </div>
       </div>
 
       {/* PCA Scatter, Eigenvalues / Singular Values, & Eigenvectors / Loadings */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
         <ChartCard
+          className="h-full flex flex-col justify-between"
           title="PCA Driver Projection (PC1 vs PC2)"
           subtitle={pca?.label}
           loading={loading}
           empty={!loading && !pca?.points.length}
         >
-          <ResponsiveContainer width="100%" height={290}>
+          <ResponsiveContainer width="100%" height={320}>
             <ScatterChart margin={{ top: 12, right: 20, left: 6, bottom: 16 }}>
               <CartesianGrid {...CHART_GRID_PROPS} />
               <XAxis type="number" dataKey="pc1" name="PC1" stroke={CHART_COLORS.axis} tick={CHART_AXIS_TICK} />
@@ -550,9 +556,31 @@ export function PerformanceIntelligence() {
               <Scatter data={pca?.points || []} fill={CHART_COLORS.crimson} />
             </ScatterChart>
           </ResponsiveContainer>
+          {pca && pca.explained_variance_ratio.length >= 2 && (
+            <div className="mt-3 pt-3 border-t border-white/10 grid grid-cols-3 gap-2 text-[11px] font-mono">
+              <div className="pitwall-subcard rounded-lg px-2.5 py-2 flex items-center justify-between gap-1">
+                <span className="text-[#9BA5B4]">PC1 VAR</span>
+                <span className="text-white font-semibold tabular-nums">
+                  {(pca.explained_variance_ratio[0] * 100).toFixed(1)}%
+                </span>
+              </div>
+              <div className="pitwall-subcard rounded-lg px-2.5 py-2 flex items-center justify-between gap-1">
+                <span className="text-[#9BA5B4]">PC2 VAR</span>
+                <span className="text-cyan-300 font-semibold tabular-nums">
+                  {(pca.explained_variance_ratio[1] * 100).toFixed(1)}%
+                </span>
+              </div>
+              <div className="pitwall-subcard rounded-lg px-2.5 py-2 flex items-center justify-between gap-1">
+                <span className="text-[#9BA5B4]">TOTAL 2D</span>
+                <span className="text-emerald-300 font-semibold tabular-nums">
+                  {((pca.explained_variance_ratio[0] + pca.explained_variance_ratio[1]) * 100).toFixed(1)}%
+                </span>
+              </div>
+            </div>
+          )}
         </ChartCard>
 
-        <div className="telemetry-panel rounded-xl p-4 sm:p-5 space-y-4">
+        <div className="telemetry-panel rounded-xl p-4 sm:p-5 space-y-4 h-full flex flex-col justify-between">
           <h2 className="font-display text-sm font-semibold text-white">Eigenvalues (λ = σ²/N), SVD Singular Values &amp; Eigenvectors</h2>
           {loading || !pca ? (
             <LoadingSkeleton variant="table" rows={6} />

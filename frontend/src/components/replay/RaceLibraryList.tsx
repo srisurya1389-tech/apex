@@ -115,7 +115,11 @@ export function RaceLibraryList({
   }, [items, seasonFilter, attachedRecordings]);
 
   return (
-    <div className="flex flex-col flex-1 min-h-0 border-t border-white/10 pt-2.5">
+    <div
+      className={`flex flex-col flex-1 min-h-0 border-t border-white/10 pt-2.5 ${
+        expanded ? '' : 'max-h-[465px]'
+      }`}
+    >
       <div className="flex items-center justify-between gap-2 px-0.5 mb-2">
         <div className="flex items-center gap-1.5 text-[10.5px] font-mono uppercase tracking-wider text-[#F2F4F7] font-semibold">
           <Layers className="h-3 w-3 text-[#E10600]" />
@@ -230,7 +234,7 @@ export function RaceLibraryList({
 
       <div
         className={`flex-1 overflow-y-auto space-y-1.5 pr-1 ${
-          expanded ? 'min-h-[200px]' : 'min-h-[160px] max-h-[250px]'
+          expanded ? 'min-h-[200px]' : 'min-h-[180px] max-h-[420px]'
         }`}
       >
         {loading ? (

@@ -188,14 +188,14 @@ export function TyreDegradationChart({
         </div>
       )}
 
-      <ResponsiveContainer width="100%" height={250}>
-        <ComposedChart data={rows} margin={{ top: 8, right: 12, left: 4, bottom: 14 }}>
+      <ResponsiveContainer width="100%" height={255}>
+        <ComposedChart data={rows} margin={{ top: 8, right: 12, left: 4, bottom: 24 }}>
           <CartesianGrid {...CHART_GRID_PROPS} />
           <XAxis
             dataKey="lap"
             stroke={CHART_COLORS.axis}
             tick={CHART_AXIS_TICK}
-            label={{ value: 'Lap Number', position: 'insideBottom', offset: -8, fill: '#9BA5B4', fontSize: 11 }}
+            label={{ value: 'Lap Number', position: 'insideBottom', offset: -4, fill: '#9BA5B4', fontSize: 11 }}
           />
           <YAxis
             domain={[(dMin: number) => Math.floor((dMin - 0.25) * 10) / 10, (dMax: number) => Math.ceil((dMax + 0.25) * 10) / 10]}
@@ -218,7 +218,7 @@ export function TyreDegradationChart({
             wrapperStyle={{ outline: 'none', zIndex: 30, pointerEvents: 'none' }}
             content={<CustomLapTooltip />}
           />
-          <Legend wrapperStyle={{ fontSize: 11 }} />
+          <Legend wrapperStyle={{ fontSize: 11, paddingTop: 10 }} />
           <Area
             type="monotone"
             dataKey="bandRange"

@@ -630,8 +630,9 @@ export function StrategySimulator() {
           </div>
 
           {/* Race-Time Comparison Charts */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
             <ChartCard
+              className="h-full"
               title="SIMULATION — Lap-by-Lap Pace Comparison"
               subtitle={result.label}
               loading={loading}
@@ -669,6 +670,7 @@ export function StrategySimulator() {
             </ChartCard>
 
             <ChartCard
+              className="h-full"
               title="SIMULATION — Cumulative Gap to Leader Over Race"
               subtitle="SIMULATION ONLY — Includes pit-lane time loss on stop laps"
               loading={loading}

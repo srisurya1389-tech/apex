@@ -308,9 +308,9 @@ export function CircuitIntelligence() {
       </SectionHeader>
 
       {/* Main track visualization */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-8">
-          <div className="telemetry-panel rounded-xl p-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <div className="lg:col-span-8 flex flex-col">
+          <div className="telemetry-panel rounded-xl p-4 h-full flex flex-col justify-between">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-display text-sm font-semibold text-white">{activeEvent} Track Layout</h2>
               <div className="flex items-center gap-2">
@@ -424,11 +424,33 @@ export function CircuitIntelligence() {
               </svg>
             </div>
             )}
+            {trackData && (
+              <div className="mt-3 pt-3 border-t border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] font-mono">
+                <div className="pitwall-subcard rounded-lg px-2.5 py-2 flex items-center justify-between gap-1">
+                  <span className="text-[#9BA5B4]">MIN SPEED</span>
+                  <span className="text-cyan-300 font-semibold tabular-nums">{minSpeed.toFixed(0)} km/h</span>
+                </div>
+                <div className="pitwall-subcard rounded-lg px-2.5 py-2 flex items-center justify-between gap-1">
+                  <span className="text-[#9BA5B4]">MAX SPEED</span>
+                  <span className="text-[#E10600] font-semibold tabular-nums">{maxSpeed.toFixed(0)} km/h</span>
+                </div>
+                <div className="pitwall-subcard rounded-lg px-2.5 py-2 flex items-center justify-between gap-1">
+                  <span className="text-[#9BA5B4]">SAMPLES</span>
+                  <span className="text-white font-semibold tabular-nums">{trackData.x.length} pts</span>
+                </div>
+                <div className="pitwall-subcard rounded-lg px-2.5 py-2 flex items-center justify-between gap-1">
+                  <span className="text-[#9BA5B4]">SCALE / ROT</span>
+                  <span className="text-white font-semibold tabular-nums">
+                    {scale.toFixed(1)}x · {rotation}°
+                  </span>
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
         {/* Sidebar with info */}
-        <div className="lg:col-span-4 space-y-4">
+        <div className="lg:col-span-4 flex flex-col gap-4">
           {/* Hover info panel */}
           <div className="telemetry-panel rounded-xl p-4">
             <h3 className="font-display text-sm font-semibold text-white mb-3">Track Point Details</h3>
@@ -498,7 +520,7 @@ export function CircuitIntelligence() {
           )}
 
           {/* Circuit notes */}
-          <div className="telemetry-panel rounded-xl p-4">
+          <div className="telemetry-panel rounded-xl p-4 flex-1 flex flex-col justify-between">
             <h3 className="font-display text-sm font-semibold text-white mb-2">Circuit Notes</h3>
             <p className="text-xs text-[#9BA5B4] leading-relaxed">
               {circuitInfo?.notes || 'No offline circuit degradation notes available for this venue.'}

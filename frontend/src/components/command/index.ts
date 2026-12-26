@@ -4,6 +4,7 @@ export { RaceFilterBar } from './RaceFilterBar';
 export { KPIGrid } from './KPIGrid';
 export { TyreDegradationChart } from './TyreDegradationChart';
 export { DriverComparisonChart } from './DriverComparisonChart';
+export { AIPitWallAdvisor } from './AIPitWallAdvisor';
 export { CircuitIntelligenceCard } from './CircuitIntelligenceCard';
 export { KeyInsightsCard } from './KeyInsightsCard';
 export { PerformanceMetricsCard } from './PerformanceMetricsCard';
