@@ -58,7 +58,7 @@ export function KpiCard({
       animate={{ opacity: 1, y: 0 }}
       whileHover={{ y: -2 }}
       transition={{ duration: 0.2, delay }}
-      className={`relative overflow-hidden rounded-lg border border-white/10 bg-[#101722] px-4 py-3.5 transition-colors hover:border-white/20 ${className || ''}`}
+      className={`glass-strong relative overflow-hidden rounded-xl px-4 py-3.5 ${className || ''}`}
     >
       <div
         className="absolute inset-x-0 top-0 h-[2px] opacity-90"

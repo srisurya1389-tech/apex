@@ -1,3 +1,6 @@
+export { Button } from './Button';
+export type { ButtonProps, ButtonVariant, ButtonSize } from './Button';
+
 export { KpiCard } from './KpiCard';
 export type { KpiCardProps } from './KpiCard';
 

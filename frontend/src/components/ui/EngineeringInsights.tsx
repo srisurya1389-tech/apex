@@ -98,7 +98,7 @@ export function EngineeringInsights({
                   type="button"
                   onClick={() => toggleItem(item.id)}
                   aria-expanded={isOpen}
-                  className="inline-flex w-full items-center justify-between gap-1.5 rounded-lg border border-white/10 bg-[#101722] px-2.5 py-1.5 text-[10.5px] font-mono text-[#9BA5B4] hover:border-white/20 hover:text-[#F2F4F7] transition-colors"
+                  className="pitwall-btn-ghost pitwall-btn-sm w-full justify-between text-[10.5px] font-mono"
                 >
                   <span className="inline-flex items-center gap-1.5">
                     <Cpu className="h-3 w-3 text-[#E10600]" />
@@ -108,7 +108,7 @@ export function EngineeringInsights({
                 </button>
 
                 {isOpen && (
-                  <div className="mt-2 rounded-lg border border-white/10 bg-[#080B10]/85 p-2.5 space-y-1.5 text-[11px] text-[#CBD5E1] leading-relaxed">
+                  <div className="glass-clear mt-2 rounded-lg p-2.5 space-y-1.5 text-[11px] text-[#CBD5E1] leading-relaxed">
                     <div>
                       <span className="font-mono text-[10px] uppercase tracking-wider text-cyan-300">Model: </span>
                       <span>{item.model}</span>

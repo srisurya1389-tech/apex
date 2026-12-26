@@ -4,6 +4,8 @@
 
 :root {
   color-scheme: dark;
+
+  /* Color Tokens */
   --bg-canvas: #080b10;
   --bg-sidebar: #0b1018;
   --bg-surface: #101722;
@@ -11,6 +13,7 @@
   --bg-hover: #1b2636;
   --border-subtle: rgba(255, 255, 255, 0.1);
   --border-strong: rgba(255, 255, 255, 0.18);
+  --border-highlight: rgba(255, 255, 255, 0.06);
   --accent-primary: #e10600;
   --accent-primary-hover: #ff3030;
   --accent-primary-soft: rgba(225, 6, 0, 0.16);
@@ -25,6 +28,41 @@
   --compound-hard: #e2e8f0;
   --compound-inter: #10b981;
   --compound-wet: #38bdf8;
+
+  /* Typography & Scale Tokens */
+  --font-display: "Space Grotesk", "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Spacing, Radii, Shadows & Timing */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --shadow-glass: 0 16px 36px -22px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shadow-elevated: 0 22px 44px -20px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --dur-fast: 150ms;
+  --dur-base: 220ms;
+
+  /* Glass Material Intensity */
+  --glass-standard-bg: rgba(21, 30, 42, 0.72);
+  --glass-strong-bg: linear-gradient(180deg, rgba(16, 23, 34, 0.86) 0%, rgba(11, 16, 24, 0.92) 100%);
+  --glass-clear-bg: rgba(8, 11, 16, 0.66);
+  --blur-standard: blur(8px) saturate(130%);
+  --blur-strong: blur(14px) saturate(145%);
+  --blur-clear: blur(16px) saturate(160%);
+
+  /* Standardized Interactive Control Sizing */
+  --btn-h-sm: 1.75rem; /* 28px */
+  --btn-h-md: 2.125rem; /* 34px */
+  --btn-h-lg: 2.375rem; /* 38px */
+  --input-h: 2.125rem; /* 34px */
+
+  /* Z-Index Hierarchy */
+  --z-sticky: 30;
+  --z-drawer: 40;
+  --z-sidebar: 50;
+  --z-modal: 80;
+  --z-intro: 100;
 }
 
 @layer base {
@@ -34,7 +72,7 @@
     min-height: 100%;
     background-color: var(--bg-canvas);
     color: var(--text-primary);
-    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
@@ -43,17 +81,17 @@
   h2,
   h3,
   .font-display {
-    font-family: "Space Grotesk", "Inter", "Segoe UI", system-ui, sans-serif;
+    font-family: var(--font-display);
   }
 
   code,
   pre,
   .font-mono {
-    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-family: var(--font-mono);
   }
 
   :focus-visible {
-    outline: 2px solid rgba(225, 6, 0, 0.88);
+    outline: 2px solid rgba(225, 6, 0, 0.9);
     outline-offset: 2px;
   }
 
@@ -74,70 +112,235 @@
 }
 
 @layer components {
+  /* Tier 2 — Strong Glass: Primary panels, ChartCards, Navigation shells */
+  .glass-strong,
   .telemetry-panel,
   .pitwall-card {
-    background: linear-gradient(180deg, rgba(16, 23, 34, 0.96) 0%, rgba(11, 16, 24, 0.98) 100%);
+    background: var(--glass-strong-bg);
+    -webkit-backdrop-filter: var(--blur-strong);
+    backdrop-filter: var(--blur-strong);
     border: 1px solid var(--border-subtle);
-    transition: border-color 0.18s ease;
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.05),
-      0 14px 32px -22px rgba(0, 0, 0, 0.92);
+    box-shadow: var(--shadow-glass);
+    transition: border-color var(--dur-fast) ease, box-shadow var(--dur-base) ease;
   }
 
+  .glass-strong:hover,
   .telemetry-panel:hover,
   .pitwall-card:hover {
+    border-color: rgba(255, 255, 255, 0.16);
+  }
+
+  /* Tier 1 — Standard Glass: Subcards, nested metrics, insights items */
+  .glass-standard,
+  .pitwall-subcard {
+    background: var(--glass-standard-bg);
+    -webkit-backdrop-filter: var(--blur-standard);
+    backdrop-filter: var(--blur-standard);
+    border: 1px solid var(--border-subtle);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    transition: border-color var(--dur-fast) ease, background-color var(--dur-fast) ease;
+  }
+
+  .glass-standard:hover,
+  .pitwall-subcard:hover {
     border-color: rgba(255, 255, 255, 0.15);
   }
 
-  .pitwall-subcard {
-    background-color: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
+  /* Tier 3 — Clear Glass: Floating overlays, tooltips, playback HUD pills */
+  .glass-clear {
+    background: var(--glass-clear-bg);
+    -webkit-backdrop-filter: var(--blur-clear);
+    backdrop-filter: var(--blur-clear);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: var(--shadow-elevated);
   }
 
+  /* Standardized Inputs & Selects */
   .pitwall-input {
-    background-color: var(--bg-elevated);
+    min-height: var(--input-h);
+    background: rgba(21, 30, 42, 0.84);
+    -webkit-backdrop-filter: var(--blur-standard);
+    backdrop-filter: var(--blur-standard);
     border: 1px solid var(--border-subtle);
     color: var(--text-primary);
-    border-radius: 0.5rem;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    border-radius: var(--radius-sm);
+    line-height: 1.25;
+    transition: border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease, background-color var(--dur-fast) ease;
+  }
+
+  .pitwall-input:hover:not(:disabled) {
+    border-color: var(--border-strong);
   }
 
   .pitwall-input:focus {
     outline: none;
-    border-color: rgba(225, 6, 0, 0.7);
+    border-color: rgba(225, 6, 0, 0.78);
     box-shadow: 0 0 0 2px rgba(225, 6, 0, 0.18);
+  }
+
+  .pitwall-input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* Standardized Button Base + Variants */
+  .pitwall-btn-primary,
+  .pitwall-btn-secondary,
+  .pitwall-btn-ghost,
+  .pitwall-btn-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-height: var(--btn-h-md);
+    padding: 0 0.75rem;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color var(--dur-fast) ease,
+      border-color var(--dur-fast) ease,
+      color var(--dur-fast) ease,
+      transform 0.1s ease,
+      box-shadow var(--dur-fast) ease;
+  }
+
+  .pitwall-btn-primary svg,
+  .pitwall-btn-secondary svg,
+  .pitwall-btn-ghost svg,
+  .pitwall-btn-danger svg {
+    flex-shrink: 0;
+  }
+
+  .pitwall-btn-sm {
+    min-height: var(--btn-h-sm) !important;
+    padding: 0 0.625rem !important;
+  }
+
+  .pitwall-btn-md {
+    min-height: var(--btn-h-md) !important;
+    padding: 0 0.75rem !important;
+  }
+
+  .pitwall-btn-lg {
+    min-height: var(--btn-h-lg) !important;
+    padding: 0 1rem !important;
+  }
+
+  .pitwall-btn-icon {
+    width: var(--btn-h-sm);
+    padding: 0 !important;
   }
 
   .pitwall-btn-primary {
     background-color: var(--accent-primary);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     color: #ffffff;
-    font-weight: 600;
-    border-radius: 0.5rem;
-    transition: background-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
-    box-shadow: 0 4px 14px -4px rgba(225, 6, 0, 0.45);
+    box-shadow: 0 6px 16px -6px rgba(225, 6, 0, 0.55);
   }
 
   .pitwall-btn-primary:hover:not(:disabled) {
     background-color: var(--accent-primary-hover);
   }
 
-  .pitwall-btn-primary:disabled {
-    opacity: 0.55;
-    cursor: not-allowed;
+  .pitwall-btn-primary:active:not(:disabled) {
+    transform: translateY(0.5px);
+  }
+
+  .pitwall-btn-secondary {
+    background: rgba(34, 211, 238, 0.1);
+    border: 1px solid rgba(34, 211, 238, 0.35);
+    color: #67e8f9;
+  }
+
+  .pitwall-btn-secondary:hover:not(:disabled) {
+    background: rgba(34, 211, 238, 0.18);
+    border-color: rgba(34, 211, 238, 0.55);
+    color: #cffafe;
   }
 
   .pitwall-btn-ghost {
-    background-color: var(--bg-elevated);
+    background: rgba(21, 30, 42, 0.78);
+    -webkit-backdrop-filter: var(--blur-standard);
+    backdrop-filter: var(--blur-standard);
     border: 1px solid var(--border-subtle);
     color: var(--text-secondary);
-    border-radius: 0.5rem;
-    transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
   }
 
   .pitwall-btn-ghost:hover:not(:disabled) {
     border-color: var(--border-strong);
     background-color: var(--bg-hover);
     color: var(--text-primary);
+  }
+
+  .pitwall-btn-danger {
+    background: rgba(225, 6, 0, 0.12);
+    border: 1px solid rgba(225, 6, 0, 0.35);
+    color: #fda4af;
+  }
+
+  .pitwall-btn-danger:hover:not(:disabled) {
+    background: rgba(225, 6, 0, 0.22);
+    border-color: rgba(255, 48, 48, 0.65);
+    color: #ffffff;
+  }
+
+  .pitwall-btn-active {
+    background: rgba(225, 6, 0, 0.18) !important;
+    border-color: rgba(225, 6, 0, 0.65) !important;
+    color: #ffffff !important;
+  }
+
+  .pitwall-btn-primary:disabled,
+  .pitwall-btn-secondary:disabled,
+  .pitwall-btn-ghost:disabled,
+  .pitwall-btn-danger:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+/* Graceful fallback when backdrop-filter is unsupported or reduced transparency is requested */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-strong,
+  .telemetry-panel,
+  .pitwall-card {
+    background: #101722;
+  }
+  .glass-standard,
+  .pitwall-subcard,
+  .pitwall-input,
+  .pitwall-btn-ghost {
+    background: #151e2a;
+  }
+  .glass-clear {
+    background: #080b10;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-strong,
+  .telemetry-panel,
+  .pitwall-card {
+    background: #101722;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .glass-standard,
+  .pitwall-subcard,
+  .pitwall-input,
+  .pitwall-btn-ghost {
+    background: #151e2a;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .glass-clear {
+    background: #080b10;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 }
 

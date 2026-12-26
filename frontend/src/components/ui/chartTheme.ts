@@ -32,10 +32,12 @@ export const CHART_AXIS_TICK = {
 } as const;
 
 export const CHART_TOOLTIP_STYLE = {
-  backgroundColor: '#101722',
-  border: '1px solid rgba(255, 255, 255, 0.12)',
+  backgroundColor: 'rgba(8, 11, 16, 0.84)',
+  backdropFilter: 'blur(14px)',
+  WebkitBackdropFilter: 'blur(14px)',
+  border: '1px solid rgba(255, 255, 255, 0.14)',
   borderRadius: '10px',
   color: '#f2f4f7',
   fontSize: '12px',
-  boxShadow: '0 14px 32px -12px rgba(0, 0, 0, 0.92)',
+  boxShadow: '0 18px 36px -14px rgba(0, 0, 0, 0.94)',
 } as const;
