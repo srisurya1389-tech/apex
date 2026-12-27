@@ -223,7 +223,7 @@ export function ReplayPanel({
           : `glass-strong rounded-xl text-[#F2F4F7] flex flex-col overflow-hidden ${className || ''}`
       }
     >
-      <div className={`flex h-full flex-col ${isMaximized ? 'p-4 sm:p-6 gap-4 min-h-0' : 'p-4 gap-3'}`}>
+      <div className={`flex h-full flex-col min-h-0 ${isMaximized ? 'p-4 sm:p-6 gap-4' : 'p-4 gap-3'}`}>
         {/* Header & Maximize / Minimize Toggle */}
         <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2.5 shrink-0">
           <div className="min-w-0">

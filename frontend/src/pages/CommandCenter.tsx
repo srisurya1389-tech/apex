@@ -462,7 +462,7 @@ export function CommandCenter() {
           />
         </div>
 
-        <div className="xl:col-span-4 min-w-0 flex flex-col">
+        <div className="xl:col-span-4 min-w-0 flex flex-col xl:relative">
           <ReplayPanel
             sourceMode={sourceMode}
             season={season}
@@ -471,7 +471,7 @@ export function CommandCenter() {
             driver={driver}
             compound={compound}
             onSelectLibraryRace={onSelectLibraryRace}
-            className="h-full"
+            className="h-full xl:absolute xl:inset-0"
           />
         </div>
       </div>
